@@ -5,7 +5,8 @@
   "framework": "vite",
   "functions": {
     "api/garden.ts": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "src/**"
     }
   },
   "headers": [
