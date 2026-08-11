@@ -5,7 +5,6 @@
   "framework": "vite",
   "functions": {
     "api/garden.ts": {
-      "runtime": "edge",
       "maxDuration": 60
     }
   },

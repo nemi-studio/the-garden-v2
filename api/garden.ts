@@ -10,7 +10,7 @@
  * A standard `Request → Response` function with **no vendor imports**. That is what lets
  * one implementation serve three call sites without an adapter to drift:
  *
- *   · Vercel Edge, in production        — `export default handler`
+ *   · Vercel Node/Fluid, in production  — `export default handler`
  *   · Vite dev middleware, locally      — `vite.config.ts` adapts node req/res to it
  *   · `node --test`, with a mock fetch  — `handleGardenRequest(req, { fetch })`
  *
@@ -49,7 +49,13 @@ import {
   userTurn,
 } from '../src/gardener/gardenerPrompt.ts'
 
-export const config = { runtime: 'edge' }
+/** Runs on Vercel's default runtime (Node, Fluid Compute) rather than Edge, and the reason
+ *  is `UPSTREAM_TIMEOUT_MS` below. This function does not stream — it is one considered
+ *  answer, returned whole — and Edge caps a non-streaming response at about 25 s while
+ *  ignoring `maxDuration` altogether. Declaring `runtime: 'edge'` would therefore have cut
+ *  the 60 s budget this file is written around to 25 s, with `vercel.json` still reading as
+ *  though 60 were honoured. Nothing here imports a vendor API, so the choice is a deployment
+ *  decision and not a code one; `vercel.json` carries the matching `maxDuration`. */
 
 /** The world every prose garden grows on. Duplicated from `config.ts` rather than imported
  *  because that module reads a URL through `lookdev.ts` and this one runs on a server with
