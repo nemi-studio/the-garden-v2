@@ -302,7 +302,7 @@ scope, so importing a component costs nothing.
 | **checkbox** | `checkbox()` | `CheckboxHandle` | A real `<input type=checkbox>` made invisible, not replaced. Whole row is the hit target. Indeterminate supported. |
 | **select** | `select()` | `SelectHandle` | Not a styled `<select>` — a native one draws its list with the OS, which on this product is a light grey Mac menu over a night garden. `role=combobox` + `listbox`. |
 | **menu / popover** | `menu()` `popover()` | `MenuHandle` | `popover()` is the mechanism (open, Escape, outside press, roving focus, focus restored); `menu()` and `select()` both consume it, so they are provably the same keyboard. |
-| **panel / dialog** | `panel()` `dialog()` | `HTMLElement` / `DialogHandle` | One surface, two ways of standing. A dialog *is* a panel that has stood up. Native `<dialog>` + `showModal()`. `scrim: 'blur'` (default) takes the screen; `scrim: 'clear'` keeps it, for a dialog laid over the living world. `register` picks the title's voice. |
+| **panel / dialog** | `panel()` `dialog()` | `HTMLElement` / `DialogHandle` | One surface, two ways of standing. A dialog *is* a panel that has stood up. Native `<dialog>` + `showModal()`. `scrim: 'blur'` (default) takes the screen; `scrim: 'clear'` keeps it, for a dialog laid over the living world. `register` picks the title's voice; `divider: false` drops the hairlines inside — under the header and over the footer — for a panel that is one continuous thing to read rather than a bar, a working area and a row of actions. |
 | **toast** | `toast()` | `ToastHandle` | Bottom centre, newest nearest the edge. Each owns its own timer; the dwell pauses while you read it. |
 
 ### A panel's title has three voices

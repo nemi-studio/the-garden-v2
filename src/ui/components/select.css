@@ -93,5 +93,4 @@
   min-width: 100%;
   background: var(--gd-glass-dense);
   backdrop-filter: blur(var(--gd-blur-glass-strong));
-  -webkit-backdrop-filter: blur(var(--gd-blur-glass-strong));
 }

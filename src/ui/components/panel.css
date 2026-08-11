@@ -39,7 +39,6 @@
   border-radius: var(--gd-radius-glass);
   background: var(--gd-glass);
   backdrop-filter: blur(var(--gd-blur-glass));
-  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
   box-shadow: var(--gd-shadow-glass);
   color: var(--gd-text-on-glass);
   text-shadow: var(--gd-text-shadow-glass);
@@ -118,6 +117,18 @@
   border-top: var(--gd-hairline) solid var(--gd-glass-border);
 }
 
+/* NO RULES INSIDE. One class on both the header and the footer, because `divider` is one
+   switch: see `panel.ts` for why a panel with one rule and not the other is a panel that has
+   not decided.
+
+   It sits AFTER both of them on purpose. It carries no more specificity than the rules it
+   turns off — one class each — so source order is the only thing deciding, and declared
+   earlier it silently removed the header's rule and left the footer's. */
+.gd-panel--bare {
+  border-top: 0;
+  border-bottom: 0;
+}
+
 /* A panel with no header border when there is no header, and no footer border when there
    is no footer — handled by simply not rendering them (see panel.ts), so there is no
    `:empty` rule here to get out of step with the markup. */
@@ -155,7 +166,6 @@
 .gd-dialog::backdrop {
   background: var(--gd-surface-scrim);
   backdrop-filter: blur(var(--gd-blur-glass));
-  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
   opacity: 0;
   transition:
     opacity var(--gd-dur-base) var(--gd-ease),
@@ -182,7 +192,6 @@
 .gd-dialog--clear::backdrop {
   background: var(--gd-surface-scrim-clear);
   backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 /* The body is the only part that scrolls; header and footer stay put, so the title and the

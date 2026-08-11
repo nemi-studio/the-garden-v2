@@ -2397,3 +2397,65 @@ than working around it.
 The lane directories are not kept. Five sweeps were rendered to reach this result and every
 frame in them was byte-identical to evidence already on disk; 500 MB of duplicates is not a
 record of anything, and the record is this section.
+
+---
+
+# The glass shipped without its blur, and a dev server could never have shown it
+
+**2026-08-11, during the deploy of the design system lane to garden.nemi.studio.**
+
+Every glass surface in `src/ui/` — the bar pill, the panel, the menu popover, the toast, the
+select list, the dialog scrim — reached production as a flat translucent fill. No blur. The
+stylesheets were correct, the tokens resolved, the computed style in a dev server said
+`blur(16px)`, and the production computed style said `none`.
+
+## What it was
+
+`vite 8` minifies CSS with **lightningcss**, and lightningcss treats `backdrop-filter` and
+`-webkit-backdrop-filter` as **duplicate declarations**. It keeps whichever is written last
+and deletes the other. `src/ui/` wrote the standard property first and the prefix second —
+the conventional order, the one every style guide teaches — so the property that survived
+was `-webkit-backdrop-filter`, which **current Chromium does not implement**
+(`CSS.supports('-webkit-backdrop-filter', 'blur(16px)')` → `false`).
+
+Seven declarations, five files, one shipped design silently disabled.
+
+It is not target-dependent. It happens at `esnext` and at every browser target tried; the
+deduplication is unconditional.
+
+## Why nothing caught it
+
+**A dev server does not minify.** Every local check — the dev server, every gate in
+`tools/`, every computed style anyone inspected by hand — ran against unminified CSS where
+both declarations were present and the standard one applied. The fault existed only in the
+built artifact, and only the built artifact ships. The determinism gates render the WORLD,
+which is WebGL and untouched by any of this; nothing in the suite reads the chrome.
+
+The general shape is worth keeping: **a gate that runs against the dev server is not a gate
+on what ships.** This one was found by asserting a computed style on the live production
+domain, which is the only place the two had ever differed.
+
+## The fix, and why it is one line and not seven
+
+`build.cssTarget: ['chrome111', 'safari15.4', 'firefox121']` in `vite.config.ts`, and the
+seven hand-written `-webkit-backdrop-filter` declarations deleted from `src/ui/`.
+
+The JS `target` stays `esnext` — it is a WebGL2 world and has no interest in older engines —
+but the CSS target is a different question wearing the same word. It is not about what syntax
+the browser can parse; it is the list lightningcss reads to decide which prefixes to WRITE.
+`esnext` means "prefix nothing", which is why the hand-written prefixes were there in the
+first place and why deleting them without naming a target would have been a second bug.
+
+The build now emits both, prefix first and standard second — so even a future minifier that
+deduplicates keeps the standard property. Output went from 7 declarations to 14.
+
+**Prefixes are build output, not source.** A hand-written vendor prefix is a guess about a
+browser, frozen at the moment it was typed, and it cannot be re-evaluated when the floor
+moves. `cssTarget` can. Safari 15.4 is the floor because that is where `dialog` and `:has()`
+land, both of which `src/ui/` uses; anything older cannot render this interface at all.
+
+## What would reopen this
+
+A glass surface computing to `backdrop-filter: none` on the live domain. The check now lives
+in the live verification script rather than in a gate, because the thing it has to read is a
+minified artifact served over the network — which is exactly what no local gate looks at.

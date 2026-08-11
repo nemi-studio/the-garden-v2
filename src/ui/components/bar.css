@@ -57,7 +57,6 @@
   border-radius: var(--gd-bar-radius);
   background: var(--gd-glass);
   backdrop-filter: blur(var(--gd-blur-glass));
-  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
   box-shadow: var(--gd-shadow-glass);
   color: var(--gd-text-on-glass);
   text-shadow: var(--gd-text-shadow-glass);

@@ -40,6 +40,15 @@ export interface PanelOptions {
    * live — rather than in the surface, where DESIGN.md forbids one.
    */
   readonly register?: 'name' | 'instrument' | 'greeting'
+  /**
+   * The hairlines INSIDE the panel — under the header and over the footer. On by default: a
+   * working panel is a bar, a working area and a row of actions, and the rules are what say
+   * so. Off for a panel that is one continuous thing to read — a greeting, where the rules
+   * chop a short piece of writing into three boxes and read as stiffness rather than as
+   * structure. It is one switch and not two, because a panel with one rule and not the other
+   * is a panel that has not decided.
+   */
+  readonly divider?: boolean
   /** The mono line under the title: what this panel is looking at. */
   readonly subtitle?: string
   /** The contents. Placed in a column with the system's field gap between children. */
@@ -55,6 +64,7 @@ function shell(options: PanelOptions, extra?: HTMLElement): HTMLElement[] {
   if (options.title) {
     const header = document.createElement('header')
     header.className = 'gd-panel__header'
+    if (options.divider === false) header.classList.add('gd-panel--bare')
 
     const heading = document.createElement('div')
     heading.className = 'gd-panel__heading'
@@ -85,6 +95,7 @@ function shell(options: PanelOptions, extra?: HTMLElement): HTMLElement[] {
   if (options.footer?.length) {
     const footer = document.createElement('footer')
     footer.className = 'gd-panel__footer'
+    if (options.divider === false) footer.classList.add('gd-panel--bare')
     footer.append(...options.footer)
     parts.push(footer)
   }

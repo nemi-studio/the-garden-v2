@@ -20,11 +20,17 @@
  * pointer would be locked to a view you cannot see. `showModal()` makes everything behind
  * it inert, so that click cannot land.
  *
- * Dismissing is therefore the handover, and it is the ONLY handover: `onEnter` runs inside
- * the dismissing gesture, which is what makes the pointer-lock request legal (a browser
- * only grants one under user activation). Anything that dismisses — the button, a click, a
- * key — goes through the same path, so there is no way out of this dialog that leaves the
- * pointer somewhere the world does not have it.
+ * ── THERE IS EXACTLY ONE WAY OUT, AND IT IS THE BUTTON ───────────────────────
+ * It used to close on any press anywhere — a click, a key, the backdrop — which read as
+ * generous and was not: people lost the instructions to an accidental press before they had
+ * read them, and a dialog you can dismiss without meaning to is a dialog that did not get
+ * shown. Escape and the backdrop were already refused (`dismissible: false`); now the
+ * document-level listeners are gone too.
+ *
+ * Pressing the button is still a user gesture, so the one path that remains is the one that
+ * makes the pointer-lock request legal: `onEnter` runs inside the click, and a browser only
+ * grants a lock under user activation. Nothing was given up by narrowing this — there was
+ * never a way out that did not hand the pointer over, and now there is one fewer.
  *
  * ── ONCE PER BROWSER, AND WRITTEN ON DISMISSAL ───────────────────────────────
  * Marked seen when it is dismissed, not when it is shown: someone who closed the tab
@@ -135,10 +141,6 @@ export function welcome(options: WelcomeOptions): boolean {
   opening.className = 'gd-label gd-welcome__opening'
   opening.textContent = 'There was nothing to set up. It is already growing around you.'
 
-  const any = document.createElement('p')
-  any.className = 'gd-caption'
-  any.textContent = 'or press anything at all'
-
   // THE SYSTEM'S BUTTON, exactly as the export panel wears it: the default variant, one size
   // up. The first version made it `primary` and then stretched it across the footer from
   // this surface's own stylesheet — a surface adding a style, which is the one thing
@@ -147,10 +149,12 @@ export function welcome(options: WelcomeOptions): boolean {
   const enter = button({ text: 'Go in', size: 'lg' })
 
   const view = dialog({
-    title: 'The garden is growing around you.',
+    // No full stop. It is a greeting, not a sentence in a paragraph.
+    title: 'The garden is growing around you',
     register: 'greeting',
+    divider: false,
     body: [opening, keys, closing],
-    footer: [any, enter],
+    footer: [enter],
     // No close cross: there is one way in and it is the button. Every other way out is
     // wired below, and all of them run the same handover.
     dismissible: false,
@@ -162,16 +166,14 @@ export function welcome(options: WelcomeOptions): boolean {
 
   let entered = false
   /**
-   * The one way out. Idempotent, because three listeners and a button all lead here and
-   * two of them can fire for a single physical action (a click is a pointerdown and a
-   * click). Order matters: close FIRST so the dialog has released the top layer, then hand
-   * over — still inside this gesture, which is what keeps the pointer-lock request legal.
+   * The one way out. Still idempotent — a double-click is two clicks, and the second must
+   * not run the handover against a dialog that has already left. Order matters: close FIRST
+   * so the dialog has released the top layer, then hand over — still inside this gesture,
+   * which is what keeps the pointer-lock request legal.
    */
   const go = (): void => {
     if (entered) return
     entered = true
-    document.removeEventListener('pointerdown', go, true)
-    document.removeEventListener('keydown', go, true)
     view.el.close()
     view.el.remove()
     remember()
@@ -179,16 +181,11 @@ export function welcome(options: WelcomeOptions): boolean {
   }
 
   enter.addEventListener('click', go)
-  // Capture phase, on the document: the dialog is modal, so these see everything that can
-  // still happen — including a press on the backdrop, which is not an element anyone can
-  // listen to directly.
-  document.addEventListener('pointerdown', go, true)
-  document.addEventListener('keydown', go, true)
 
   view.open()
   // The button holds focus, so the keyboard has somewhere to be and Enter does the obvious
-  // thing. `showModal()` would focus it anyway; saying so here means it survives the
-  // dialog ever gaining a second focusable child.
+  // thing — which is now the ONLY thing a key can do here. `showModal()` would focus it
+  // anyway; saying so means it survives the dialog ever gaining a second focusable child.
   enter.focus()
   return true
 }

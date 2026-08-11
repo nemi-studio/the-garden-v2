@@ -118,8 +118,35 @@ function gardenerEndpoint(): Plugin {
 export default defineConfig({
   plugins: [gardenerEndpoint()],
   server: { port: 5173, strictPort: true },
+  /**
+   * ── WHO WRITES THE VENDOR PREFIXES, AND WHY IT HAD TO BE THIS ONE ──────────
+   *
+   * Vite 8 minifies CSS with lightningcss, and lightningcss treats `backdrop-filter` and
+   * `-webkit-backdrop-filter` as DUPLICATE declarations: it keeps whichever is written last
+   * and deletes the other, at every target setting including `esnext`. The design system
+   * wrote the standard property first and the prefixed one second — the conventional order —
+   * so the STANDARD property was the one deleted, and every glass surface shipped carrying
+   * only a declaration current Chromium does not implement. The bar, the panel, the menu
+   * popover, the toast, the select list and the dialog scrim all reached production as flat
+   * translucent fills, while every stylesheet in `src/ui/` said `blur(16px)` and every dev
+   * server agreed with them. A dev server never minifies, so nothing local could show it.
+   *
+   * Naming targets is the fix, and it inverts the arrangement: `src/ui/**` now writes the
+   * standard property ONLY, and lightningcss emits the prefix for the browsers below that
+   * need one. Prefixes become build output, which is what they should always have been —
+   * a hand-written prefix is a guess about a browser, frozen at the moment it was typed.
+   *
+   * The floor is Safari 15.4 because that is where `dialog` and `:has()` land, both of which
+   * `src/ui/` uses; anything older cannot render this interface prefix or no prefix.
+   */
   build: {
     target: 'esnext',
+    // The JS target stays `esnext` — this is a WebGL2 world with no interest in older
+    // engines. The CSS target is named SEPARATELY and lower, because it is not a question of
+    // syntax support: it is the list lightningcss reads to decide which vendor prefixes to
+    // WRITE, and `esnext` means "prefix nothing at all". One line, and it is the whole fix
+    // described above.
+    cssTarget: ['chrome111', 'safari15.4', 'firefox121'],
     // `api/` is a SERVER surface and must never be reachable from the client graph. Vite
     // only bundles what `index.html` imports, so this is already true — and
     // `tools/nokeys.mjs` greps the built artifact to prove it rather than assume it.
