@@ -35,7 +35,7 @@ export interface Provenance {
 }
 
 /** The domain a print points home to. One constant, printed on everything that leaves. */
-export const HOME = 'nemi.the-garden.com'
+export const HOME = 'garden.nemi.studio'
 
 /** The type this document is set in — the same two faces the interface uses (`fonts.css`),
  *  because a print in a third face would be a third design. */
