@@ -1,0 +1,181 @@
+/*
+ * THE BAR.
+ *
+ * One pill, three slots: the mark, the line, the send. It sits over the rendered frame at
+ * the bottom of the window, on the part of the grade with the least to say — it never covers
+ * the world and it never takes the middle.
+ *
+ * ── THE FILL IS NEARLY OPAQUE, AND THAT IS THE SAME DECISION `.gd-popover` MADE ──
+ * `backdrop-filter` is here and the fill underneath it is not translucent enough to read
+ * through. A genuinely see-through control over a rendered frame is unreadable the moment
+ * the frame gets bright, and the frame is *designed* to get bright (LOOK §3, the light pole).
+ * The blur is what stops the pill's edge from looking pasted on; the fill is what makes the
+ * words legible.
+ *
+ * ── FOUR STATES, AND THE ONE THAT MATTERS IS `considering` ───────────────────
+ * The world holds its breath for about seven real seconds (measured), so this line has to be
+ * alive for all of them without pretending to know how long is left. It breathes. It does
+ * not fill up, and there is nothing here that could complete before the work does.
+ */
+
+.gd-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--gd-z-ui);
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--gd-space-5) var(--gd-space-5);
+  pointer-events: none;
+}
+
+.gd-bar__pill {
+  display: flex;
+  align-items: center;
+  gap: var(--gd-space-2);
+  width: min(calc(var(--gd-space-8) * 12), 100%);
+  /* Tall enough that the two round controls sit in it with air around them. The value is a
+     token because the toast region has to clear it — see `--gd-bar-height`. */
+  min-height: var(--gd-bar-height);
+  padding: var(--gd-space-2);
+  border: var(--gd-hairline) solid var(--gd-border);
+  border-radius: var(--gd-radius-pill);
+  background: var(--gd-surface-raised);
+  backdrop-filter: blur(var(--gd-blur-glass));
+  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
+  box-shadow: var(--gd-shadow-float), var(--gd-shadow-edge);
+  pointer-events: auto;
+  transition: border-color var(--gd-dur-base) var(--gd-ease);
+}
+
+.gd-bar[data-state='open'] .gd-bar__pill {
+  border-color: var(--gd-border-accent);
+}
+
+.gd-bar[data-state='considering'] .gd-bar__pill {
+  border-color: var(--gd-border-hover);
+}
+
+/* ── the mark ────────────────────────────────────────────────────────────── */
+
+/* The anchor the menu grows out of. `static` width so the pill's middle is the same size
+   whether or not this bar has a menu. */
+.gd-bar__mark {
+  display: flex;
+  flex: none;
+}
+
+.gd-bar__leaf,
+.gd-bar__send {
+  width: var(--gd-control-lg);
+  height: var(--gd-control-lg);
+  padding: 0;
+  border-radius: var(--gd-radius-pill);
+}
+
+/* The mark is not an action, it is the garden's own sign — so it rests at the muted tier
+   and only comes up when it is being used. */
+.gd-bar__leaf {
+  color: var(--gd-text-muted);
+}
+
+/* ── the line ────────────────────────────────────────────────────────────── */
+
+.gd-bar__line {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--gd-space-2);
+  cursor: text;
+}
+
+.gd-bar__say {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-md);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-primary);
+  caret-color: var(--gd-accent);
+}
+
+/* The ghost sits ON the field rather than in its `placeholder`, because it cross-fades
+   between suggestions and a placeholder attribute cannot transition. */
+.gd-bar__ghost {
+  position: absolute;
+  left: var(--gd-space-2);
+  right: var(--gd-space-2);
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-md);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-faint);
+  transition: opacity var(--gd-dur-slow) var(--gd-ease);
+}
+
+.gd-bar__ghost--fading,
+.gd-bar__ghost--hidden {
+  opacity: 0;
+}
+
+/* THE SENTENCE YOU SAID, HELD, BREATHING. No spinner, no percentage, no cancel. */
+.gd-bar__said,
+.gd-bar__reason {
+  display: none;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-md);
+  line-height: var(--gd-leading-base);
+}
+
+.gd-bar__said {
+  color: var(--gd-text-secondary);
+  animation: gd-bar-breathe var(--gd-dur-breath) var(--gd-ease-breath) infinite;
+}
+
+.gd-bar__reason {
+  color: var(--gd-text-negative);
+}
+
+@keyframes gd-bar-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.gd-bar[data-state='considering'] .gd-bar__say,
+.gd-bar[data-state='considering'] .gd-bar__ghost,
+.gd-bar[data-state='failed'] .gd-bar__say,
+.gd-bar[data-state='failed'] .gd-bar__ghost {
+  display: none;
+}
+
+.gd-bar[data-state='considering'] .gd-bar__said,
+.gd-bar[data-state='failed'] .gd-bar__reason {
+  display: block;
+}
+
+/* Nothing to send while the world is answering, and nothing to send after it refused —
+   both are states in which a second press would be a second garden. */
+.gd-bar[data-state='considering'] .gd-bar__send,
+.gd-bar[data-state='failed'] .gd-bar__send {
+  opacity: var(--gd-opacity-disabled);
+  pointer-events: none;
+}

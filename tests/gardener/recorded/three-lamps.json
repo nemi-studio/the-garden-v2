@@ -1,0 +1,57 @@
+{
+  "id": "three-lamps",
+  "forWhat": "the full pole hierarchy: three ranks at three bearings and three temperatures.",
+  "prompt": "A garden at a crossroads with three lamps standing at different distances — one warm and close, one cold and far off, one a faint rose colour behind you.",
+  "promptVersion": "4.1",
+  "model": "claude-opus-5",
+  "source": "live",
+  "recordedAt": "2026-08-06T16:22:38.042Z",
+  "response": {
+    "model": "claude-opus-5",
+    "id": "msg_011CdmoWMZmVPP8rJ6UHgMgr",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAISwwQKhwEIEBgCKkAUmxTu1DyRq5wDPiWI7XLn/LxvzkSH2eaXKgK2A9UYhlY1In71NwExdHFTUREgAue99BsOekD+mFNIR41adB8QMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDPQp5rm1bChavmyE5RoMqLIJ7RqtSQmAimgWIjADoCP038/bzAFKQttcUTiUQWH4nLyoBfcrzhB4uoDODRSJUinVNmWxUD7BOJG6aggq6AKVT05RM88gylkBCf7Q0gUvwczQm9XE0lnYvxBPfGif3EMrDBvZxNUQXFuSZgjfQtoOvWH/jDhQt4NfpwNFgpPercOgB3vLeCzXudrPFOklN+cCzf/rDa8fwE036DXsX9EnhVM+JaK0j9i51NXINFzR99Vw2Oa8rzWdVzoQymL6ogVPDoNLPXG5N+Ol2M91gkyhqljZgNkHJOggx7NnYuTC9y6OfRaMlLgKCaP/PGCbekgWbd/Vct4IhziO7bqUQVpIBQREAzcH0Ek83Ogpqs4Ywhb7B4RFwZ207hSn+rLzFrj7eruqmsJ9pqnaZ7q4V/GyQlLpCPdawOj+xE2QANTAyawA9lPaotAH5iZTA0nLS3w/e8jm7ctyyl3wTGSFYXeh9gUNVYiLvPm92Z95r3/FKppx6YaruFrWlKEYjqhXjE16Q6GrrWzW4uk/wvMsO5FH0UmkmxicTutqUItJITK7sMwhm0sgiPIYAQ=="
+      },
+      {
+        "type": "text",
+        "text": "{\"id\":\"three-lamp-crossroads\",\"title\":\"A meeting of ways under three lamps, each at its own distance\",\"note\":\"A garden at a crossroads with three lamps standing at different distances — one warm and close, one cold and far off, one a faint rose colour behind you.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.0},\"species\":{\"grass\":0.85,\"tufts\":0.6,\"trees\":0.7,\"blooms\":0.5},\"groves\":{\"character\":\"scattered\",\"scale\":1.1,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"},{\"bearing\":\"e\",\"temperature\":\"cold-blue\"},{\"bearing\":\"s\",\"temperature\":\"dusky-rose\"}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 79,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 8053,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 79,
+          "output_tokens": 467,
+          "cache_read_input_tokens": 8053,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "output_tokens": 467,
+      "output_tokens_details": {
+        "thinking_tokens": 139
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    }
+  }
+}

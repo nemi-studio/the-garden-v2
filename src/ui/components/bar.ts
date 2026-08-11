@@ -1,0 +1,269 @@
+/**
+ * THE BAR — the one control this product is actually made of.
+ *
+ * A pill at the bottom of the frame: a mark on the left that opens the garden's menu, a
+ * line to speak into, and a way to send it. You are already standing in the garden; this is
+ * how you talk to it (TENDING.md §1). It is a COMPONENT rather than a surface because it
+ * has an appearance of its own — a fill, a radius, a shadow — and DESIGN.md is explicit that
+ * something with those is a component, whatever else it also is.
+ *
+ * What it does NOT hold is any of this product's vocabulary. The suggestions, the menu's
+ * entries, the failure sentences and the network all belong to the caller (`src/bar.ts`),
+ * so this file can be read without knowing what a gardener is.
+ *
+ * ── IT OWNS ITS OWN TIMER ────────────────────────────────────────────────────
+ * The rotating placeholder advances on an interval that lives INSIDE this module and
+ * touches nothing else. That is v1's hitch lesson and it is law here: a timer owned by a
+ * parent re-renders the parent, and a parent that re-renders during a walk is a hitch in
+ * the walk. `toast()` states the same rule for the same reason.
+ *
+ * ── AND IT MUST NEVER TRAP THE POINTER-LOCK FLOW ─────────────────────────────
+ * The failure this rule exists to forbid is the one every in-game console has: a text field
+ * that swallows `W` while the pointer is still locked, so the witness walks into a tree
+ * while you type the word "walk". So focusing the bar RELEASES the lock deliberately, and
+ * dismissing it hands the canvas back. Esc and a click away both dismiss. The menu is held
+ * to the same rule — opening it releases the lock, closing it calls `onDismiss`.
+ *
+ * This module cannot reach the engine, cannot reach the world, and cannot cause a frame.
+ */
+
+import { button } from './button.ts'
+import { menu, type MenuEntry, type MenuHandle } from './menu.ts'
+import './bar.css'
+
+/** How long each suggestion sits before the next, and how long the crossfade takes. */
+const ROTATE_MS = 7000
+const FADE_MS = 600
+
+/** How long a refusal stays on screen before the bar comes back by itself. */
+const REASON_MS = 5000
+
+export type BarState = 'waiting' | 'open' | 'considering' | 'failed'
+
+export interface BarOptions {
+  /** The resting placeholder. Also the first thing the rotation shows. */
+  readonly placeholder: string
+  /** Further placeholders, cycled after the first. Omit for a bar that does not rotate. */
+  readonly suggestions?: readonly string[]
+  /** The mark on the left, and what its menu contains. Omit for a bar with no menu. */
+  readonly menu?: { readonly label: string; readonly entries: readonly MenuEntry[] }
+  readonly maxLength?: number
+  /**
+   * Something was said. Resolve when the world has answered — the bar stays in its
+   * considering state until then, and the RESULT decides what it does next.
+   */
+  readonly onSay: (said: string) => Promise<{ ok: boolean; reason?: string }>
+  /** The bar was dismissed, or its menu closed. Hand the pointer back to the walk. */
+  readonly onDismiss?: () => void
+}
+
+export interface BarHandle {
+  /** The bar's outer element. This is what you place. */
+  readonly el: HTMLElement
+  /** Replace the menu's contents. The garden's name is in there, and a garden can be
+   *  renamed by being tended, so the menu cannot be built once and left. */
+  setMenu(label: string, entries: readonly MenuEntry[]): void
+  readonly state: BarState
+}
+
+export function bar(options: BarOptions): BarHandle {
+  const el = document.createElement('div')
+  el.className = 'gd-bar gd-root'
+  el.dataset.state = 'waiting'
+
+  const pill = document.createElement('div')
+  pill.className = 'gd-bar__pill'
+  el.appendChild(pill)
+
+  // ── the mark, and the menu behind it ──
+  let menuSlot: HTMLElement | null = null
+  let handle: MenuHandle | null = null
+  if (options.menu) {
+    menuSlot = document.createElement('div')
+    menuSlot.className = 'gd-bar__mark'
+    pill.appendChild(menuSlot)
+  }
+
+  // ── the line ──
+  const line = document.createElement('div')
+  line.className = 'gd-bar__line'
+  pill.appendChild(line)
+
+  const field = document.createElement('input')
+  field.type = 'text'
+  field.className = 'gd-bar__say'
+  field.autocomplete = 'off'
+  field.spellcheck = false
+  field.maxLength = options.maxLength ?? 1000
+  field.setAttribute('aria-label', options.placeholder)
+  line.appendChild(field)
+
+  const ghost = document.createElement('span')
+  ghost.className = 'gd-bar__ghost'
+  ghost.textContent = options.placeholder
+  line.appendChild(ghost)
+
+  // THE CONSIDERING STATE and the refusal share the line the field was on. Both are in the
+  // DOM from the start and shown by state, so nothing is inserted while someone is watching.
+  const said = document.createElement('p')
+  said.className = 'gd-bar__said'
+  line.appendChild(said)
+
+  const reason = document.createElement('p')
+  reason.className = 'gd-bar__reason'
+  line.appendChild(reason)
+
+  // ── the way to send it ──
+  const send = button({
+    icon: 'arrow-up',
+    variant: 'primary',
+    label: 'Say it to the garden',
+    onClick: () => void submit(),
+  })
+  send.classList.add('gd-bar__send')
+  pill.appendChild(send)
+
+  /* ── state ─────────────────────────────────────────────────────────────── */
+
+  let state: BarState = 'waiting'
+  const setState = (s: BarState): void => {
+    state = s
+    el.dataset.state = s
+  }
+
+  const dismiss = (): void => {
+    if (state === 'considering') return
+    field.value = ''
+    typed = false
+    ghost.classList.remove('gd-bar__ghost--hidden')
+    field.blur()
+    setState('waiting')
+    options.onDismiss?.()
+  }
+
+  const open = (): void => {
+    if (state === 'considering') return
+    setState('open')
+    // Releasing the pointer lock is what makes typing safe. Done BEFORE focus, so the first
+    // keystroke cannot reach the walk.
+    if (document.pointerLockElement) document.exitPointerLock()
+    field.focus()
+  }
+
+  async function submit(): Promise<void> {
+    const text = field.value.trim()
+    if (text === '') {
+      dismiss()
+      return
+    }
+    said.textContent = text
+    field.value = ''
+    typed = false
+    field.blur()
+    setState('considering')
+
+    const result = await options.onSay(text)
+    if (result.ok) {
+      setState('waiting')
+      ghost.classList.remove('gd-bar__ghost--hidden')
+    } else {
+      reason.textContent = result.reason ?? 'That could not be answered.'
+      setState('failed')
+      // The reason goes away on its own and the bar comes back. Nothing here is a decision
+      // anybody has to make, and a garden you cannot get back to is not a garden.
+      window.setTimeout(() => {
+        if (state === 'failed') dismiss()
+      }, REASON_MS)
+    }
+  }
+
+  /* ── the rotation · this module's own timer, and nothing else's ─────────── */
+
+  let typed = false
+  const rota = [options.placeholder, ...(options.suggestions ?? [])]
+  let which = 0
+  if (rota.length > 1) {
+    const rotate = window.setInterval(() => {
+      if (typed || state !== 'waiting') return
+      ghost.classList.add('gd-bar__ghost--fading')
+      window.setTimeout(() => {
+        which = (which + 1) % rota.length
+        ghost.textContent = rota[which]
+        ghost.classList.remove('gd-bar__ghost--fading')
+      }, FADE_MS)
+    }, ROTATE_MS)
+    // Nothing here outlives the page, but a timer with no owner is a habit rather than a bug
+    // waiting, so it is stopped explicitly on the one event that ends this module's life.
+    window.addEventListener('pagehide', () => window.clearInterval(rotate))
+  }
+
+  /* ── listening ─────────────────────────────────────────────────────────── */
+
+  field.addEventListener('input', () => {
+    typed = field.value.length > 0
+    ghost.classList.toggle('gd-bar__ghost--hidden', typed)
+  })
+  field.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      void submit()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      dismiss()
+    }
+    // Everything else is typing, and typing must not reach the walk.
+    e.stopPropagation()
+  })
+  field.addEventListener('blur', () => {
+    if (state === 'open' && field.value.trim() === '') dismiss()
+  })
+  line.addEventListener('click', (e) => {
+    e.stopPropagation()
+    open()
+  })
+
+  // The one global key: anywhere in the world, start speaking. It must not fire while the
+  // menu has the keyboard, or Enter on a menu item would also open the bar behind it.
+  window.addEventListener('keydown', (e) => {
+    if (state === 'considering' || handle?.isOpen) return
+    if (e.key === 'Enter' && document.activeElement !== field) {
+      e.preventDefault()
+      open()
+    }
+  })
+
+  /* ── the menu ──────────────────────────────────────────────────────────── */
+
+  const buildMenu = (label: string, entries: readonly MenuEntry[]): void => {
+    if (!menuSlot) return
+    handle?.destroy()
+    menuSlot.replaceChildren()
+
+    const trigger = button({ icon: 'leaf', variant: 'ghost', label })
+    trigger.classList.add('gd-bar__leaf')
+    // Opening the menu is the same hand-off focusing the field is: the keyboard is about to
+    // belong to the interface, so the walk cannot still have the pointer.
+    trigger.addEventListener('click', () => {
+      if (document.pointerLockElement) document.exitPointerLock()
+    })
+
+    handle = menu({
+      trigger,
+      entries,
+      placement: 'top-start',
+      label,
+      onClose: () => options.onDismiss?.(),
+    })
+    menuSlot.appendChild(handle.el)
+  }
+
+  if (options.menu) buildMenu(options.menu.label, options.menu.entries)
+
+  return {
+    el,
+    setMenu: buildMenu,
+    get state() {
+      return state
+    },
+  }
+}

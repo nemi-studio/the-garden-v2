@@ -1,0 +1,159 @@
+/**
+ * PANEL / DIALOG.
+ *
+ * `panel()` builds a titled surface that sits in the layout. `dialog()` builds the same
+ * surface as a native modal. They share their markup deliberately — a dialog IS a panel
+ * that has stood up — so a form laid out in a panel looks identical when it is later shown
+ * in a dialog, and nothing about it has to change.
+ *
+ * ── THE CALLER OWNS THE CONTENTS ─────────────────────────────────────────────
+ * Both take `body` and `footer` as elements rather than as strings or as a schema. A panel
+ * that described its own contents would be a layout engine, and this system does not have
+ * one: it has a stack of fields with a known gap, which is what `.gd-panel__body` is.
+ *
+ * ── AND THE PLATFORM OWNS THE MODAL ──────────────────────────────────────────
+ * `showModal()` gives focus containment, focus restoration, Escape and an inert background
+ * for free, and puts the dialog in the top layer, which is above a full-viewport canvas
+ * without any z-index having an opinion about it. The only thing added here is closing on
+ * a click on the backdrop, which the platform deliberately does not do — and which is
+ * suppressed when `dismissible` is false, for the one case where a dialog is a question
+ * that must be answered.
+ */
+
+import { button } from './button.ts'
+import './panel.css'
+
+export interface PanelOptions {
+  readonly title?: string
+  /**
+   * WHICH VOICE THE TITLE IS IN, and it is a real distinction rather than a style.
+   *
+   * `name` (the default) is Hanken semibold: the panel is a place, and its title is language
+   * — *You are in the garden.* `instrument` is the mono, tracked, upper-case label the menu
+   * header already uses: the panel is a control surface, and its title is a legend on a
+   * machine — *EXPORT*. Same rule as the type system's everywhere else (see `base.css`):
+   * mono carries what is read as data, Hanken carries what is read as language.
+   */
+  readonly register?: 'name' | 'instrument'
+  /** The mono line under the title: what this panel is looking at. */
+  readonly subtitle?: string
+  /** The contents. Placed in a column with the system's field gap between children. */
+  readonly body: HTMLElement | readonly HTMLElement[]
+  /** Actions, laid out right, primary last. */
+  readonly footer?: readonly HTMLElement[]
+}
+
+/** Build the shared shell. Used by `panel()` and by `dialog()`. */
+function shell(options: PanelOptions, extra?: HTMLElement): HTMLElement[] {
+  const parts: HTMLElement[] = []
+
+  if (options.title) {
+    const header = document.createElement('header')
+    header.className = 'gd-panel__header'
+
+    const heading = document.createElement('div')
+    heading.className = 'gd-panel__heading'
+    const title = document.createElement('h2')
+    title.className = 'gd-panel__title'
+    if (options.register === 'instrument') title.classList.add('gd-panel__title--instrument')
+    title.textContent = options.title
+    heading.appendChild(title)
+    if (options.subtitle) {
+      const sub = document.createElement('p')
+      sub.className = 'gd-panel__subtitle'
+      sub.textContent = options.subtitle
+      heading.appendChild(sub)
+    }
+    header.appendChild(heading)
+    if (extra) header.appendChild(extra)
+    parts.push(header)
+  }
+
+  const body = document.createElement('div')
+  body.className = 'gd-panel__body'
+  const children = Array.isArray(options.body) ? options.body : [options.body as HTMLElement]
+  body.append(...children)
+  parts.push(body)
+
+  if (options.footer?.length) {
+    const footer = document.createElement('footer')
+    footer.className = 'gd-panel__footer'
+    footer.append(...options.footer)
+    parts.push(footer)
+  }
+
+  return parts
+}
+
+/** A titled surface that sits in the layout. */
+export function panel(options: PanelOptions): HTMLElement {
+  const el = document.createElement('section')
+  el.className = 'gd-panel gd-root'
+  el.append(...shell(options))
+  return el
+}
+
+export interface DialogOptions extends PanelOptions {
+  /** Escape, the backdrop and the close button all work. Defaults to true. Set false for a
+   *  question that has to be answered rather than dismissed. */
+  readonly dismissible?: boolean
+  /**
+   * What happens to everything behind it. `blur` (default) takes the screen. `clear` keeps
+   * it — a light wash, no blur — for a dialog laid over the living world, where the world
+   * is the point and the dialog is a note on top of it. Modality is the same either way.
+   */
+  readonly scrim?: 'blur' | 'clear'
+  /** Fired after it closes, however it closed. */
+  readonly onClose?: () => void
+}
+
+export interface DialogHandle {
+  /** The `<dialog>`. Append it once; `open()` may then be called any number of times. */
+  readonly el: HTMLDialogElement
+  open(): void
+  close(): void
+  readonly isOpen: boolean
+}
+
+export function dialog(options: DialogOptions): DialogHandle {
+  const dismissible = options.dismissible ?? true
+
+  const el = document.createElement('dialog')
+  el.className = 'gd-dialog gd-panel gd-root'
+  if (options.scrim === 'clear') el.classList.add('gd-dialog--clear')
+
+  const close = dismissible
+    ? button({ icon: 'x', variant: 'ghost', size: 'sm', label: 'Close', onClick: () => el.close() })
+    : undefined
+
+  el.append(...shell(options, close))
+
+  if (!dismissible) {
+    // The platform's own dismissal, refused. `cancel` is Escape.
+    el.addEventListener('cancel', (e) => e.preventDefault())
+  } else {
+    // Closing on a backdrop press. The backdrop is not an element, so there is nothing to
+    // listen on: a press whose coordinates fall outside the dialog's own box IS the
+    // backdrop. `mousedown` rather than `click`, so a drag that starts inside the dialog
+    // and ends outside it does not close it.
+    el.addEventListener('mousedown', (e) => {
+      const box = el.getBoundingClientRect()
+      const inside =
+        e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
+      if (!inside) el.close()
+    })
+  }
+
+  if (options.onClose) el.addEventListener('close', options.onClose)
+
+  return {
+    el,
+    open: () => {
+      if (!el.open) el.showModal()
+    },
+    close: () => el.close(),
+    get isOpen() {
+      return el.open
+    },
+  }
+}

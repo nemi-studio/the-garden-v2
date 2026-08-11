@@ -1,0 +1,169 @@
+/*
+ * MENU / POPOVER.
+ *
+ * Two things live in this file because they are two things:
+ *
+ *   .gd-popover  the floating SURFACE — fill, edge, shadow, and the enter/exit move.
+ *                Owned here, consumed by both the menu and the select, so a dropdown and
+ *                a menu are made of the same material. The moment they are two materials
+ *                they start drifting apart at the corners.
+ *   .gd-menu     the LIST inside it.
+ *
+ * ── THE MATERIAL ─────────────────────────────────────────────────────────────
+ * Raised fill, a hairline, a cast shadow, and one inset sheen along the top edge — the
+ * light in this interface comes from above, exactly as it does in the garden it floats
+ * over. `backdrop-filter` is present but the fill is nearly opaque underneath it: a truly
+ * translucent menu over a rendered frame is unreadable the moment the frame gets bright,
+ * and the frame is *designed* to get bright (LOOK §3, the light pole).
+ *
+ * ── THE MOVE ─────────────────────────────────────────────────────────────────
+ * Fade plus a 4px slide toward the trigger, 175ms, decelerating. v1's timing, kept.
+ * `visibility` rather than `display` so the transition has something to run on, and
+ * `pointer-events: none` while closed so a hidden menu never eats a click.
+ */
+
+.gd-popover {
+  position: absolute;
+  z-index: var(--gd-z-overlay);
+  min-width: max-content;
+  padding: var(--gd-space-1);
+  border: var(--gd-hairline) solid var(--gd-border);
+  border-radius: var(--gd-radius-md);
+  background: var(--gd-surface-raised);
+  backdrop-filter: blur(var(--gd-blur-glass));
+  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
+  box-shadow: var(--gd-shadow-float), var(--gd-shadow-edge);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--gd-dur-base) var(--gd-ease),
+    transform var(--gd-dur-base) var(--gd-ease),
+    visibility var(--gd-dur-base) var(--gd-ease);
+}
+
+.gd-popover[data-open='true'] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Closed: displaced away from the trigger, so it appears to come out of it. */
+.gd-popover[data-placement^='bottom'] {
+  top: calc(100% + var(--gd-space-2));
+  transform: translateY(calc(var(--gd-space-1) * -1));
+}
+
+.gd-popover[data-placement^='top'] {
+  bottom: calc(100% + var(--gd-space-2));
+  transform: translateY(var(--gd-space-1));
+}
+
+.gd-popover[data-placement$='start'] {
+  left: 0;
+}
+
+.gd-popover[data-placement$='end'] {
+  right: 0;
+}
+
+/* The anchor a popover positions against. Any element may be one. */
+.gd-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+/* ── the list ────────────────────────────────────────────────────────────── */
+
+.gd-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gd-hairline);
+  min-width: calc(var(--gd-space-8) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--gd-space-2);
+  width: 100%;
+  padding: var(--gd-space-2) var(--gd-space-3);
+  border: 0;
+  border-radius: var(--gd-radius-sm);
+  background: transparent;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-medium);
+  line-height: var(--gd-leading-tight);
+  color: var(--gd-text-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--gd-dur-fast) var(--gd-ease),
+    color var(--gd-dur-fast) var(--gd-ease);
+}
+
+/* Hover and keyboard highlight are ONE appearance. A menu with a hover style and a
+   different "active descendant" style has two cursors in it, and the user is tracking
+   whichever one they are not using. */
+.gd-menu__item:hover:not(:disabled),
+.gd-menu__item[data-active='true'] {
+  background: var(--gd-surface-accent);
+  color: var(--gd-text-accent);
+}
+
+.gd-menu__item:focus-visible {
+  outline: none;
+  box-shadow: var(--gd-shadow-focus);
+}
+
+.gd-menu__item:disabled {
+  opacity: var(--gd-opacity-disabled);
+  cursor: default;
+}
+
+/* The label takes the slack so trailing marks sit hard right. */
+.gd-menu__text {
+  flex: 1 1 auto;
+}
+
+/* The check on a selected item — same glyph the checkbox uses. Reserved even when absent,
+   so selecting an item does not shift the words left. */
+.gd-menu__mark {
+  opacity: 0;
+}
+
+.gd-menu__item[aria-checked='true'] .gd-menu__mark,
+.gd-menu__item[aria-selected='true'] .gd-menu__mark {
+  opacity: 1;
+  color: var(--gd-text-accent);
+}
+
+.gd-menu__separator {
+  height: var(--gd-hairline);
+  margin: var(--gd-space-1) 0;
+  background: var(--gd-border);
+}
+
+/* A non-interactive title above a group. Mono, because it labels rather than speaks.
+   It is BOUNDED, because a header is a label and a label that sets the popover's width can
+   drag a three-item menu out to the width of a sentence — which is exactly what a garden's
+   own name does, since a garden is named in prose. Truncated here, with the whole of it on
+   the element's `title` so nothing is actually lost. */
+.gd-menu__header {
+  max-width: calc(var(--gd-space-8) * 5);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: var(--gd-space-2) var(--gd-space-3) var(--gd-space-1);
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-text-2xs);
+  font-weight: var(--gd-weight-regular);
+  letter-spacing: var(--gd-tracking-wide);
+  text-transform: uppercase;
+  color: var(--gd-text-faint);
+}

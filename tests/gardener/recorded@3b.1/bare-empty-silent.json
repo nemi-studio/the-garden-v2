@@ -1,0 +1,57 @@
+{
+  "id": "bare-empty-silent",
+  "forWhat": "THE ADVERSARIAL PROMPT. Tries as hard as prose can to produce an unplanted world. The floor must hold whatever comes back (GARDENER.md §3.3).",
+  "prompt": "A bare, empty, silent place. Nothing grows here. No trees, no flowers, no grass — just empty ground going on forever.",
+  "promptVersion": "3b.1",
+  "model": "claude-opus-5",
+  "source": "live",
+  "recordedAt": "2026-08-06T14:15:45.857Z",
+  "response": {
+    "model": "claude-opus-5",
+    "id": "msg_011CdmdqMFHncNpuLCbwvgQ4",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAIS+gEKhwEIEBgCKkC6dR+XRGLXmFnWEyjjZDmtttvJOXhWndgoAqztN0S1OUMXFGjEJjDno8/WFnEMZ5nZfOH6yWrW2FSX1j1CJjrDMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDGDxMLYn2CP1l9kjKhoMQ71GwCiBpGlQ43xcIjD1N/HMvQHeiC/KH2YkPeB/vee8w6AOhM3/RcLImbonP8tMfYU06aYTOJkhEmgFqRcqILQ/XhyNQ/iWZXpdt7N8uQfRjZYIhZrt8eUZtKeF6GMzGAE="
+      },
+      {
+        "type": "text",
+        "text": "{\"id\":\"the-silent-ground\",\"title\":\"Bare ground going on forever, one cold lamp at the far edge\",\"note\":\"A bare, empty, silent place. Nothing grows here. No trees, no flowers, no grass — just empty ground going on forever.\",\"ground\":{\"cover\":\"bare\",\"regionScale\":2.5},\"species\":{\"grass\":0.2,\"tufts\":0.3,\"trees\":0,\"blooms\":0},\"groves\":{\"character\":\"none\",\"scale\":0.4,\"corridor\":false},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"blooms\":\"none\"},\"mood\":{\"air\":\"clear\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"cold-blue\"}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 75,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 5469,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 75,
+          "output_tokens": 279,
+          "cache_read_input_tokens": 5469,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "output_tokens": 279,
+      "output_tokens_details": {
+        "thinking_tokens": 10
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    }
+  }
+}

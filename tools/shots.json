@@ -1,0 +1,413 @@
+{
+  "meta": {
+    "about": "Named-shot manifest for the v2 garden. ONE world — seed \"the-garden-v2\" — viewed from fourteen fixed camera poses at TWO pinned times: t = 0 (dusk, entry) and t = T_SETTLE (deep night). Nothing varies between shots but the camera and t, so any pixel delta between two runs of a shot at the same t is a render change and nothing else.",
+    "generated": "DERIVED FROM THE LIVE WORLD by tools/makeshots.mjs — heights resolved against heightFor, crest/valley found by search, the under-canopy pose found by bestCanopySpot. Re-run it after any change to the terrain, the spawn or the grove field.",
+    "fixture": "authored",
+    "schema": {
+      "schemaVersion": 1,
+      "id": "authored",
+      "title": "The garden as shipped — a dusk meadow with a corridor grove and one grand tree.",
+      "note": "The Phase 2.6 world, expressed as a schema. Byte-identical by construction; see SCHEMA.md §5.",
+      "ground": {
+        "cover": "meadow",
+        "regionScale": 1
+      },
+      "species": {
+        "grass": 1,
+        "tufts": 1,
+        "trees": 1,
+        "blooms": 1
+      },
+      "groves": {
+        "character": "scattered",
+        "scale": 1,
+        "corridor": true
+      },
+      "grandTree": {
+        "present": true,
+        "stature": "towering"
+      },
+      "palette": {
+        "register": "deep-green",
+        "accent": "gold-rose",
+        "blooms": "occasional"
+      },
+      "mood": {
+        "air": "settled",
+        "sky": "dusk-teal"
+      },
+      "poles": [
+        {
+          "bearing": "n",
+          "temperature": "warm-gold"
+        },
+        {
+          "bearing": "e",
+          "temperature": "cold-blue"
+        },
+        {
+          "bearing": "s",
+          "temperature": "dusky-rose"
+        }
+      ]
+    },
+    "resolved": {
+      "spawn": [
+        -200,
+        148
+      ],
+      "poles": [
+        {
+          "name": "primary",
+          "position": [
+            -120,
+            34,
+            -980
+          ],
+          "coreHex": "#fff2d8",
+          "haloHex": "#e79a4e",
+          "coreRadius": 46,
+          "coreGain": 4.4,
+          "haloGain": 0.72,
+          "washGain": 0.055,
+          "haloScale": 4,
+          "vertStretch": 1.9,
+          "haloStretch": 1.25,
+          "washScale": 2.4
+        },
+        {
+          "name": "rumour-near",
+          "position": [
+            820,
+            26,
+            -240
+          ],
+          "coreHex": "#dff0ff",
+          "haloHex": "#7fb6d8",
+          "coreRadius": 30,
+          "coreGain": 1.45,
+          "haloGain": 0.34,
+          "washGain": 0.03,
+          "haloScale": 3.4,
+          "vertStretch": 1.7,
+          "haloStretch": 1.2,
+          "washScale": 2.2
+        },
+        {
+          "name": "rumour-far",
+          "position": [
+            -260,
+            40,
+            1420
+          ],
+          "coreHex": "#ffe2e6",
+          "haloHex": "#c8748a",
+          "coreRadius": 34,
+          "coreGain": 1,
+          "haloGain": 0.26,
+          "washGain": 0.026,
+          "haloScale": 3.6,
+          "vertStretch": 1.75,
+          "haloStretch": 1.2,
+          "washScale": 2.2
+        }
+      ],
+      "species": {
+        "grass": 1,
+        "tufts": 1,
+        "trees": 1,
+        "blooms": 1
+      },
+      "field": {
+        "densityBias": 0,
+        "densityWavelength": 190,
+        "bloomWavelength": 117.8,
+        "groveBias": 0,
+        "groveT0": 0,
+        "groveT1": 0.34,
+        "groveWavelength": 240,
+        "corridor": true
+      },
+      "grand": {
+        "present": true,
+        "height": 26,
+        "trunkR": 0.92,
+        "lobeScale": 1,
+        "dabScale": 1,
+        "clearingR": 5
+      },
+      "air": {
+        "hazeDensity": 0.00578
+      }
+    },
+    "world": "Spawn -200, 148 (ground -2.056, region density 0.829). Corridor grove authored at -193, 44 on the spawn→primary walk line; densest canopy at -190.5, 37.5 (cover 1.43). Corridor crest -218, -20 (y 4.454); valley floor -294, 160 (y -6.729). Poles: primary [-120,34,-980] #e79a4e, rumour-near [820,26,-240] #7fb6d8, rumour-far [-260,40,1420] #c8748a.",
+    "defaults": {
+      "dpr": 2,
+      "fov": 46,
+      "warmupFrames": 12
+    },
+    "times": {
+      "dusk": 0,
+      "night": 780
+    },
+    "targets": {
+      "dusk (t=0)": "midtone >= 30% in wides, p50 >= 55, bright-spread >= 120 pole-facing, clip-blk <= 0.5%",
+      "night (t=T_SETTLE)": "the ref-05 conditional — midtone MAY fall below 30%, but ONLY if bright-spread >= 160 in pole-facing wides, stars visibly strengthened, clip-blk still <= 0.5%",
+      "near-field": "kneel-marks and ground-detail must hold midtone >= 30% at t=0 WITHOUT the primary pole in frame — the luminous-marks proof"
+    }
+  },
+  "shots": [
+    {
+      "name": "pole-wide",
+      "group": "the light poles",
+      "description": "The signature shot. Standing at spawn at eye height, facing the primary destination across the meadow. The frame LOOK.md §3's bright-pole spread target is measured against, at both ends of the long dusk.",
+      "camera": {
+        "position": [
+          -200,
+          -0.436,
+          148
+        ],
+        "target": [
+          -177.36,
+          21.56,
+          -171.2
+        ],
+        "fov": 46
+      }
+    },
+    {
+      "name": "east-rumour-wide",
+      "group": "the light poles",
+      "description": "The same stance turned toward the second pole. In Phase 1 this bearing was \"anti-pole\" and had nothing in it; Phase 2 Part D retired that category.",
+      "camera": {
+        "position": [
+          -200,
+          -0.436,
+          148
+        ],
+        "target": [
+          99.09,
+          19.56,
+          34.23
+        ],
+        "fov": 46
+      }
+    },
+    {
+      "name": "south-rumour-wide",
+      "group": "the light poles",
+      "description": "Turned to the third pole behind the witness — the exact bearing Phase 1 measured at p50 47 with a bright-pole spread of 41. The hierarchy test: this must carry pull without competing with the primary.",
+      "camera": {
+        "position": [
+          -200,
+          -0.436,
+          148
+        ],
+        "target": [
+          -215.08,
+          19.56,
+          467.64
+        ],
+        "fov": 46
+      }
+    },
+    {
+      "name": "kneel-marks",
+      "group": "the mark read",
+      "description": "THE FIRST-PERSON MARK READ, at ~1 m, and THE LUMINOUS-MARKS PROOF. Kneeling in the meadow the witness wakes up in (region density 0.83), looking along the ground toward -X — the one bearing with NO pole in it (primary is -Z, east is +X, south is +Z). If this frame holds its mid-tone mass, the marks are carrying their own light; if it only held it while the primary pole was in shot, the test was never testing anything.",
+      "camera": {
+        "position": [
+          -200,
+          -1.336,
+          148
+        ],
+        "target": [
+          -203.8,
+          -1.856,
+          148.6
+        ],
+        "fov": 42
+      }
+    },
+    {
+      "name": "under-canopy",
+      "group": "the vault",
+      "description": "THE VAULT TEST. Standing under the densest canopy in the corridor grove (found by bestCanopySpot, cover 1.43), looking up INTO the crown that is actually overhead (found by canopyOver, r 3.54 at y 11.06). Canopy must close against sky.",
+      "camera": {
+        "position": [
+          -190.5,
+          2.561,
+          37.5
+        ],
+        "target": [
+          -191.5,
+          16.06,
+          37.54
+        ],
+        "fov": 82
+      }
+    },
+    {
+      "name": "grove-walk",
+      "group": "the vault",
+      "description": "The walking line into the corridor grove, primary pole beyond the trunks. Also the profiler's route: this is the densest content the engine has to carry while moving.",
+      "camera": {
+        "position": [
+          -193,
+          1.495,
+          70
+        ],
+        "target": [
+          -186.76,
+          6,
+          -19.78
+        ],
+        "fov": 60
+      }
+    },
+    {
+      "name": "horizon-grazing",
+      "group": "no rim",
+      "description": "Camera dropped near the ground and aimed flat along it, so the vanishing line runs across the middle of the frame at maximum magnification. The hardest test of the seam between ground haze and sky.",
+      "camera": {
+        "position": [
+          -200,
+          -1.676,
+          148
+        ],
+        "target": [
+          -171.7,
+          0.72,
+          -251
+        ],
+        "fov": 52
+      }
+    },
+    {
+      "name": "crest",
+      "group": "terrain",
+      "description": "From the high point of the walk corridor at eye height. Height-aware haze means a crest sees further than a valley — this and valley-floor are the pair that shows it.",
+      "camera": {
+        "position": [
+          -218,
+          6.074,
+          -20
+        ],
+        "target": [
+          -179.41,
+          20.07,
+          -398.04
+        ],
+        "fov": 44
+      }
+    },
+    {
+      "name": "valley-floor",
+      "group": "terrain",
+      "description": "From the lowest point of the corridor, hills closing on both sides. Denser air at low altitude: the far ground dissolves nearer than it does from the crest.",
+      "camera": {
+        "position": [
+          -294,
+          -5.109,
+          160
+        ],
+        "target": [
+          -236.66,
+          6.89,
+          -215.65
+        ],
+        "fov": 50
+      }
+    },
+    {
+      "name": "sky-up",
+      "group": "the sky",
+      "description": "Sky-dominant. Tilted up off the horizon into the gradient and the starfield, with only a sliver of ground. Reads the sky as a VOLUME — and, at t = T_SETTLE, reads the starfield's grown population.",
+      "camera": {
+        "position": [
+          -200,
+          -0.436,
+          148
+        ],
+        "target": [
+          -220,
+          299.56,
+          88
+        ],
+        "fov": 60
+      }
+    },
+    {
+      "name": "ground-detail",
+      "group": "one substance",
+      "description": "Low over the ground looking down the slope, also aimed off every pole: ground marks, ground dust and the region field together. The same particulate implementation as the starfield, at the other end of the horizon. The second near-field frame the luminous-marks claim is measured on.",
+      "camera": {
+        "position": [
+          -200,
+          -0.956,
+          148
+        ],
+        "target": [
+          -214,
+          -1.756,
+          153
+        ],
+        "fov": 40
+      }
+    },
+    {
+      "name": "dusk-band",
+      "group": "the sky",
+      "description": "Turned ~35° off the primary so the horizon band, not a pole, is the subject: the long gradient from ground haze up through the horizon into the deep sky.",
+      "camera": {
+        "position": [
+          -200,
+          0.144,
+          148
+        ],
+        "target": [
+          -620,
+          27.94,
+          -242
+        ],
+        "fov": 56
+      }
+    },
+    {
+      "name": "star-field",
+      "group": "one substance",
+      "description": "Up and away from every pole, into the deepest part of the sky, where the power-law brightness of the substance carries the frame alone. The clearest read of the dusk→night population growth.",
+      "camera": {
+        "position": [
+          -200,
+          -0.436,
+          148
+        ],
+        "target": [
+          0,
+          419.56,
+          608
+        ],
+        "fov": 58
+      }
+    },
+    {
+      "name": "orbit-high",
+      "group": "no rim",
+      "description": "The debug orbit register, high above the ground looking down and out. THE RIM TEST: from altitude the ground mesh's outer edge sits furthest below the vanishing line, so a world edge shows here first.",
+      "camera": {
+        "position": [
+          -160,
+          74,
+          240
+        ],
+        "target": [
+          -260,
+          0,
+          -220
+        ],
+        "fov": 40
+      }
+    }
+  ]
+}

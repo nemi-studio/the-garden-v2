@@ -1,0 +1,553 @@
+/**
+ * Boot. Choose the world → GPU gate → engine → debug API → driver.
+ *
+ * `?harness=1` boots PAUSED with the rAF driver detached, so zero frames render before the
+ * harness has set a pose. That is the whole determinism protocol: the engine simply does
+ * not have a wall clock attached unless someone plugs one in.
+ *
+ * `?dpr=N` pins the device pixel ratio (the harness always does).
+ *
+ * PHASE 3A added one step BEFORE the engine exists: choosing the world. `selectWorld` reads
+ * `?fixture=`, `?seed=` and `?schema=` and installs the result, because capacities, seeds,
+ * the anchor table and the sky endpoints are all read at construction and this engine has
+ * no swap-the-world-in-flight path by design — a world that could be replaced mid-run would
+ * be a world with a history (LAWS §2).
+ *
+ * ── PHASE 3B ADDED TWO MORE WAYS TO NAME A WORLD, AND ONE RULE OVER ALL OF THEM ──
+ *
+ *   `/#g=…`  a share link. The garden travelled in the fragment; nothing is fetched.
+ *   `/`      the entry experience: a prose field, one call to the gardener, then a world.
+ *
+ * The rule is LAWS §11's, unchanged and now load-bearing in a second way:
+ *
+ *     THE ENTRY EXPERIENCE APPEARS ONLY WHEN THE URL SAYS NOTHING AT ALL.
+ *
+ * `?fixture=`, `?seed=`, `?schema=` and `#g=` all NAME a world and all go straight to it.
+ * `?harness=1` names none — it is a rendering contract — so `?harness=1&dpr=2`, the string
+ * every gate has used since Phase 1, boots the shipped garden character for character as
+ * before, and `?harness=1#g=…` boots the link's. See the precedence block below, which is
+ * where getting this wrong cost a million pixels.
+ *
+ * That ordering is why the entry experience cost the gates nothing: the harness never
+ * types a URL that could reach it.
+ *
+ * ── AND THE ENGINE IS STILL BUILT EXACTLY ONCE ───────────────────────────────
+ * On the entry path the engine is not constructed until the gardener has answered and the
+ * world is installed. There is no engine behind the landing page waiting to be re-pointed,
+ * because a world that could be replaced would be a world with a history — and the whole
+ * of §2 rests on there not being one.
+ */
+
+import { Engine } from './engine'
+import { checkWebGPU, showGate } from './engine/gpu'
+import { GARDEN_VERSION, installDebugApi, type GardenDebugApi } from './debug'
+import { setWorld, world, worldFor } from './world/garden'
+import { validateSchema } from './world/validation'
+import { spawnFor } from './world/spawn'
+import { applyGardenFloor } from './world/floor'
+import { formatIssues, selectWorld, type Selection } from './world/fixtures'
+import { SWATCH_ID, swatchWorld } from './world/swatch'
+import { payloadFromHash } from './world/share'
+import {
+  SMALL_SCREEN_MESSAGE,
+  askGardener,
+  freshSeed,
+  gardenFromHash,
+  installDevSwitcher,
+  isTooSmall,
+  showNotes,
+  writeFragment,
+  type EntryResult,
+} from './entry'
+import { installBar, SAID } from './bar'
+// The product, built from the design system (DESIGN.md). Imported directly rather than
+// through the barrel, so the bundle carries the components these surfaces compose and not
+// the ones they do not.
+import { welcome } from './ui/surfaces/welcome.ts'
+import { exportPanel } from './ui/surfaces/exportPanel.ts'
+import { toast } from './ui/components/toast.ts'
+import type { MenuEntry } from './ui/components/menu.ts'
+import { download } from './export/print.ts'
+import { still } from './export/still.ts'
+import { field } from './export/field.ts'
+import { plate } from './export/plate.ts'
+import type { Provenance } from './export/sheet.ts'
+import { ENTRY_SCHEMA } from './world/schema'
+import type { Issue } from './world/validation'
+
+const params = new URLSearchParams(location.search)
+const harness = params.get('harness') === '1'
+// The profiler needs the world booted headless-clean but with the WALL CLOCK ATTACHED —
+// it measures real frame cost on a real GPU, which is the one job the fixed-step pump
+// cannot do.
+const realtime = params.get('realtime') === '1'
+const dev = params.get('dev') === '1'
+const dprParam = params.get('dpr')
+const dpr = dprParam ? Number(dprParam) : Math.min(window.devicePixelRatio || 1, 2)
+
+/**
+ * WHO NAMES THE WORLD, and in what order.
+ *
+ * The first version of this got it wrong in a way worth keeping, because the gate caught it
+ * and the diagnosis is the interesting part. It read `harness || fixture || seed || schema`
+ * as "the URL names a world", which quietly made `?harness=1#g=…` boot the SHIPPED garden
+ * while claiming to boot the link's — `tools/gardens.mjs` reported a million pixels of
+ * difference between a garden and its own share link, and the codec was innocent.
+ *
+ * The mistake was conflating two different things the URL says. `?harness=1` is a
+ * RENDERING CONTRACT (boot paused, detach the driver); `?fixture=` / `?seed=` / `?schema=`
+ * and `#g=` are WORLD NAMES. They are orthogonal, and the harness has always been able to
+ * combine them — `?harness=1&fixture=minimal` boots minimal. A fragment is a world name
+ * like any other and gets the same treatment.
+ *
+ * So the precedence is: a query parameter names a world; failing that, a fragment does;
+ * failing both, the harness asks for the shipped one and everybody else gets the field.
+ * LAWS §11 is untouched and now sharper — `?harness=1&dpr=2` carries no world name at all,
+ * so it boots exactly what it booted in Phase 1, character for character.
+ */
+const hashPayload = payloadFromHash(location.hash)
+const namedByQuery = params.has('fixture') || params.has('seed') || params.has('schema')
+const named = namedByQuery || (harness && hashPayload === null)
+
+/** Build a `Selection` for a world that came from a link or from the gardener. The debug
+ *  API and the HUD both read one, and there is no reason for them to learn that a garden
+ *  can arrive by a second route. */
+function selectionFor(r: EntryResult, from: string): Selection {
+  const issues: Issue[] = r.notes.map((n) => ({
+    path: n.path,
+    kind: 'range',
+    severity: 'warn',
+    message: n.message,
+  }))
+  return {
+    // A fresh country has no written-down waking place, so it is probed — pure in
+    // `(schema, seed)`, which is why a link re-probes on the other machine and lands in the
+    // same grass (`src/world/spawn.ts`).
+    world: worldFor(r.garden.schema, r.garden.seed, {
+      spawn: spawnFor(r.garden.schema, r.garden.seed, undefined),
+    }),
+    fixture: r.garden.schema.id || from,
+    issues,
+    ok: true,
+  }
+}
+
+function report(selection: Selection): void {
+  if (!selection.issues.length) return
+  console.warn(
+    `[garden] "${selection.fixture}" — ${selection.issues.length} schema issue(s)${selection.ok ? '' : ', REFUSED'}\n` +
+      formatIssues(selection.issues),
+  )
+}
+
+/**
+ * THE DIRECT PATH — Phase 3A's, unchanged.
+ *
+ * Done at module scope rather than inside `boot()` so that nothing — not even the GPU
+ * gate's failure path — can construct a world-reading object first. That was true before
+ * this lane and it is still true; the entry path simply does not take it.
+ */
+/**
+ * `?stage=` — A WORLD NAME THAT IS NOT A GARDEN (the paint-proofing lane).
+ *
+ * It sits FIRST in the precedence, above `?fixture=` and above the fragment, for the same
+ * reason the block above sorts world names from rendering contracts: a stage is the most
+ * specific thing a URL can say about what to build, and a caller who typed one has not asked
+ * for a fallback. It is never the default and nothing reaches it by accident, so every tool
+ * and every gate that predates this lane boots exactly what it booted before.
+ *
+ * The stage is deliberately NOT routed through `selectWorld`: it is not in `FIXTURES`, it is
+ * not part of the corpus, and putting it there would make it a seventh thing every gate had
+ * to have an opinion about. See `world/swatch.ts`.
+ */
+const stage = params.get('stage')
+
+let selection: Selection | null = null
+if (stage === SWATCH_ID) {
+  selection = { world: swatchWorld(), fixture: SWATCH_ID, issues: [], ok: true }
+  setWorld(selection.world)
+} else if (stage) {
+  console.warn(`[garden] unknown stage "${stage}" — the only stage is "${SWATCH_ID}". Ignored.`)
+}
+
+if (!selection && named) {
+  selection = selectWorld(location.search)
+  setWorld(selection.world)
+  report(selection)
+}
+
+/** Build the engine on a world that is already installed. The only place `new Engine()`
+ *  is reached from, on either path. */
+async function grow(sel: Selection): Promise<{ engine: Engine; api: GardenDebugApi } | null> {
+  const canvas = document.createElement('canvas')
+  document.body.insertBefore(canvas, document.getElementById('gate'))
+
+  let engine: Engine
+  try {
+    engine = await Engine.create(canvas, dpr)
+  } catch (e) {
+    showGate(`The renderer would not start:\n\n${(e as Error).message}`)
+    return null
+  }
+
+  let markReady = (): void => {}
+  const ready = new Promise<void>((res) => {
+    markReady = res
+  })
+  const api = installDebugApi(engine, ready, sel)
+
+  window.addEventListener('resize', () => engine.resize())
+
+  // ── THE HUD RETIRES FROM THE AUDIENCE, NOT FROM THE CREW ───────────────────
+  //
+  // Build, seed, pose, pole, marks, cpu and the controls line are crew instruments: they
+  // are what you read while you are making the thing, and they are noise stencilled over
+  // the picture for everybody else. So the readout is unchanged and its door is now
+  // explicit — `?dev=1`, the flag that already opens the fixture switcher.
+  //
+  // `&& !harness` and not merely `dev`, so no combination of flags can put text in a
+  // captured frame. It also costs the harness nothing to have changed: `?harness=1`
+  // already hid the HUD, no tool in `tools/` reads `#hud` (they read `window.__garden`),
+  // and the timer below never ran under the harness anyway.
+  const hud = document.getElementById('hud')
+  const showHud = dev && !harness
+  if (!showHud) hud?.classList.add('hidden')
+
+  if (harness) {
+    if (realtime) {
+      engine.start()
+    } else {
+      // Paused, driverless. Nothing renders until __garden.step() says so.
+      engine.paused = true
+      engine.step(1)
+      await engine.settle()
+    }
+  } else {
+    engine.start()
+    // The timer exists only when something is going to read it. A 4 Hz interval writing
+    // `textContent` into a hidden node is work every visitor would pay for and none of
+    // them would see.
+    if (showHud && hud) {
+      setInterval(() => {
+        const p = engine.rig.getPose()
+        const h = engine.world.poles.primary.distance
+        const tl = engine.world.timeline
+        const st = engine.world.stats()
+        hud.textContent =
+          // The RESOLVED world's seed, not the module constant. Phase 4 gives every visit its
+          // own country, and a HUD that reported the shipped seed on all of them would be a
+          // second source of truth for the one thing a garden cannot be shared without.
+          `${GARDEN_VERSION}  ${sel.fixture}  seed "${engine.world.seedOf()}"\n` +
+          `${p.mode}  x ${p.position[0].toFixed(1)}  y ${p.position[1].toFixed(2)}  z ${p.position[2].toFixed(1)}\n` +
+          `pole ${h.toFixed(0)}u   dusk ${(tl.phase * 100).toFixed(0)}%  t ${tl.t.toFixed(0)}s\n` +
+          `${(st.groundMarks + st.floraMarks).toLocaleString()} marks   ${engine.lastFrameMs.toFixed(1)} ms cpu\n` +
+          (engine.rig.pointerLocked || engine.rig.mode !== 'fp'
+            ? 'WASD + shift · O orbit'
+            : 'click to look around · WASD + shift · O orbit')
+      }, 250)
+    }
+  }
+
+  markReady()
+  return { engine, api }
+}
+
+/**
+ * Hide the entry chrome without removing it — a failed gardener call has to be able to put
+ * the field back, and a removed node cannot.
+ *
+ * `instant` is not a preference. The fade is a HANDOVER: the chrome recedes and the world
+ * is already there behind it, and that only means anything to someone who just typed a
+ * sentence. A URL that named a world had no landing moment to recede from, so it gets none
+ * — which also keeps a transitioning overlay off the page for the whole of a harness run,
+ * where `?harness=1` is meant to produce a frame and nothing else.
+ */
+function dismissEntry({ instant = false } = {}): void {
+  const entry = document.getElementById('entry')
+  if (!entry) return
+  if (instant) {
+    entry.style.display = 'none'
+    return
+  }
+  entry.classList.add('gone')
+  // Only after the fade, or the browser skips the transition it was mid-way through.
+  setTimeout(() => {
+    if (entry.classList.contains('gone')) entry.style.display = 'none'
+  }, 1400)
+}
+
+/**
+ * THE FIRST GARDEN OF A VISIT.
+ *
+ * The default schema — the world as shipped — on a FRESH SEED. Yours from the first moment,
+ * on a piece of country nobody else has walked, and in the address bar before the first
+ * frame so it is shareable from its first instant (TENDING.md §1.1).
+ */
+function firstGarden(): EntryResult {
+  const seed = freshSeed()
+  const f = applyGardenFloor(validateSchema(ENTRY_SCHEMA).schema)
+  return { garden: { schema: f.schema, seed }, notes: [] }
+}
+
+/**
+ * SPEAKING TO THE GARDEN. The one flow this lane exists for.
+ *
+ * The order is the design (TENDING.md §3): the world holds its breath FIRST, before the
+ * request goes out, so the wait belongs to the garden rather than to the network. Then the
+ * answer lands and the same breath goes out as the growth wave — one gesture in two halves.
+ */
+function tending(
+  api: GardenDebugApi,
+  renameMenu: () => void,
+): (said: string) => Promise<{ ok: boolean; reason?: string }> {
+  return async (said) => {
+    api.consider()
+    const current = { schema: world().schema, seed: world().seed }
+    const answer = await askGardener(said, current)
+
+    if ('reason' in answer) {
+      api.abandonConsider()
+      return { ok: false, reason: SAID[answer.reason.code] ?? answer.reason.message }
+    }
+
+    // THE ADDRESS BAR IS THE LATEST STATE, from the instant the answer lands — before the
+    // transition has drawn a frame of it. A link handed out mid-transition is a link to the
+    // garden that is arriving, which is the only garden it could honestly be.
+    writeFragment(answer.result.garden)
+    api.tend(answer.result.garden.schema)
+    showNotes(answer.result.notes)
+    // WHAT WAS SAID, KEPT — this is the sentence that goes at the top of every print. Only
+    // recorded on success, so a print never carries a sentence the garden did not take.
+    lastSaid = said
+    // The garden may have been renamed by that sentence, and its name is the menu's header.
+    renameMenu()
+    return { ok: true }
+  }
+}
+
+/**
+ * THE LAST THING SAID TO THIS GARDEN — the prose that becomes a print's title.
+ *
+ * Module state, and it is the only mutable thing in this file, so it is worth saying what it
+ * is not: it is not world state and nothing renders from it. LAWS §2 forbids the WORLD having
+ * a history; a print is a document about a world and is allowed to remember how it was asked
+ * for. Null on a garden that arrived by link — nobody typed anything, and `sheet.ts` promotes
+ * the garden's own name to the title in that case.
+ */
+let lastSaid: string | null = null
+
+/** Where a print comes from, read at the moment it is pulled and never cached: the garden's
+ *  name changes when it is tended, and a print pulled after that must carry the new one. */
+function provenance(): Provenance {
+  const w = world()
+  return { sentence: lastSaid, title: w.schema.title, seed: w.seed }
+}
+
+/**
+ * COPY LINK — the address bar, on the clipboard.
+ *
+ * There is nothing to compute. `writeFragment` has put the garden in the URL since before
+ * the first frame (`entry.ts`), so the link is already correct and already visible; this is
+ * a convenience over selecting it, not a second source of truth for what the garden is. That
+ * is exactly why it is safe to add — the button and the address bar cannot disagree, because
+ * the button reads the address bar.
+ */
+async function copyLink(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(location.href)
+    toast({ text: 'Link copied. The whole garden travels in it.', tone: 'positive' })
+  } catch {
+    // Denied permission, or an insecure origin. The link is still in the address bar and
+    // still correct, so the honest thing is to say where it is rather than to fail.
+    toast({ text: 'The clipboard was refused. The link is in the address bar.', tone: 'negative' })
+  }
+}
+
+/**
+ * NEW GARDEN — a fresh seed and the default schema, by way of a cold boot.
+ *
+ * It is a NAVIGATION and not a swap, and that is LAWS §2 rather than laziness: capacities,
+ * seeds, the anchor table and the sky endpoints are all read at construction, so a world
+ * that could be replaced in flight would be a world with a history. `boot()` already grows a
+ * fresh garden for a URL that says nothing (see the bottom of this file), so dropping the
+ * fragment and reloading reaches that path exactly — the same path a first visit takes, with
+ * nothing special about it.
+ *
+ * ── THE OLD GARDEN'S LINK KEEPS WORKING FOREVER ──────────────────────────────
+ * Nothing is deleted here because nothing was ever stored. A garden IS its link: the schema
+ * and the seed travel in the fragment and render with no network at all (GARDENER.md §0). A
+ * link handed out before this button was pressed opens the same garden afterwards, on any
+ * machine, for as long as the page is served — and that is a property of the codec, not a
+ * promise this function has to keep.
+ *
+ * `replaceState` rather than `assign`, so the garden being left does not become a history
+ * entry that Back would return to — the link is the way back, and it is the only one that
+ * works from somebody else's browser.
+ */
+function newGarden(): void {
+  try {
+    history.replaceState(null, '', `${location.pathname}${location.search}`)
+  } catch {
+    // A hostile embedding can refuse this; the reload below still lands somewhere sane.
+  }
+  location.reload()
+}
+
+/**
+ * HAND THE GARDEN TO A PERSON — the bar, and on a first visit the welcome.
+ *
+ * One function rather than the three copies of `installBar` this replaced, because the
+ * predicate is subtle and was worth stating once: `!harness` is not "not a test", it is
+ * LAWS §11's rendering contract, the one flag that says NOBODY IS DRIVING. Everything a
+ * person is offered hangs off it. It matters most for the welcome, which is a dialog: a
+ * dialog in a captured frame would be a catastrophe, and the guard that prevents it should
+ * not be a line anyone has to remember to copy.
+ *
+ * The welcome's copy names the bar, so the two arriving together is also a correctness
+ * property — a welcome without a bar would be telling you about something that is not there.
+ */
+function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
+  if (harness) return
+  const { engine } = grown
+
+  // ── the three prints ──────────────────────────────────────────────────────
+  //
+  // The panel knows how to ask; these know how to answer. Each returns the sentence the
+  // panel puts on its own quiet line — a dialog cannot raise a toast anybody can see, so a
+  // print that has something to say says it where it was asked for (DESIGN.md).
+  const prints = exportPanel({
+    still: async (options) => {
+      const print = await still(engine, provenance(), options)
+      download(print)
+      // The device's texture ceiling can refuse the multiplier that was chosen (see
+      // `frame.ts`). Saying so is the difference between a smaller print and a wrong one.
+      const asked = options.scale
+      const got = Math.round(print.scale * 100) / 100
+      return got < asked - 0.01
+        ? `This display could not hold ${asked}×. Saved at ${got}×.`
+        : `Saved as ${print.filename}`
+    },
+    plate: async (options) => {
+      download(await plate(engine, provenance(), options))
+      return null
+    },
+    field: async (options) => {
+      download(await field(engine, provenance(), options))
+      return null
+    },
+    onClose: () => engine.canvas.focus(),
+  })
+
+  // ── the bar, and the garden's own menu behind its mark ────────────────────
+  //
+  // The header is the garden's NAME, so the menu has to be rebuilt when the garden is
+  // renamed — which happens whenever it is tended. `setMenu` is the whole reason the bar
+  // returns a handle at all.
+  let bar: { setMenu: (label: string, entries: readonly MenuEntry[]) => void } | null = null
+  const menuFor = (): readonly MenuEntry[] => [
+    { kind: 'header', text: world().schema.title },
+    { text: 'Copy link', icon: 'share', onSelect: () => void copyLink() },
+    { text: 'Export', icon: 'download', onSelect: () => prints.open() },
+    { text: 'New garden', icon: 'rotate-ccw', onSelect: newGarden },
+  ]
+  const rename = (): void => bar?.setMenu(world().schema.title, menuFor())
+
+  bar = installBar({
+    onSay: tending(grown.api, rename),
+    onDismiss: () => engine.canvas.focus(),
+    menu: { label: world().schema.title, entries: menuFor() },
+  })
+
+  // `?dev=1` sees it every time. It is the one surface in the product that is designed to
+  // happen once, which makes it the one surface that is otherwise impossible to look at
+  // twice without clearing site data.
+  welcome({ force: dev, onEnter: () => takePointer(engine.canvas) })
+}
+
+/**
+ * THE HANDOVER ITSELF. Runs inside the gesture that dismissed the welcome, which is what
+ * makes the lock request legal — a browser grants one only under user activation.
+ *
+ * It is a REQUEST and it is allowed to be refused: the browser declines if the document
+ * lost activation, and some declines arrive as a rejected promise rather than a throw. Both
+ * are fine and neither is worth a word to the visitor — a refused lock leaves you looking
+ * at the garden with the cursor visible, and one click on it does what this was going to do.
+ * What must not happen is an unhandled rejection on the way into someone's first garden.
+ */
+function takePointer(canvas: HTMLCanvasElement): void {
+  canvas.focus()
+  try {
+    void Promise.resolve(canvas.requestPointerLock()).catch(() => {})
+  } catch {
+    // Same outcome as a rejection, by a different route. Same non-response.
+  }
+}
+
+async function boot(): Promise<void> {
+  // ── the two checks that must come before anything is offered ──
+  //
+  // Order matters: a phone cannot walk this garden and a machine without WebGPU cannot
+  // draw it, and offering a text box to either is offering something that does not exist.
+  if (!harness && isTooSmall()) {
+    showGate(SMALL_SCREEN_MESSAGE)
+    return
+  }
+
+  const check = await checkWebGPU()
+  if (!check.ok) {
+    showGate(check.reason)
+    return
+  }
+
+  // ── a world named by the URL: the path every tool takes ──
+  if (selection) {
+    dismissEntry({ instant: true })
+    const grown = await grow(selection)
+    // A world the URL named is a world a TOOL named, nine times in ten. The bar is offered
+    // anyway when a person is driving — `?harness=1` is the rendering contract that says
+    // nobody is (LAWS §11), and it is the one flag that withholds it.
+    if (grown) handOver(grown)
+    return
+  }
+
+  // ── a world carried by a share link ──
+  const fromHash = hashPayload === null ? null : gardenFromHash(location.hash)
+  if (fromHash && 'result' in fromHash) {
+    const sel = selectionFor(fromHash.result, 'shared')
+    setWorld(sel.world)
+    report(sel)
+    dismissEntry({ instant: true })
+    const grown = await grow(sel)
+    // A shared garden is a garden you are standing in, so it is a garden you can tend. The
+    // link you were handed stays what it was; the address bar becomes yours as you speak.
+    if (grown) handOver(grown)
+    return
+  }
+  if (fromHash && 'reason' in fromHash) {
+    // A link that is PRESENT and BROKEN. Somebody was handed this, so it gets a sentence
+    // rather than a silent fall-through to the landing page.
+    showGate(
+      'That link is not a garden.\n\n' +
+        `${fromHash.reason}\n\n` +
+        'Links are self-contained — if one was cut short in the pasting, the rest of it\n' +
+        'is not somewhere else. Open the garden without the link to grow a new one.',
+    )
+    return
+  }
+
+  // ── nothing in the URL: STRAIGHT INTO A GARDEN ──
+  //
+  // No lobby, no form, no synopsis. The default schema on a fresh seed, in the address bar
+  // before the first frame, and the bar waiting quietly underneath it.
+  if (dev) installDevSwitcher()
+  const first = firstGarden()
+  const sel = selectionFor(first, 'yours')
+  setWorld(sel.world)
+  writeFragment(first.garden)
+  report(sel)
+  dismissEntry({ instant: true })
+  const grown = await grow(sel)
+  if (grown) handOver(grown)
+}
+
+void boot()

@@ -1,0 +1,58 @@
+{
+  "id": "take-the-trees",
+  "forWhat": "a REMOVAL, and the floor case that comes with it: taking every tree out means something else must stand (floor rule 3), so `species.tufts` moving here is the floor and not the gardener.",
+  "said": "Take the trees away.",
+  "base": "{\"schemaVersion\":1,\"id\":\"thirty-years-untended\",\"title\":\"A garden that closed over itself, thirty summers deep in its own growth\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.4,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.7,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"rose\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"pale-green\"}]}",
+  "promptVersion": "4.1",
+  "model": "claude-opus-5",
+  "source": "live",
+  "recordedAt": "2026-08-06T19:28:33.100Z",
+  "response": {
+    "model": "claude-opus-5",
+    "id": "msg_011Cdn3gx2cNXrBRvrWVTx1m",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAISqAMKhwEIEBgCKkBtBH/rctDFCkC5t8E9RHqTcSrRz2SX5Jfx94tLJ3HKqPy3n1Bzw/L7nia3zAxiYzxPCHchueLcEP9Yf90qB6VVMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDAAJlL1XX+oNftVUKRoMQ4mHl2uBbvtyF6wxIjDT7tgHpPsHnRR2K3/ncsLXCV8JMhE2nVovzdrreZj9RfBimB4/IvgZde9DSiReqF4qzQGfhGcP66uyITZFqTvjClUwdD76oAEPG9H6tuNAwb4ZyPO+kDS7zm7ryIrcNazA/ho7TfxvhRkQAfIgPc0QixaeK7il0KXDMsszIALEmHyRt5GM1JRSMcf1p4UotSyBOEBkskH5ztYKitmnQlazZsU5DFZTNwkYsAJsCVZtZIQNwFhL1OKXbaVP/9JvSKPpFeHrvS84LnL80TnXQnbVFFRrWUa+1F0W2mRE75wPFvm425zguolciO+BST6Wltjc7GVgXfnENF7cG9TOFbuKGAE="
+      },
+      {
+        "type": "text",
+        "text": "{\"changes\":[{\"field\":\"note\",\"value\":\"Take the trees away.\"},{\"field\":\"species.trees\",\"value\":\"0\"},{\"field\":\"groves.character\",\"value\":\"none\"},{\"field\":\"groves.corridor\",\"value\":\"false\"},{\"field\":\"grandTree.present\",\"value\":\"false\"},{\"field\":\"title\",\"value\":\"Thirty years of undergrowth with nothing left standing over it\"}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 386,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7128,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 386,
+          "output_tokens": 194,
+          "cache_read_input_tokens": 7128,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "output_tokens": 194,
+      "output_tokens_details": {
+        "thinking_tokens": 66
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    }
+  }
+}

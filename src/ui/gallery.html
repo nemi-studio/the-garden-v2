@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>the garden — design system</title>
+    <style>
+      /*
+        THE GALLERY'S OWN CHROME, AND NOTHING ELSE.
+
+        Page furniture only — the ground colour, the column, the gaps between sections.
+        Every token, every colour and every control below this line comes from the system
+        itself, because a gallery that styled its specimens would be showing you the
+        gallery rather than the system.
+
+        This page is dev-only. `vite build` reads `index.html` and nothing else, so it
+        never reaches a bundle. Open it at:  http://localhost:5173/src/ui/gallery.html
+      */
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100%;
+        background: var(--gd-surface-ground);
+        padding: var(--gd-space-8) var(--gd-space-5);
+      }
+      #gallery { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--gd-space-8); }
+      .spec { display: flex; flex-direction: column; gap: var(--gd-space-4); }
+      /* `> h2` and not `h2`: a panel's own title is an <h2>, and a descendant selector here
+         restyled it — the gallery leaking into its own specimens. */
+      .spec > h2 {
+        margin: 0;
+        padding-bottom: var(--gd-space-2);
+        border-bottom: var(--gd-hairline) solid var(--gd-border);
+        font-family: var(--gd-font-mono);
+        font-size: var(--gd-text-xs);
+        font-weight: var(--gd-weight-regular);
+        letter-spacing: var(--gd-tracking-wide);
+        text-transform: uppercase;
+        color: var(--gd-text-faint);
+      }
+      .row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--gd-space-3); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--gd-space-3); }
+      .swatch { display: flex; flex-direction: column; gap: var(--gd-space-1); }
+      .swatch b {
+        height: var(--gd-space-7);
+        border: var(--gd-hairline) solid var(--gd-border);
+        border-radius: var(--gd-radius-sm);
+      }
+      .stack { display: flex; flex-direction: column; gap: var(--gd-space-3); }
+      .col { display: flex; flex-direction: column; gap: var(--gd-space-4); max-width: 320px; }
+    </style>
+  </head>
+  <body class="gd-root">
+    <main id="gallery"></main>
+    <script type="module" src="./gallery.ts"></script>
+  </body>
+</html>

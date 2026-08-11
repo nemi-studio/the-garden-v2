@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# Rendered frames — 1.8 GB of them, and none of it is source.
+#
+# Per-lane byte-identity evidence (shots/lanes/) is rendered, compared, and only kept when
+# it DIFFERS. The recorded evidence it is compared against (shots/epochs/) is immutable by
+# LAWS §13 — immutable on disk, which is a different guarantee from versioned in git, and
+# §13's register (shots/EVIDENCE.json) plus BASELINE-V2.md are the authority on it either
+# way. Both are excluded here: git is the rollback point for the SOURCE, and pushing an
+# 825 MB epoch through it would make that rollback point unusable for the thing it is for.
+shots/
+
+# The key lives here locally and is never committed. See .env.example.
+.env
+.env.local

@@ -1,0 +1,87 @@
+/*
+ * SELECT — the trigger only.
+ *
+ * The list a select opens is `.gd-popover` + `.gd-menu`, straight out of menu.css: one
+ * floating material and one row treatment for the whole system. This file describes the
+ * closed control and nothing else.
+ *
+ * It is shaped like an input rather than like a button — same height, same recessed well,
+ * same hairline — because what it shows you is a value, not an action. The chevron is the
+ * only thing that says it opens.
+ */
+
+.gd-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gd-space-2);
+  width: 100%;
+  height: var(--gd-control-md);
+  padding: 0 var(--gd-space-2) 0 var(--gd-space-3);
+  border: var(--gd-hairline) solid var(--gd-border);
+  border-radius: var(--gd-radius-sm);
+  background: var(--gd-surface-sunken);
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-tight);
+  color: var(--gd-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--gd-dur-fast) var(--gd-ease),
+    color var(--gd-dur-fast) var(--gd-ease);
+}
+
+.gd-select:hover:not(:disabled) {
+  border-color: var(--gd-border-hover);
+}
+
+.gd-select:focus-visible {
+  outline: none;
+  border-color: var(--gd-border-accent);
+  box-shadow: var(--gd-shadow-focus);
+}
+
+.gd-select[aria-expanded='true'] {
+  border-color: var(--gd-border-accent);
+}
+
+.gd-select:disabled {
+  opacity: var(--gd-opacity-disabled);
+  cursor: default;
+}
+
+/* The chosen value takes the slack so the chevron sits hard right at any width. */
+.gd-select__value {
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Nothing chosen yet reads as placeholder text, at the same tier the input uses. */
+.gd-select[data-empty='true'] .gd-select__value {
+  color: var(--gd-text-faint);
+}
+
+.gd-select__chevron {
+  color: var(--gd-text-muted);
+  transition: transform var(--gd-dur-base) var(--gd-ease);
+}
+
+.gd-select[aria-expanded='true'] .gd-select__chevron {
+  transform: rotate(180deg);
+}
+
+/* A select fills its field. See the note at the call site in `select.ts`. */
+.gd-select__anchor {
+  display: flex;
+  width: 100%;
+}
+
+/* The popover matches the trigger's width rather than its own content, because a list that
+   is narrower than the box it came out of looks like a different control. */
+.gd-select__list {
+  width: 100%;
+  min-width: 100%;
+}

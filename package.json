@@ -1,0 +1,33 @@
+{
+  "name": "the-garden-v2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/nokeys.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./tests/resolve-ts.mjs --test \"tests/*.test.ts\"",
+    "capture": "node tools/capture.mjs",
+    "shotset": "node tools/shotset.mjs",
+    "levels": "node tools/levels-image.mjs",
+    "profile": "node tools/profile.mjs",
+    "gate:keys": "node tools/nokeys.mjs",
+    "gate:floor": "node tools/floor.mjs",
+    "gate:gardens": "node tools/gardens.mjs",
+    "sharesize": "node --import ./tests/resolve-ts.mjs tools/sharesize.mjs",
+    "record": "node tools/record.mjs",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "dependencies": {
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.185.0",
+    "playwright": "^1.62.1",
+    "sharp": "^0.35.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.2.0"
+  }
+}

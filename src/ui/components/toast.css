@@ -1,0 +1,102 @@
+/*
+ * TOAST.
+ *
+ * Bottom centre, stacked upward, newest nearest the edge. Bottom rather than the usual top
+ * right because the top of this frame is where the picture is — LOOK §2 puts the scale
+ * overhead, and a notification in the vault covers the one thing the composition is for.
+ * The bar already owns the bottom of the frame and the world has least to say down there —
+ * so the region sits ABOVE it, by `--gd-bar-reach`, which is the token the bar's own height
+ * is declared as. Both of them are bottom-centre chrome and neither may be told the other's
+ * size as a number; the first version of the bar put every toast across the middle of it.
+ *
+ * ── THE STACK NEVER COVERS ANYTHING IMPORTANT ────────────────────────────────
+ * The region is `pointer-events: none` and only the toasts themselves take clicks, so an
+ * empty region — or the gaps between toasts — never intercepts a press meant for the
+ * garden behind it.
+ *
+ * ── THE TONE IS AN ICON AND A HAIRLINE, NOT A FILL ───────────────────────────
+ * A filled coloured banner over a rendered frame is a foreign object; a dark card with one
+ * coloured mark on it is an annotation. Only the icon and the leading rule carry the tone.
+ */
+
+.gd-toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--gd-bar-reach) + var(--gd-space-3));
+  z-index: var(--gd-z-toast);
+  display: flex;
+  /* `column`, appended, anchored at the bottom: the newest toast arrives nearest the edge
+     and pushes the older ones up and away. `column-reverse` would put the newest at the
+     top of the stack, so a burst of them would make you read upward from the oldest. */
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gd-space-2);
+  width: max-content;
+  max-width: calc(100vw - var(--gd-space-6));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.gd-toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--gd-space-3);
+  max-width: calc(var(--gd-space-8) * 7);
+  padding: var(--gd-space-3) var(--gd-space-3) var(--gd-space-3) var(--gd-space-4);
+  border: var(--gd-hairline) solid var(--gd-border);
+  border-left-width: var(--gd-space-1);
+  border-left-color: var(--gd-border);
+  border-radius: var(--gd-radius-md);
+  background: var(--gd-surface-raised);
+  backdrop-filter: blur(var(--gd-blur-glass));
+  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
+  box-shadow: var(--gd-shadow-float), var(--gd-shadow-edge);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(var(--gd-space-2));
+  transition:
+    opacity var(--gd-dur-base) var(--gd-ease),
+    transform var(--gd-dur-base) var(--gd-ease);
+}
+
+.gd-toast[data-shown='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gd-toast__text {
+  margin: 0;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-secondary);
+}
+
+.gd-toast__icon {
+  /* Optical: onto the first line's centre rather than its box top. */
+  margin-top: calc((var(--gd-text-sm) * var(--gd-leading-base) - var(--gd-icon-md)) / 2);
+}
+
+/* ── tones ───────────────────────────────────────────────────────────────── */
+
+.gd-toast[data-tone='info'] .gd-toast__icon {
+  color: var(--gd-text-muted);
+}
+
+.gd-toast[data-tone='positive'] {
+  border-left-color: var(--gd-positive);
+}
+
+.gd-toast[data-tone='positive'] .gd-toast__icon {
+  color: var(--gd-positive);
+}
+
+.gd-toast[data-tone='negative'] {
+  border-left-color: var(--gd-negative);
+}
+
+.gd-toast[data-tone='negative'] .gd-toast__icon {
+  color: var(--gd-negative);
+}

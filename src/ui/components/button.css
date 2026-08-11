@@ -1,0 +1,166 @@
+/*
+ * BUTTON — three variants, three sizes, and no fourth of either.
+ *
+ * The variants are a hierarchy of *loudness*, not of purpose: `primary` is the one thing
+ * on the surface that is filled, `secondary` is bordered, `ghost` is neither until you
+ * touch it. A surface with two primaries has a decision it has not made yet.
+ *
+ * There is no `danger` variant. Destructive intent in this product is carried by the
+ * sentence in the dialog, not by a red button — the palette is red-free (see tokens), and
+ * a clay-filled button would read as an accent rather than as an alarm.
+ *
+ * Height comes from `--gd-control-*` so a button, an input and a select in one row line up
+ * without any of them knowing the others exist.
+ */
+
+.gd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gd-space-2);
+  height: var(--gd-control-md);
+  padding: 0 var(--gd-space-3);
+  border: var(--gd-hairline) solid transparent;
+  border-radius: var(--gd-radius-sm);
+  background: transparent;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-medium);
+  line-height: var(--gd-leading-tight);
+  letter-spacing: var(--gd-tracking-base);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--gd-dur-fast) var(--gd-ease),
+    border-color var(--gd-dur-fast) var(--gd-ease),
+    color var(--gd-dur-fast) var(--gd-ease);
+}
+
+/* One focus treatment for the whole system: the ring, never an outline. */
+.gd-button:focus-visible {
+  outline: none;
+  box-shadow: var(--gd-shadow-focus);
+}
+
+/* ── variants ────────────────────────────────────────────────────────────── */
+
+.gd-button--primary {
+  background: var(--gd-accent);
+  border-color: var(--gd-accent);
+  color: var(--gd-text-on-accent);
+}
+
+.gd-button--primary:hover:not(:disabled) {
+  background: var(--gd-accent-hover);
+  border-color: var(--gd-accent-hover);
+}
+
+.gd-button--primary:active:not(:disabled) {
+  background: var(--gd-accent-active);
+  border-color: var(--gd-accent-active);
+}
+
+.gd-button--secondary {
+  background: var(--gd-surface-raised);
+  border-color: var(--gd-border);
+  color: var(--gd-text-secondary);
+}
+
+.gd-button--secondary:hover:not(:disabled) {
+  background: var(--gd-surface-hover);
+  border-color: var(--gd-border-hover);
+  color: var(--gd-text-primary);
+}
+
+.gd-button--secondary:active:not(:disabled) {
+  background: var(--gd-surface);
+}
+
+.gd-button--ghost {
+  color: var(--gd-text-muted);
+}
+
+.gd-button--ghost:hover:not(:disabled) {
+  background: var(--gd-surface-accent);
+  color: var(--gd-text-accent);
+}
+
+.gd-button--ghost:active:not(:disabled) {
+  background: var(--gd-surface-hover);
+}
+
+/* ── sizes ───────────────────────────────────────────────────────────────── */
+
+.gd-button--sm {
+  height: var(--gd-control-sm);
+  padding: 0 var(--gd-space-2);
+  font-size: var(--gd-text-xs);
+}
+
+.gd-button--lg {
+  height: var(--gd-control-lg);
+  padding: 0 var(--gd-space-4);
+  font-size: var(--gd-text-md);
+}
+
+/* Icon-only: square, so it reads as a control rather than as a squashed label.
+   The icon also has to be sized here. Beside a label an icon is `1em` and matches the
+   text, but alone it IS the button, and 1em of a 13px label is a smudge — so an icon-only
+   button steps its glyph up to the icon scale. */
+.gd-button--icon {
+  width: var(--gd-control-md);
+  padding: 0;
+}
+
+.gd-button--icon .gd-icon {
+  width: var(--gd-icon-md);
+  height: var(--gd-icon-md);
+}
+
+.gd-button--icon.gd-button--sm {
+  width: var(--gd-control-sm);
+}
+
+.gd-button--icon.gd-button--sm .gd-icon {
+  width: var(--gd-icon-sm);
+  height: var(--gd-icon-sm);
+}
+
+.gd-button--icon.gd-button--lg {
+  width: var(--gd-control-lg);
+}
+
+.gd-button--icon.gd-button--lg .gd-icon {
+  width: var(--gd-icon-lg);
+  height: var(--gd-icon-lg);
+}
+
+/* ── states ──────────────────────────────────────────────────────────────── */
+
+.gd-button:disabled {
+  opacity: var(--gd-opacity-disabled);
+  cursor: default;
+}
+
+/* Busy. The label stays put and the spinner takes the leading slot, so the button does not
+   change width mid-click and move the thing beside it. */
+.gd-button[data-busy='true'] {
+  cursor: progress;
+  pointer-events: none;
+}
+
+.gd-button[data-busy='true'] .gd-button__spinner {
+  display: block;
+  animation: gd-spin var(--gd-dur-spin) linear infinite;
+}
+
+.gd-button__spinner {
+  display: none;
+}
+
+@keyframes gd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

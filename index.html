@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>the garden</title>
+    <style>
+      /*
+        The entry chrome. Deliberately small, deliberately quiet, and deliberately in this
+        file rather than in a stylesheet the bundler would have to reason about: it has to
+        be on screen before a single module has loaded, because the first thing someone
+        sees should not be a white page waiting for TypeScript.
+
+        Everything here is the same dark the world opens into (#0a0d14) and the same
+        monospace the gate and the HUD already use, so the page does not change its mind
+        about what it is when the garden arrives.
+      */
+      :root { color-scheme: dark; }
+      html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0a0d14; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+
+      #gate {
+        position: fixed; inset: 0; display: none; place-items: center;
+        font: 15px/1.6 ui-monospace, Menlo, monospace; color: #c9d4e0;
+        background: #0a0d14; padding: 2rem; text-align: center;
+      }
+      #gate.on { display: grid; }
+      #gate p { max-width: 44ch; margin: 0 auto; white-space: pre-line; }
+
+      #hud {
+        position: fixed; left: 12px; bottom: 12px; pointer-events: none;
+        font: 12px/1.5 ui-monospace, Menlo, monospace; color: #7f8b9b;
+        text-shadow: 0 1px 2px #000; white-space: pre;
+      }
+      #hud.hidden { display: none; }
+
+      /* THE BAR HAS MOVED INTO THE DESIGN SYSTEM (presentation lane).
+
+         It used to be forty lines of CSS and a block of markup right here, for the reason
+         the entry chrome above still is: it had to exist before a module had loaded. That
+         stopped being true the moment it stopped being the FIRST thing on screen — the world
+         is, and the bar is offered after the engine has been built (`handOver` in main.ts).
+
+         So it is now `src/ui/components/bar.ts`, built from tokens like everything else,
+         and there is nothing here for it. What is left below is the chrome that genuinely
+         must precede the bundle: the gate, the notes line, the HUD and the dev switcher. */
+
+      /* The quiet line that says what the boundary or the floor moved. It sits over the
+         world, it fades in, and it goes away on its own. */
+      /* Clear of the bar (about 76 px including its own margin) AND of the toast region
+         that sits above it (src/ui/tokens.css, --gd-bar-reach). It sat at 3.5rem when the
+         bar was a single hairline. It cannot read the token — this rule is inline and runs
+         before the bundle — so it clears both by a margin instead. */
+      #notes {
+        position: fixed; left: 50%; bottom: 9.5rem; transform: translateX(-50%);
+        max-width: 60ch; text-align: center; pointer-events: none;
+        font: 13px/1.6 ui-monospace, Menlo, monospace; color: #7f8b9b;
+        text-shadow: 0 1px 3px #000;
+        opacity: 0; transition: opacity 1.2s ease;
+      }
+      #notes.on { opacity: 1; }
+
+      /* The dev fixture switcher — `?dev=1` only. See src/entry.ts. */
+      #dev { position: fixed; right: 12px; top: 12px; display: none; flex-direction: column; gap: 4px; text-align: right; }
+      #dev.on { display: flex; }
+      #dev a { font: 12px/1.5 ui-monospace, Menlo, monospace; color: #4a5666; text-decoration: none; }
+      #dev a:hover { color: #c9d4e0; }
+    </style>
+  </head>
+  <body>
+    <div id="entry" data-state="checking"></div>
+
+    <div id="gate"><p id="gate-msg"></p></div>
+    <div id="notes"></div>
+    <div id="dev"></div>
+    <div id="hud"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

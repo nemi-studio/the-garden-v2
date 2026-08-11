@@ -1,0 +1,104 @@
+/*
+ * CHECKBOX.
+ *
+ * A real `<input type="checkbox">` is in the DOM and does all the work — keyboard, focus
+ * order, the form value, the accessibility tree. It is made invisible rather than replaced,
+ * and the box you see is a sibling the input drives through `:checked` and `:focus-visible`.
+ * Nothing here reimplements a control the platform already ships correctly.
+ *
+ * The check mark is a Lucide `check` at 14px, the same glyph the menu uses for a selected
+ * item, so "chosen" looks the same everywhere it appears.
+ *
+ * Indeterminate is a Lucide `minus`, driven by the input's `.indeterminate` property (which
+ * is not an attribute and cannot be styled from markup — hence the `data-indeterminate`
+ * mirror that `setIndeterminate` writes).
+ */
+
+.gd-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--gd-space-2);
+  /* The whole row is the hit target — a 16px box alone is a target you have to aim at. */
+  min-height: var(--gd-control-md);
+  padding: var(--gd-space-1) 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The real control: present, focusable, invisible. Not `display: none`, which would take
+   it out of the focus order and out of the accessibility tree. */
+.gd-checkbox__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gd-checkbox__box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--gd-icon-md);
+  height: var(--gd-icon-md);
+  /* Optical: nudge the box onto the label's first-line cap height rather than its box top. */
+  margin-top: calc((var(--gd-text-sm) * var(--gd-leading-base) - var(--gd-icon-md)) / 2);
+  border: var(--gd-hairline) solid var(--gd-border);
+  border-radius: var(--gd-radius-sm);
+  background: var(--gd-surface-sunken);
+  color: var(--gd-text-on-accent);
+  transition:
+    background-color var(--gd-dur-fast) var(--gd-ease),
+    border-color var(--gd-dur-fast) var(--gd-ease);
+}
+
+/* Both marks occupy the one grid cell, so they cross-fade in place. */
+.gd-checkbox__mark {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity var(--gd-dur-fast) var(--gd-ease);
+}
+
+.gd-checkbox__label {
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-secondary);
+}
+
+.gd-checkbox:hover .gd-checkbox__box {
+  border-color: var(--gd-border-hover);
+}
+
+.gd-checkbox__input:focus-visible + .gd-checkbox__box {
+  box-shadow: var(--gd-shadow-focus);
+}
+
+/* ── on ──────────────────────────────────────────────────────────────────── */
+
+.gd-checkbox__input:checked + .gd-checkbox__box,
+.gd-checkbox[data-indeterminate='true'] .gd-checkbox__box {
+  background: var(--gd-accent);
+  border-color: var(--gd-accent);
+}
+
+.gd-checkbox__input:checked + .gd-checkbox__box .gd-checkbox__mark--check {
+  opacity: 1;
+}
+
+.gd-checkbox[data-indeterminate='true'] .gd-checkbox__box .gd-checkbox__mark--check {
+  opacity: 0;
+}
+
+.gd-checkbox[data-indeterminate='true'] .gd-checkbox__box .gd-checkbox__mark--dash {
+  opacity: 1;
+}
+
+/* ── off ─────────────────────────────────────────────────────────────────── */
+
+.gd-checkbox:has(.gd-checkbox__input:disabled) {
+  opacity: var(--gd-opacity-disabled);
+  cursor: default;
+}

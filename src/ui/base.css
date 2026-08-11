@@ -1,0 +1,132 @@
+/*
+ * BASE — the scope, the reset, and the five text roles.
+ *
+ * ── NOTHING HERE IS A GLOBAL ELEMENT SELECTOR ────────────────────────────────
+ * There is no `body { … }`, no `button { … }`, no `* { … }`. Every rule in this system is
+ * reached through a `.gd-` class, and the reason is that `index.html` already ships its
+ * own chrome — the gate, the bar, the HUD, the notes — which the harness photographs.
+ * A design system that restyled elements globally would silently change every frame
+ * captured since Phase 1. This one cannot: an element with no `gd-` class on it is
+ * untouched, which is what makes this lane safe to run beside FORM II.
+ *
+ * ── THE SCOPE ────────────────────────────────────────────────────────────────
+ * `.gd-root` is where the interface starts. It sets the UI face, the default size, the
+ * default text tier and `box-sizing: border-box` for everything inside it. Put it on the
+ * container that holds your interface; components work outside it too (each sets its own
+ * type explicitly) but prose inside a panel needs somewhere to inherit from.
+ *
+ * ── THE FIVE TEXT ROLES ──────────────────────────────────────────────────────
+ * Not utilities. Five named roles, one per job, and adding a sixth is a change to the
+ * system rather than a class you invent at the call site:
+ *
+ *   .gd-title    Hanken 18/1.25 semibold  — a panel's or dialog's name
+ *   .gd-body     Hanken 15/1.5 regular    — sentences a person reads
+ *   .gd-label    Hanken 13/1.25 medium    — the name of a control
+ *   .gd-caption  Mono 12/1.5 muted        — the quiet line under a control
+ *   .gd-data     Mono 13/1.5 tabular      — numbers, seeds, coordinates, HUD readouts
+ *
+ * Mono carries anything read as data because a seed or a coordinate is worth aligning.
+ * Hanken carries anything read as language. That division is the whole type system.
+ */
+
+.gd-root {
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-md);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.gd-root *,
+.gd-root *::before,
+.gd-root *::after,
+[class^='gd-'],
+[class*=' gd-'] {
+  box-sizing: border-box;
+}
+
+/* ── the five text roles ─────────────────────────────────────────────────── */
+
+.gd-title {
+  margin: 0;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-lg);
+  font-weight: var(--gd-weight-semibold);
+  line-height: var(--gd-leading-tight);
+  letter-spacing: var(--gd-tracking-tight);
+  color: var(--gd-text-primary);
+}
+
+.gd-body {
+  margin: 0;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-md);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-secondary);
+}
+
+.gd-label {
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-medium);
+  line-height: var(--gd-leading-tight);
+  color: var(--gd-text-secondary);
+}
+
+.gd-caption {
+  margin: 0;
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-text-xs);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-muted);
+}
+
+.gd-data {
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every icon `icon()` draws. Never shrinks in a flex row, never adds a text baseline gap,
+   and inherits its colour from whatever text tier it sits in (`stroke: currentColor`). */
+.gd-icon {
+  display: block;
+  flex: none;
+}
+
+/* Anything that must be legible over the rendered frame rather than over a surface.
+   One modifier, one token, so no component invents its own drop shadow. */
+.gd-over-world {
+  text-shadow: var(--gd-text-shadow);
+}
+
+/* For labels a screen reader must hear and the frame must not show. */
+.gd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── motion, once, for the whole system ──────────────────────────────────────
+   Every component's transitions are declared with the shared duration tokens, so honouring
+   the preference is one rule here rather than a media query in seven files. */
+@media (prefers-reduced-motion: reduce) {
+  [class^='gd-'],
+  [class*=' gd-'] {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

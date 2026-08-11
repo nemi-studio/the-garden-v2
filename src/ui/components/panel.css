@@ -1,0 +1,172 @@
+/*
+ * PANEL / DIALOG.
+ *
+ * One surface, two ways of standing:
+ *
+ *   .gd-panel   sits in the layout. A titled region of interface.
+ *   .gd-dialog  a native `<dialog>` — the same panel, centred, over a scrim, modal.
+ *
+ * The shared parts (fill, hairline, radius, the header/body/footer rhythm) are declared
+ * once on `.gd-panel` and the dialog wears that class too. A dialog that had its own fill
+ * would be the second material in a system that has decided to have one.
+ *
+ * ── WHY NATIVE `<dialog>` ────────────────────────────────────────────────────
+ * Because focus containment, restoring focus on close, Escape, inert background and the
+ * top layer are all things the platform already does correctly and a hand-rolled modal
+ * does approximately. It also means the dialog is above the canvas without entering the
+ * z-index conversation at all — the top layer is not a z-index — which matters in an
+ * application whose main content is a full-viewport WebGL surface.
+ *
+ * ── THE HEADER IS A GRID, NOT A FLEX ROW ─────────────────────────────────────
+ * Title and close button in fixed columns, so a long title wraps under itself instead of
+ * squeezing the close button toward the edge.
+ */
+
+.gd-panel {
+  display: flex;
+  flex-direction: column;
+  border: var(--gd-hairline) solid var(--gd-border);
+  border-radius: var(--gd-radius-lg);
+  background: var(--gd-surface);
+  box-shadow: var(--gd-shadow-edge);
+  color: var(--gd-text-primary);
+}
+
+.gd-panel__header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--gd-space-3);
+  padding: var(--gd-space-4) var(--gd-space-4) var(--gd-space-3);
+  border-bottom: var(--gd-hairline) solid var(--gd-border);
+}
+
+.gd-panel__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gd-space-1);
+}
+
+.gd-panel__title {
+  margin: 0;
+  font-family: var(--gd-font-ui);
+  font-size: var(--gd-text-lg);
+  font-weight: var(--gd-weight-semibold);
+  line-height: var(--gd-leading-tight);
+  letter-spacing: var(--gd-tracking-tight);
+  color: var(--gd-text-primary);
+}
+
+/* THE INSTRUMENT REGISTER. The same treatment `.gd-menu__header` wears, at the panel's own
+   scale: a legend on a machine rather than the name of a place. Declared here rather than
+   borrowed from the menu because a panel title and a menu header are two things that happen
+   to look alike, and a shared class would make a change to one a change to both. */
+.gd-panel__title--instrument {
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-text-sm);
+  font-weight: var(--gd-weight-regular);
+  letter-spacing: var(--gd-tracking-wide);
+  text-transform: uppercase;
+  color: var(--gd-text-secondary);
+}
+
+/* The line under the title. Mono, because at this size it is nearly always saying what
+   this panel is looking at — a fixture, a seed, a count. */
+.gd-panel__subtitle {
+  margin: 0;
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-text-xs);
+  line-height: var(--gd-leading-base);
+  color: var(--gd-text-muted);
+}
+
+.gd-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gd-space-4);
+  padding: var(--gd-space-4);
+  overflow-y: auto;
+}
+
+/* Actions, hard right, primary last — the reading order of a sentence that ends in a verb. */
+.gd-panel__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gd-space-2);
+  padding: var(--gd-space-3) var(--gd-space-4) var(--gd-space-4);
+  border-top: var(--gd-hairline) solid var(--gd-border);
+}
+
+/* A panel with no header border when there is no header, and no footer border when there
+   is no footer — handled by simply not rendering them (see panel.ts), so there is no
+   `:empty` rule here to get out of step with the markup. */
+
+/* ── the dialog ──────────────────────────────────────────────────────────── */
+
+.gd-dialog {
+  width: min(calc(var(--gd-space-8) * 8), calc(100vw - var(--gd-space-6)));
+  max-height: calc(100vh - var(--gd-space-8));
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(var(--gd-space-2));
+  transition:
+    opacity var(--gd-dur-base) var(--gd-ease),
+    transform var(--gd-dur-base) var(--gd-ease),
+    overlay var(--gd-dur-base) allow-discrete,
+    display var(--gd-dur-base) allow-discrete;
+}
+
+.gd-dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* The entry keyframe of a discrete transition: what it looks like the instant before it is
+   shown. Without this the dialog would fade out but appear instantly. */
+@starting-style {
+  .gd-dialog[open] {
+    opacity: 0;
+    transform: translateY(var(--gd-space-2));
+  }
+}
+
+.gd-dialog::backdrop {
+  background: var(--gd-surface-scrim);
+  backdrop-filter: blur(var(--gd-blur-glass));
+  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
+  opacity: 0;
+  transition:
+    opacity var(--gd-dur-base) var(--gd-ease),
+    overlay var(--gd-dur-base) allow-discrete,
+    display var(--gd-dur-base) allow-discrete;
+}
+
+.gd-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .gd-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* THE CLEAR SCRIM — for a dialog that must not take the world away.
+   No blur and a much lighter wash, so the garden behind it stays visible and keeps moving.
+   The panel's own fill is opaque, so the words are still readable over a bright pole
+   (LOOK §3 guarantees there will be one). Modality is unchanged: the background is still
+   inert, which is what stops a click meant for the dialog from reaching the canvas and
+   taking the pointer lock. */
+.gd-dialog--clear::backdrop {
+  background: var(--gd-surface-scrim-clear);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The body is the only part that scrolls; header and footer stay put, so the title and the
+   actions are still there in a long dialog. */
+.gd-dialog .gd-panel__body {
+  max-height: calc(100vh - var(--gd-space-8) * 3);
+}

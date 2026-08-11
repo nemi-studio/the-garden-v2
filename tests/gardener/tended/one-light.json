@@ -1,0 +1,53 @@
+{
+  "id": "one-light",
+  "forWhat": "the pole COUNT falling — three ranks to one. Two lights must go out and the destination must stay.",
+  "said": "Just one light. Take the others away.",
+  "base": "{\"schemaVersion\":1,\"id\":\"three-lamp-crossroads\",\"title\":\"A meeting of ways under three lamps, each at its own distance\",\"note\":\"A garden at a crossroads with three lamps standing at different distances — one warm and close, one cold and far off, one a faint rose colour behind you.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1},\"species\":{\"grass\":0.85,\"tufts\":0.6,\"trees\":0.7,\"blooms\":0.5},\"groves\":{\"character\":\"scattered\",\"scale\":1.1,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"},{\"bearing\":\"e\",\"temperature\":\"cold-blue\"},{\"bearing\":\"s\",\"temperature\":\"dusky-rose\"}]}",
+  "promptVersion": "4.1",
+  "model": "claude-opus-5",
+  "source": "live",
+  "recordedAt": "2026-08-06T19:28:20.370Z",
+  "response": {
+    "model": "claude-opus-5",
+    "id": "msg_011Cdn3g2KJEyTxafRK3m55k",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"changes\":[{\"field\":\"poles\",\"value\":\"n:warm-gold\"},{\"field\":\"note\",\"value\":\"Just one light. Take the others away.\"},{\"field\":\"title\",\"value\":\"One lamp at the end of the way, and no other light anywhere\"}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 412,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7128,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "iterations": [
+        {
+          "input_tokens": 412,
+          "output_tokens": 83,
+          "cache_read_input_tokens": 7128,
+          "cache_creation_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "output_tokens": 83,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "service_tier": "standard",
+      "inference_geo": "global"
+    }
+  }
+}
