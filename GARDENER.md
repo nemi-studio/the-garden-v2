@@ -114,6 +114,34 @@ a convention: **a fragment is not sent to the server.** A garden that never reac
 server cannot be logged by one, which is the strongest privacy property available to a
 thing with no accounts and no database.
 
+### 1.0 · The exception, named — short links
+
+That claim was once unconditional. It is not any more, and pretending otherwise in this
+document would be worse than the change itself.
+
+**Pressing Copy link sends the payload to `/api/link`, which writes it to a store**
+(`api/link.ts`, added 2026-08-11). It has to: a server that can resolve `/g/<id>` must have
+been told what the id means, and no construction avoids that. What was bought is a link
+that survives being pasted into places a 300-character URL does not.
+
+What remains true, and is the shape the exception was cut to:
+
+- **Nothing else sends a garden anywhere.** Visiting, growing, tending, revisiting a link
+  and exporting a print all leave the fragment in the browser. Minting happens inside one
+  function, called by one button, pressed deliberately.
+- **The long URL is still canonical and still sufficient forever.** `/g/<id>` is a POINTER:
+  it resolves by redirecting to `#g=…`, so what a visitor ends up holding is the codec's own
+  output, byte for byte. Every long link ever copied keeps working with no store, no
+  network and no this-file.
+- **What is written is the payload and nothing beside it.** No caller, no timestamp, no
+  sentence, no referrer. The store holds the same string the address bar was already
+  showing, and holds it under a key derived from it.
+- **A garden only.** The codec is the gate on the way in: a payload that does not decode to
+  a world is refused before anything is written.
+- **The store is optional.** With no store configured the endpoint says so and Copy link
+  falls back to the long URL. A deployment that wants the original property whole gets it by
+  provisioning no store.
+
 The codec is [`src/world/share.ts`](src/world/share.ts): the eighteen leaves bit-packed
 (**11 bytes**), then four length-prefixed UTF-8 strings — `id`, `title`, `note`, `seed` —
 then base64url with no padding. No compression. Three reasons, in order of weight:

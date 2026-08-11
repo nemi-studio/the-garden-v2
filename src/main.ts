@@ -343,18 +343,63 @@ function provenance(): Provenance {
   return { sentence: lastSaid, title: w.schema.title, seed: w.seed }
 }
 
+/** How long Copy link will wait for a short one before giving up and copying the long URL.
+ *  A clipboard action happens under somebody's finger: past about a second it stops feeling
+ *  like a button and starts feeling like a request. */
+const SHORTEN_TIMEOUT_MS = 1_200
+
 /**
- * COPY LINK — the address bar, on the clipboard.
+ * A SHORT LINK FOR THIS GARDEN, or null if anything at all goes wrong.
  *
- * There is nothing to compute. `writeFragment` has put the garden in the URL since before
- * the first frame (`entry.ts`), so the link is already correct and already visible; this is
- * a convenience over selecting it, not a second source of truth for what the garden is. That
- * is exactly why it is safe to add — the button and the address bar cannot disagree, because
- * the button reads the address bar.
+ * Null is a first-class answer here, not an error path. Every failure — no network, a store
+ * that is down, a rail that is out, a 500, a timeout, a malformed reply — converges on the
+ * same one, because the caller's response to all of them is identical and correct: copy the
+ * long URL, which has needed nothing from a server since the day it was designed.
+ *
+ * That is why nothing in here throws, logs or toasts. A visitor pressing Copy link is owed a
+ * link on their clipboard, not an explanation of a subsystem they did not ask about.
+ */
+async function shortLinkFor(payload: string): Promise<string | null> {
+  try {
+    const r = await fetch('/api/link', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ payload }),
+      signal: AbortSignal.timeout(SHORTEN_TIMEOUT_MS),
+    })
+    if (!r.ok) return null
+    const body = (await r.json()) as { ok?: boolean; id?: unknown }
+    if (body.ok !== true || typeof body.id !== 'string' || body.id === '') return null
+    return `${location.origin}/g/${body.id}`
+  } catch {
+    return null
+  }
+}
+
+/**
+ * COPY LINK — the shortest honest address for this garden.
+ *
+ * The long URL is still the canonical one and is still what the address bar holds:
+ * `writeFragment` has put the garden there since before the first frame (`entry.ts`), and it
+ * remains sufficient on its own forever. What this adds is a POINTER to it — `/g/<id>` — for
+ * the places a 300-character URL does not survive being pasted into.
+ *
+ * The order matters and is deliberate. The short link is attempted first and the long one is
+ * the fallback, never the reverse, so a working store produces the tidy link and a broken one
+ * produces the durable link and the visitor cannot tell which happened. **Sharing never
+ * breaks** is the property being defended; short is the improvement.
+ *
+ * The privacy trade is real and is stated where it belongs — `api/link.ts` and GARDENER.md §1.
+ * The part of it that lives HERE is that minting happens only inside this function, which
+ * only runs when somebody presses the button. Visiting, growing, tending and revisiting send
+ * the garden to no one.
  */
 async function copyLink(): Promise<void> {
+  const payload = payloadFromHash(location.hash)
+  const short = payload === null ? null : await shortLinkFor(payload)
+
   try {
-    await navigator.clipboard.writeText(location.href)
+    await navigator.clipboard.writeText(short ?? location.href)
     toast({ text: 'Link copied. The whole garden travels in it.', tone: 'positive' })
   } catch {
     // Denied permission, or an insecure origin. The link is still in the address bar and

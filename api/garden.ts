@@ -1,5 +1,9 @@
 /**
- * /api/garden — THE ONLY SERVER SURFACE IN THIS PROJECT.
+ * /api/garden — THE GARDENER'S SERVER SURFACE, AND THE ONLY ONE THAT HOLDS THE MODEL KEY.
+ *
+ * It was the only server surface in this project until `api/link.ts` joined it. That one
+ * mints short links and holds a store token; this one holds `ANTHROPIC_API_KEY` and is the
+ * only thing in the repository that may.
  *
  * Prose in, schema out. It holds the API key, calls the model, and runs the answer through
  * the trust boundary. It is called **once per garden, ever**: the answer is encoded into a

@@ -1,0 +1,473 @@
+/**
+ * /api/link — THE SHORT-LINK SERVER SURFACE.
+ *
+ * Two verbs on one function, because they are two halves of one fact:
+ *
+ *   · POST /api/link  { payload }  → { id }   MINT. A write path, and railed like one.
+ *   · GET  /g/<id>                 → 302      RESOLVE, to the canonical fragment URL.
+ *
+ * ── WHAT A SHORT LINK IS HERE, AND WHAT IT IS NOT ────────────────────────────
+ * It is a POINTER, never a replacement. `#g=<base64url>` remains the canonical form of a
+ * garden and remains sufficient on its own forever: it needs no server, no store and no
+ * network, and a long link that was copied in 2026 will still build its world when every
+ * row in this store is gone. `/g/<id>` resolves BY REDIRECTING to that canonical URL, so
+ * the fragment the visitor ends up holding is the one the codec produced, byte for byte.
+ * A resolve that returned a rendered page instead would have made this file a second
+ * source of truth about what a garden is, and there is only ever one.
+ *
+ * The value is stored VERBATIM. Not re-encoded, not normalised, not parsed and re-emitted
+ * — the exact string that was minted is the exact string that comes back, because the
+ * round trip is the whole contract and any transformation in here is a way to break it.
+ *
+ * ── THE PRIVACY COST, STATED PLAINLY ─────────────────────────────────────────
+ * GARDENER.md §1 chose a fragment over a query precisely because a fragment is not sent to
+ * a server, and a garden that never reaches a server cannot be logged by one. A short link
+ * cannot honour that: minting one sends the garden here and writes it down. There is no
+ * clever construction that avoids it — a server that can resolve an id must have been told
+ * what the id means.
+ *
+ * So the cost is bounded rather than hidden. Minting happens ONLY on an explicit Copy link,
+ * never on a visit, a grow, a tend or a revisit; the long URL is still what the address bar
+ * holds and still never leaves the browser on its own; and what is written is the payload
+ * and nothing beside it — no caller, no time, no sentence, no referrer. GARDENER.md §1
+ * carries the amended claim, because a document that still promised the old one would be
+ * the actual problem.
+ *
+ * ── NO RUNTIME DEPENDENCY ────────────────────────────────────────────────────
+ * `@upstash/redis` is not installed and will not be. GARDENER.md §0.2 holds runtime deps to
+ * `three` alone, which is why `api/garden.ts` speaks to the Messages API with `fetch` and a
+ * JSON body rather than through an SDK. The same rule, met the same way: Upstash's REST API
+ * takes a command array as JSON over HTTPS, so this file needs `fetch` and nothing else.
+ */
+
+import { decodeGarden } from '../src/world/share.ts'
+
+/** Runs on Vercel's default runtime (Node, Fluid Compute), as `api/garden.ts` does and for
+ *  a related reason: the store call is a network round trip and this file would rather have
+ *  a real budget than Edge's non-streaming ceiling. `vercel.json` carries `maxDuration`. */
+
+// ── the rails ─────────────────────────────────────────────────────────────────
+//
+// The same family as the gardener's, deliberately, and with the same honest caveat: these
+// are ISOLATE-LOCAL counters, so the effective ceiling is some multiple of the numbers
+// below, bounded by concurrency rather than equal to one. See `api/garden.ts` — the
+// reasoning there is the reasoning here and is not repeated.
+//
+// The numbers differ because the acts differ. A mint costs a Redis write and no model
+// call, so it is far cheaper than a garden and can be far more permissive; what it is
+// defending is not a bill but a store, against somebody looping the button.
+
+const RATE_LIMIT = { requests: 20, windowMs: 60_000 }
+const DEFAULT_DAILY_PER_CALLER = 200
+const DEFAULT_DAILY_MINTS = 5_000
+
+/** A minted payload is a share fragment, and `tools/sharesize.mjs` puts the authored garden
+ *  with its note at 284 bytes. Four kilobytes is room for every garden the codec can make
+ *  and a refusal for anything that is not one. */
+const MAX_PAYLOAD_CHARS = 4096
+const MAX_BODY_BYTES = 8 * 1024
+
+/** Longer than a Redis round trip has any business being, and short enough that a wedged
+ *  store degrades to the long URL while somebody is still looking at the button. */
+const STORE_TIMEOUT_MS = 2_000
+
+/** The key space. One prefix, so the store can be read by eye and swept by pattern. */
+const KEY_PREFIX = 'g:'
+
+// ── the id ────────────────────────────────────────────────────────────────────
+//
+// Crockford's base32 minus its checksum symbols: no `i`, no `l`, no `o`, no `u`. The first
+// three are dropped because a short link gets read aloud and written down, and the fourth
+// because an alphabet that cannot spell an obscenity is one fewer thing to apologise for.
+
+const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
+const ID_CHARS = 10
+const ID_CHARS_MAX = 26
+const ID_RE = /^[0-9abcdefghjkmnpqrstvwxyz]{10,26}$/
+
+/**
+ * THE ID IS A FUNCTION OF THE PAYLOAD, and that is the whole idempotence story: the same
+ * garden yields the same link on every machine and every day, so Copy link pressed twice
+ * writes one row and returns one answer, and no table of "links I have already made" has to
+ * exist anywhere.
+ *
+ * Ten characters is fifty bits. The birthday bound puts a first collision somewhere past
+ * thirty million distinct gardens, which this will not see — but "will not" is a forecast
+ * and the mint path does not rely on it: a collision is DETECTED at write time (the stored
+ * payload is compared) and answered by lengthening deterministically, so correctness rests
+ * on the comparison rather than on the estimate.
+ */
+export async function shortIdFor(payload: string, chars: number = ID_CHARS): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)))
+  let out = ''
+  let acc = 0
+  let bits = 0
+  let i = 0
+  while (out.length < chars) {
+    if (bits < 5) {
+      acc = (acc << 8) | digest[i % digest.length]
+      bits += 8
+      i++
+    }
+    bits -= 5
+    out += ALPHABET[(acc >>> bits) & 31]
+  }
+  return out
+}
+
+// ── the store ─────────────────────────────────────────────────────────────────
+
+export interface Store {
+  readonly url: string
+  readonly token: string
+}
+
+export interface LinkDeps {
+  readonly fetch: typeof fetch
+  readonly now: () => number
+  readonly store: Store | null
+  readonly dailyPerCaller: number
+  readonly dailyMints: number
+}
+
+/**
+ * The credentials, by whichever name they arrived under.
+ *
+ * Vercel's Upstash integration has shipped these as `KV_REST_API_*` (the names it inherited
+ * from the retired `@vercel/kv`) and as `UPSTASH_REDIS_REST_*`. Both are read rather than
+ * one being asserted, because the alternative is a deployment that provisions correctly and
+ * still cannot find its own store — and because a store that is absent is a case this file
+ * already has to handle well.
+ */
+function storeFrom(env: Record<string, string | undefined>): Store | null {
+  const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL
+  const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN
+  return url && token ? { url, token } : null
+}
+
+function budget(raw: string | undefined, fallback: number): number {
+  const n = Number(raw)
+  // A misspelt or negative budget is the DEFAULT and never zero — a typo in a rail must not
+  // close the door. Same rule as the gardener's, same reason.
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback
+}
+
+export function depsFromEnv(env: Record<string, string | undefined>): LinkDeps {
+  return {
+    fetch: globalThis.fetch,
+    now: () => Date.now(),
+    store: storeFrom(env),
+    dailyPerCaller: budget(env.LINKS_DAILY_PER_VISITOR, DEFAULT_DAILY_PER_CALLER),
+    dailyMints: budget(env.LINKS_DAILY_MINTS, DEFAULT_DAILY_MINTS),
+  }
+}
+
+/** One Redis command, as a JSON array over HTTPS. Throws on anything that is not a clean
+ *  answer, because every caller of this wants the same thing from a broken store: to stop
+ *  asking and let the long URL through. */
+async function redis(deps: LinkDeps, command: readonly string[]): Promise<unknown> {
+  const store = deps.store
+  if (!store) throw new Error('no store configured')
+  const r = await deps.fetch(store.url, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${store.token}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(command),
+    signal: AbortSignal.timeout(STORE_TIMEOUT_MS),
+  })
+  if (!r.ok) throw new Error(`store answered ${r.status}`)
+  const body = (await r.json()) as { result?: unknown; error?: string }
+  if (body.error) throw new Error(`store: ${body.error}`)
+  return body.result ?? null
+}
+
+// ── the rate limiter and the day's ledger ─────────────────────────────────────
+//
+// Lifted in shape from `api/garden.ts` rather than imported from it. The two endpoints are
+// separate functions in separate isolates with separate counters, so sharing the module
+// would share a name and nothing else — and would pull the gardener's module state, its
+// prompt and its upstream client into a function that mints strings.
+
+const hits = new Map<string, number[]>()
+const perCaller = new Map<string, { day: number; mints: number }>()
+const spent = { day: -1, mints: 0 }
+
+const dayOf = (now: number): number => Math.floor(now / 86_400_000)
+
+function overLimit(caller: string, now: number): boolean {
+  const cutoff = now - RATE_LIMIT.windowMs
+  const seen = (hits.get(caller) ?? []).filter((t) => t > cutoff)
+  if (seen.length >= RATE_LIMIT.requests) {
+    hits.set(caller, seen)
+    return true
+  }
+  seen.push(now)
+  hits.set(caller, seen)
+  if (hits.size > 4096) {
+    for (const [k, v] of hits) {
+      if (v.length === 0 || v[v.length - 1] <= cutoff) hits.delete(k)
+      if (hits.size <= 2048) break
+    }
+  }
+  return false
+}
+
+function rollover(now: number): void {
+  const d = dayOf(now)
+  if (spent.day === d) return
+  spent.day = d
+  spent.mints = 0
+  perCaller.clear()
+}
+
+/** Why the mint is closed, or null. Checked before the body is read and before the store is
+ *  touched, so a declined mint costs a comparison. */
+function restingReason(caller: string, deps: LinkDeps, now: number): LinkReason | null {
+  rollover(now)
+  if (spent.mints >= deps.dailyMints) {
+    return { code: 'resting', message: 'Too many links made today.' }
+  }
+  const seen = perCaller.get(caller)
+  if (seen && seen.day === dayOf(now) && seen.mints >= deps.dailyPerCaller) {
+    return { code: 'daily-rest', message: 'Too many links made today.' }
+  }
+  return null
+}
+
+function charge(caller: string, now: number): void {
+  rollover(now)
+  spent.mints++
+  const d = dayOf(now)
+  const seen = perCaller.get(caller)
+  if (seen && seen.day === d) seen.mints++
+  else perCaller.set(caller, { day: d, mints: 1 })
+  if (perCaller.size > 8192) perCaller.clear()
+}
+
+function callerOf(req: Request): string {
+  const h = req.headers
+  return h.get('x-forwarded-for')?.split(',')[0].trim() || h.get('x-real-ip') || h.get('cf-connecting-ip') || 'unknown'
+}
+
+// ── the wire ──────────────────────────────────────────────────────────────────
+
+export interface LinkReason {
+  readonly code: string
+  readonly message: string
+}
+
+const json = (body: unknown, status: number): Response =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      'referrer-policy': 'no-referrer',
+      'x-content-type-options': 'nosniff',
+    },
+  })
+
+const fail = (status: number, ...reasons: LinkReason[]): Response => json({ ok: false, reasons }, status)
+
+// ── minting ───────────────────────────────────────────────────────────────────
+
+async function mint(req: Request, deps: LinkDeps): Promise<Response> {
+  const now = deps.now()
+  const caller = callerOf(req)
+
+  if (overLimit(caller, now)) {
+    return fail(429, { code: 'rate-limited', message: 'Too many links at once. Wait a minute.' })
+  }
+  const resting = restingReason(caller, deps, now)
+  if (resting) return fail(503, resting)
+
+  const declared = Number(req.headers.get('content-length') ?? '')
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    return fail(413, { code: 'body-too-large', message: 'That request is too large.' })
+  }
+
+  let raw: string
+  try {
+    raw = await req.text()
+  } catch {
+    return fail(400, { code: 'unreadable-body', message: 'That request body could not be read.' })
+  }
+  if (raw.length > MAX_BODY_BYTES) {
+    return fail(413, { code: 'body-too-large', message: 'That request is too large.' })
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return fail(400, { code: 'bad-body', message: 'Expected a JSON object with a "payload" field.' })
+  }
+  const payload = (parsed as { payload?: unknown })?.payload
+  if (typeof payload !== 'string') {
+    return fail(400, { code: 'bad-payload', message: 'Expected "payload" to be a string.' })
+  }
+  if (payload.length === 0 || payload.length > MAX_PAYLOAD_CHARS) {
+    return fail(400, { code: 'bad-payload', message: 'That is not a garden link.' })
+  }
+
+  // IT HAS TO BE A GARDEN. The codec is the gate: an id is only ever minted for a string
+  // that decodes to a world, so the store cannot be used as free storage for arbitrary
+  // bytes by anyone who finds the endpoint. Same boundary the link path already goes
+  // through on the way in, run here on the way out.
+  if (!decodeGarden(payload).ok) {
+    return fail(400, { code: 'not-a-garden', message: 'That is not a garden link.' })
+  }
+
+  if (!deps.store) {
+    return fail(503, { code: 'no-store', message: 'Short links are not available on this deployment.' })
+  }
+
+  try {
+    for (let chars = ID_CHARS; chars <= ID_CHARS_MAX; chars += 2) {
+      const id = await shortIdFor(payload, chars)
+      const key = KEY_PREFIX + id
+
+      // NX: write only if absent. The write is the collision check — nothing here trusts
+      // the birthday estimate, and two callers minting the same garden at the same instant
+      // both end up pointing at one row rather than racing to overwrite it.
+      const set = await redis(deps, ['SET', key, payload, 'NX'])
+      if (set === 'OK') {
+        charge(caller, now)
+        return json({ ok: true, id }, 200)
+      }
+
+      // Taken. If it holds this very payload the mint is already done and this is the
+      // second press of the button — the idempotent case, and the common one.
+      const held = await redis(deps, ['GET', key])
+      if (held === payload) return json({ ok: true, id }, 200)
+
+      // A real collision: same prefix, different garden. Lengthen and try again. Still a
+      // pure function of the payload, so the longer id is as reproducible as the short one.
+    }
+    return fail(500, { code: 'no-id', message: 'A link could not be made for that garden.' })
+  } catch {
+    // A store that is down, slow, or refusing. The client's answer to this is the long URL,
+    // which is why it is a plain reason and not an alarm.
+    return fail(503, { code: 'store-unreachable', message: 'Short links are unavailable just now.' })
+  }
+}
+
+// ── resolving ─────────────────────────────────────────────────────────────────
+
+async function resolve(id: string, deps: LinkDeps): Promise<Response> {
+  if (!ID_RE.test(id)) return notFound()
+  if (!deps.store) return notFound()
+
+  let held: unknown
+  try {
+    held = await redis(deps, ['GET', KEY_PREFIX + id])
+  } catch {
+    return new Response('The garden could not be looked up just now.\n', {
+      status: 503,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    })
+  }
+  if (typeof held !== 'string' || held.length === 0) return notFound()
+
+  // THE CANONICAL URL, and the redirect is the point: the visitor's address bar ends up
+  // holding `#g=<payload>` exactly as the codec wrote it, so what they can copy, bookmark
+  // and share onward is the form that needs nothing from this server ever again.
+  //
+  // 302 rather than 301. The mapping is immutable and a permanent redirect would be
+  // truthful, but a 301 is cached by browsers past the point of recall, and an immutable
+  // fact does not need to be uncorrectable to be true.
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: `/#g=${held}`,
+      'cache-control': 'public, max-age=300',
+      'referrer-policy': 'no-referrer',
+    },
+  })
+}
+
+function notFound(): Response {
+  return new Response('No garden lives at that link.\n', {
+    status: 404,
+    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+  })
+}
+
+// ── the handler ───────────────────────────────────────────────────────────────
+
+export async function handleLinkRequest(req: Request, overrides: Partial<LinkDeps> = {}): Promise<Response> {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {}
+  const deps: LinkDeps = { ...depsFromEnv(env), ...overrides }
+
+  if (req.method === 'POST') return mint(req, deps)
+  if (req.method === 'GET') {
+    const id = new URL(req.url).searchParams.get('id')
+    if (id === null) return fail(400, { code: 'no-id', message: 'That link is missing its id.' })
+    return resolve(id, deps)
+  }
+  return fail(405, { code: 'bad-method', message: 'Use POST to make a link and GET to follow one.' })
+}
+
+/** The Node door. Identical in shape to `api/garden.ts`'s and duplicated rather than shared:
+ *  twenty lines of platform glue is a smaller cost than a private module between two
+ *  independent server surfaces, and importing the gardener would pull its prompt, its
+ *  upstream client and its module state into a function that mints strings. */
+export default function handler(req: Request | NodeRequest, res?: NodeResponse): Promise<Response> | Promise<void> {
+  if (typeof (req as Request).headers?.get === 'function') return handleLinkRequest(req as Request)
+  return respondToNode(req as NodeRequest, res as NodeResponse)
+}
+
+interface NodeRequest extends AsyncIterable<Uint8Array> {
+  readonly method?: string
+  readonly url?: string
+  readonly headers: Record<string, string | string[] | undefined>
+}
+interface NodeResponse {
+  statusCode: number
+  setHeader(name: string, value: string): void
+  end(chunk?: string | Uint8Array): void
+}
+
+async function respondToNode(req: NodeRequest, res: NodeResponse): Promise<void> {
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for await (const c of req) {
+    chunks.push(c)
+    total += c.byteLength
+  }
+  const body = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) {
+    body.set(c, at)
+    at += c.byteLength
+  }
+
+  const headers = new Headers()
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (typeof v === 'string') headers.set(k, v)
+    else if (Array.isArray(v)) headers.set(k, v.join(', '))
+  }
+
+  const method = req.method ?? 'GET'
+  const request = new Request(`https://garden.invalid${req.url ?? '/'}`, {
+    method,
+    headers,
+    body: method === 'GET' || method === 'HEAD' ? undefined : body,
+  })
+
+  const response = await handleLinkRequest(request)
+  res.statusCode = response.status
+  response.headers.forEach((v, k) => res.setHeader(k, v))
+  res.end(new Uint8Array(await response.arrayBuffer()))
+}
+
+/** Reset every ceiling this isolate holds. Test-only, exactly as the gardener's is: a rail
+ *  left tripped would make every later assertion a lie. */
+export function __resetLimits(): void {
+  hits.clear()
+  perCaller.clear()
+  spent.day = -1
+  spent.mints = 0
+}

@@ -7,8 +7,13 @@
     "api/garden.ts": {
       "maxDuration": 60,
       "includeFiles": "src/**"
+    },
+    "api/link.ts": {
+      "maxDuration": 10,
+      "includeFiles": "src/**"
     }
   },
+  "rewrites": [{ "source": "/g/:id", "destination": "/api/link?id=:id" }],
   "headers": [
     {
       "source": "/api/garden",

@@ -85,11 +85,14 @@ const PATTERNS = [
   },
   {
     name: 'server endpoint in the client graph',
-    // A string that exists only in `api/garden.ts`.
-    re: /THE ONLY SERVER SURFACE IN THIS PROJECT|GARDENER_FALLBACKS/,
+    // Canaries: strings that exist ONLY in a server surface. Two surfaces now, and each
+    // gets its own pair — a prose one from the file's header and a constant one — so that
+    // rewording a comment cannot quietly retire the check.
+    re: /THE GARDENER'S SERVER SURFACE|GARDENER_FALLBACKS|THE SHORT-LINK SERVER SURFACE|LINKS_DAILY_MINTS/,
     why:
-      '`api/garden.ts` was pulled into the client graph. Nothing in src/ may import it — the\n' +
-      '    endpoint is a server surface and its constants are server constants.',
+      'A file from `api/` was pulled into the client graph. Nothing in src/ may import one —\n' +
+      '    they are server surfaces and their constants are server constants. `api/garden.ts`\n' +
+      '    holds the model key; `api/link.ts` holds the short-link store token.',
   },
 ]
 

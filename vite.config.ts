@@ -112,11 +112,90 @@ function gardenerEndpoint(): Plugin {
   }
 }
 
+/**
+ * THE SHORT-LINK ENDPOINT, in dev — `/api/link` and `/g/<id>`.
+ *
+ * The same adapter as above and for the same reason: `api/link.ts` speaks
+ * `Request → Response`, so what runs here is the file that runs in production and the file
+ * `tests/link.test.ts` calls directly. Three call sites, one implementation.
+ *
+ * `/g/<id>` is rewritten to `/api/link?id=<id>` exactly as `vercel.json` rewrites it, so the
+ * one thing this middleware must not do — invent a second routing rule — it does not.
+ *
+ * With no store in the environment the endpoint answers `no-store` and Copy link falls back
+ * to the long URL, which is the correct local experience for someone who has not run
+ * `vercel env pull` rather than a crash or a silence.
+ */
+function shortLinkEndpoint(): Plugin {
+  return {
+    name: 'garden:link',
+    apply: 'serve',
+    configureServer(server: ViteDevServer) {
+      // Described structurally rather than imported from `node:http`: this project carries no
+      // `@types/node`, and these are the only four members either half of the pair is asked for.
+      type Req = AsyncIterable<Buffer> & {
+        method?: string
+        url?: string
+        headers: Record<string, string | string[] | undefined>
+      }
+      type Res = { statusCode: number; setHeader(n: string, v: string): void; end(c?: Buffer | string): void }
+
+      const handle = async (req: Req, res: Res, url: string): Promise<void> => {
+        try {
+          const mod = (await server.ssrLoadModule('/api/link.ts')) as {
+            handleLinkRequest: (r: Request) => Promise<Response>
+          }
+
+          const chunks: Buffer[] = []
+          for await (const c of req) chunks.push(c as Buffer)
+          const body = Buffer.concat(chunks)
+
+          const headers = new Headers()
+          for (const [k, v] of Object.entries(req.headers)) {
+            if (typeof v === 'string') headers.set(k, v)
+            else if (Array.isArray(v)) headers.set(k, v.join(', '))
+          }
+
+          const method = req.method ?? 'GET'
+          const request = new Request(`http://localhost${url}`, {
+            method,
+            headers,
+            body: method === 'GET' || method === 'HEAD' ? undefined : body,
+          })
+
+          const response = await mod.handleLinkRequest(request)
+          res.statusCode = response.status
+          response.headers.forEach((v, k) => res.setHeader(k, v))
+          res.end(Buffer.from(await response.arrayBuffer()))
+        } catch (e) {
+          res.statusCode = 500
+          res.setHeader('content-type', 'application/json')
+          res.end(
+            JSON.stringify({
+              ok: false,
+              reasons: [{ code: 'dev-handler', message: `The dev endpoint failed to load: ${(e as Error).message}` }],
+            }),
+          )
+        }
+      }
+
+      server.middlewares.use('/api/link', (req, res) => void handle(req, res, req.url ?? '/'))
+
+      // The rewrite, spelled the way `vercel.json` spells it.
+      server.middlewares.use('/g', (req, res, next) => {
+        const id = (req.url ?? '/').replace(/^\//, '').split(/[?#]/)[0]
+        if (id === '') return next()
+        void handle(req, res, `/api/link?id=${encodeURIComponent(id)}`)
+      })
+    },
+  }
+}
+
 // Otherwise no plugins: plain TS + three, no framework. The dev server is what the harness
 // (tools/) drives, so keep it boring and deterministic — no HMR overlay in the captured
 // frame (the canvas is read directly, but an overlay could steal focus).
 export default defineConfig({
-  plugins: [gardenerEndpoint()],
+  plugins: [gardenerEndpoint(), shortLinkEndpoint()],
   server: { port: 5173, strictPort: true },
   /**
    * ── WHO WRITES THE VENDOR PREFIXES, AND WHY IT HAD TO BE THIS ONE ──────────
