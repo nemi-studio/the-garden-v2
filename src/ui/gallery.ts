@@ -19,6 +19,7 @@
 import {
   bar,
   button,
+  keycap,
   checkbox,
   dialog,
   icon,
@@ -369,6 +370,23 @@ spec(
       variant: 'secondary',
       onClick: () => welcome({ force: true, onEnter: () => toast({ text: 'The pointer went to the world.' }) }),
     }),
+  ),
+)
+
+/* ── keycap ────────────────────────────────────────────────────────────────── */
+
+spec(
+  'keycap',
+  box(
+    'row',
+    keycap('click'),
+    keycap('W'),
+    keycap({ icon: 'arrow-up', label: 'up arrow' }),
+    keycap({ icon: 'arrow-left', label: 'left arrow' }),
+    keycap({ icon: 'arrow-down', label: 'down arrow' }),
+    keycap({ icon: 'arrow-right', label: 'right arrow' }),
+    keycap({ icon: 'arrow-big-up', text: 'shift' }),
+    keycap('esc'),
   ),
 )
 

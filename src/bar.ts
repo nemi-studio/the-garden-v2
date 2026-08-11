@@ -26,18 +26,21 @@ const PLACEHOLDER = 'Plant something…'
  * loud standing in a garden at dusk, and between them they cover the four kinds of thing a
  * revision can be: how much grows, what colour it is, how thick the air is, and where the
  * light is.
+ *
+ * Set in sentence case — capital first, no full stop. All-lower-case reads as a command
+ * line, and the one thing this bar must never look like is a command line.
  */
 const SUGGESTIONS: readonly string[] = [
-  'let it grow wilder',
-  'colder',
-  'put the light behind me',
-  'more flowers',
-  'take the trees away',
-  'mistier',
-  'one light, further off',
-  'there should be one great tree',
-  'quieter',
-  'let it go to seed',
+  'Let it grow wilder',
+  'Colder',
+  'Put the light behind me',
+  'More flowers',
+  'Take the trees away',
+  'Mistier',
+  'One light, further off',
+  'There should be one great tree',
+  'Quieter',
+  'Let it go to seed',
 ]
 
 export interface BarHandlers {

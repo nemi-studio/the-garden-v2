@@ -38,7 +38,7 @@
 // against. See foundation.ts.
 import '../foundation.ts'
 import { button } from '../components/button.ts'
-import { keycap } from '../components/keycap.ts'
+import { keycap, type KeycapSpec } from '../components/keycap.ts'
 import { dialog } from '../components/panel.ts'
 import './welcome.css'
 
@@ -60,8 +60,8 @@ const SEEN_KEY = 'garden.welcomed.v1'
  * the world had to change for this line to be true; it already was.
  */
 interface Row {
-  /** Printed on caps, in order. */
-  readonly caps: readonly string[]
+  /** Printed or drawn on caps, in order. */
+  readonly caps: readonly (string | KeycapSpec)[]
   /** Quiet words after the caps, for a gesture that is not a key press. */
   readonly then?: string
   readonly does: string
@@ -69,8 +69,16 @@ interface Row {
 
 const ROWS: readonly Row[] = [
   { caps: ['click'], then: '+ move mouse', does: 'to look around' },
-  { caps: ['↑', '←', '↓', '→'], does: 'to walk' },
-  { caps: ['⇧ shift'], does: 'to hurry' },
+  {
+    caps: [
+      { icon: 'arrow-up', label: 'up arrow' },
+      { icon: 'arrow-left', label: 'left arrow' },
+      { icon: 'arrow-down', label: 'down arrow' },
+      { icon: 'arrow-right', label: 'right arrow' },
+    ],
+    does: 'to walk',
+  },
+  { caps: [{ icon: 'arrow-big-up', text: 'shift' }], does: 'to hurry' },
 ]
 
 /** The last line. It is the whole point of the product, and it is not a keystroke. */

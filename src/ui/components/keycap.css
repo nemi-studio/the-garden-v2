@@ -19,6 +19,7 @@
      grows sideways from it exactly as a real one does. */
   min-width: var(--gd-control-sm);
   height: var(--gd-control-sm);
+  gap: var(--gd-space-1);
   padding: 0 var(--gd-space-2);
   border: var(--gd-hairline) solid var(--gd-glass-border);
   border-bottom-width: calc(var(--gd-hairline) * 2);

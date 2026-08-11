@@ -102,6 +102,23 @@ const ICONS = {
     ['path', { d: 'm5 12 7-7 7 7' }],
     ['path', { d: 'M12 19V5' }],
   ],
+  // The other three, plus the shift glyph, so a key-cap can DRAW the key rather than set it
+  // as a character. `↑` and `↓` happen to be in the mono subset and `←` `→` `⇧` are not
+  // (see the `unicode-range` lists in `fonts.css`), so half a row of arrows would render in
+  // the real face and half in whatever the system fell back to. An icon has no subset.
+  'arrow-down': [
+    ['path', { d: 'M12 5v14' }],
+    ['path', { d: 'm19 12-7 7-7-7' }],
+  ],
+  'arrow-left': [
+    ['path', { d: 'm12 19-7-7 7-7' }],
+    ['path', { d: 'M19 12H5' }],
+  ],
+  'arrow-right': [
+    ['path', { d: 'M5 12h14' }],
+    ['path', { d: 'm12 5 7 7-7 7' }],
+  ],
+  'arrow-big-up': [['path', { d: 'M9 18v-6H5l7-7 7 7h-4v6z' }]],
   leaf: [
     ['path', { d: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z' }],
     ['path', { d: 'M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12' }],

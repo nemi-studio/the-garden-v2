@@ -257,9 +257,16 @@ holds the nodes copied verbatim from `lucide@1.30.0` with its own `defaultAttrib
 set, same grid, same names. Switching to the package later is a one-line change in `icons.ts`
 and nothing else in the system moves.
 
-**The set** — 20. `chevron-down` `chevron-right` `check` `minus` `x` `info` `circle-check`
+**The set** — 24. `chevron-down` `chevron-right` `check` `minus` `x` `info` `circle-check`
 `triangle-alert` `loader-circle` · `camera` `video` `pen-tool` `download` `play` `zap`
-`share` · `arrow-up` `leaf` `log-out` `rotate-ccw`.
+`share` · `arrow-up` `arrow-down` `arrow-left` `arrow-right` `arrow-big-up` `leaf` `log-out`
+`rotate-ccw`.
+
+The four arrows and the shift glyph exist because a **key-cap has to draw its key rather
+than set it as a character**: `↑` and `↓` happen to fall inside the mono subsets and `←`
+`→` `⇧` do not (see the `unicode-range` lists in `fonts.css`), so a row of arrows would
+render half in the real face and half in whatever the system fell back to. An icon has no
+subset.
 
 The middle block is the presentation lane's: the four prints and the two ways a garden
 leaves the page. `video` and `play` are drawn and unspent — the video export is a follow-up
@@ -277,7 +284,7 @@ keep the kebab name, add it to the list above. Do not draw one.
 
 ## COMPONENTS
 
-Eight, canonised once each. A factory function, an options interface, a returned element —
+Nine, canonised once each. A factory function, an options interface, a returned element —
 plain DOM, no classes, no registry, no custom elements, no framework. The same idiom
 `src/bar.ts` and `src/entry.ts` already use, because a design system that needed a runtime
 would be a second engine in a repository that has one.
@@ -291,20 +298,25 @@ scope, so importing a component costs nothing.
 | **bar** | `bar()` | `BarHandle` | The product's one persistent control: a pane, a mark that opens a menu, a line to speak into, a way to send it. Both round controls carry the same well at rest — layout balance, not emphasis; a bar with a disc on one end and a bare glyph on the other is lopsided whatever the glyph is doing. Four states; `considering` breathes. Owns its own placeholder timer and releases the pointer lock before it takes the keyboard. Knows nothing about gardens — the suggestions, the menu entries and the failure sentences all come from `src/bar.ts`. |
 | **button** | `button()` `setBusy()` | `HTMLButtonElement` | 3 variants (`primary` `secondary` `ghost`), 3 sizes, icon-only. No `danger` — destructive intent is carried by the sentence in the dialog, not by a red button. |
 | **text input** | `input()` | `InputHandle` | Returns the `.gd-field` label/control/caption stack. `multiline`, `mono`, `setInvalid(reason)`. Recessed fill: a thing you type into is a well cut into the panel. |
+| **keycap** | `keycap()` | `HTMLElement` | A key, drawn as a key. A `<kbd>`, mono, glass at a second thickness, with a bottom edge twice the hairline — that one asymmetry is what makes a rounded rectangle read as a *cap* rather than as a chip. Takes a string, or `{icon, text, label}` on `button()`'s own shape. |
 | **checkbox** | `checkbox()` | `CheckboxHandle` | A real `<input type=checkbox>` made invisible, not replaced. Whole row is the hit target. Indeterminate supported. |
 | **select** | `select()` | `SelectHandle` | Not a styled `<select>` — a native one draws its list with the OS, which on this product is a light grey Mac menu over a night garden. `role=combobox` + `listbox`. |
 | **menu / popover** | `menu()` `popover()` | `MenuHandle` | `popover()` is the mechanism (open, Escape, outside press, roving focus, focus restored); `menu()` and `select()` both consume it, so they are provably the same keyboard. |
-| **panel / dialog** | `panel()` `dialog()` | `HTMLElement` / `DialogHandle` | One surface, two ways of standing. A dialog *is* a panel that has stood up. Native `<dialog>` + `showModal()`. `scrim: 'blur'` (default) takes the screen; `scrim: 'clear'` keeps it, for a dialog laid over the living world. `register: 'instrument'` puts the title in the mono voice. |
+| **panel / dialog** | `panel()` `dialog()` | `HTMLElement` / `DialogHandle` | One surface, two ways of standing. A dialog *is* a panel that has stood up. Native `<dialog>` + `showModal()`. `scrim: 'blur'` (default) takes the screen; `scrim: 'clear'` keeps it, for a dialog laid over the living world. `register` picks the title's voice. |
 | **toast** | `toast()` | `ToastHandle` | Bottom centre, newest nearest the edge. Each owns its own timer; the dwell pauses while you read it. |
 
-### A panel's title has two voices
+### A panel's title has three voices
 
 `register: 'name'` (the default) is Hanken semibold: the panel is a place and its title is
-language — *You are in the garden.* `register: 'instrument'` is the mono, tracked, upper-case
-label the menu header already wears: the panel is a control surface and its title is a legend
-on a machine — *EXPORT*. It is the type system's own rule (`base.css`) applied one level up,
-not a second style: mono carries what is read as data, Hanken carries what is read as
-language.
+language. `register: 'instrument'` is the mono, tracked, upper-case label the menu header
+already wears: the panel is a control surface and its title is a legend on a machine —
+*EXPORT*. That much is the type system's own rule (`base.css`) applied one level up, not a
+second style: mono carries what is read as data, Hanken carries what is read as language.
+
+`register: 'greeting'` is the same face one step up the scale — a panel that says hello.
+Exactly one surface has that job and it is the first thing anybody sees. **The size lives in
+the component, not in the surface that wanted it**, which is the whole reason the option
+exists rather than a `font-size` in `welcome.css`.
 
 ### The distinctions worth stating
 
@@ -368,8 +380,24 @@ into the product on its own must still get the tokens its components resolve aga
 
 ### The welcome
 
-`dialog()` + `button()`, `scrim: 'clear'`, four lines and a way in. Four things about it are
-load-bearing:
+`dialog({ register: 'greeting', scrim: 'clear' })` + `keycap()` + `button()`. **There is not
+one type declaration in `welcome.css`** — no face, no size, no leading, no colour. Every one
+of those comes from a text role in `base.css` or from a component, and what is left in the
+surface is a two-column grid, a row of caps and a closing line that spans.
+
+That was not true of the first version, and the correction is the clearest statement of the
+rule this document opens with. It set its own sizes and colours, and it made the CTA
+`primary` and then stretched it across the panel's footer from its own stylesheet — a surface
+adding a style. What it actually needed were two things the SYSTEM was missing: a key-cap,
+and a greeting register for a panel title. **If a surface needs a treatment, the treatment
+goes into the system.** The CTA is now the system's button exactly as the export panel wears
+it, and the footer is the panel's own right-aligned row.
+
+The instruction rows are real: `Rig.tickFirstPerson` has bound the arrow keys alongside WASD
+since the rig was written, so the caps this dialog draws are keys that do the thing. An
+instruction is only worth drawing as a key if pressing it works.
+
+Four further things about it are load-bearing:
 
 - **The world stays visible and keeps moving.** Nothing is paused; the rAF driver runs the
   whole time it is on screen. You were already standing in the garden before you read a word

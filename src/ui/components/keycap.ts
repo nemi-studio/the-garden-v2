@@ -12,15 +12,37 @@
  * is the character on the key, and a reader that announces it announces the right thing.
  */
 
+import { icon, type IconName } from '../icons.ts'
 import './keycap.css'
 
-/**
- * Build one. `label` is what is printed on the cap, verbatim — an arrow, a letter, or a
- * glyph and a word together the way a real shift key is marked.
- */
-export function keycap(label: string): HTMLElement {
+export interface KeycapSpec {
+  /** Printed on the cap. Omit for an icon-only cap, which then requires `label`. */
+  readonly text?: string
+  /** Drawn on the cap, before any text — the way a real shift key carries both. */
+  readonly icon?: IconName
+  /**
+   * The accessible name, required when there is no `text`. An icon is `aria-hidden` by
+   * construction, so an icon-only cap with no name is a key no screen reader can offer —
+   * the same rule, and the same wording, that `button()` keeps.
+   */
+  readonly label?: string
+}
+
+/** Build one. A bare string is the common case: what is printed on the cap, verbatim. */
+export function keycap(spec: string | KeycapSpec): HTMLElement {
   const el = document.createElement('kbd')
   el.className = 'gd-keycap'
-  el.textContent = label
+
+  if (typeof spec === 'string') {
+    el.textContent = spec
+    return el
+  }
+  if (!spec.text && spec.label) el.setAttribute('aria-label', spec.label)
+  if (spec.icon) el.appendChild(icon(spec.icon, { size: 'var(--gd-icon-sm)' }))
+  if (spec.text) {
+    const words = document.createElement('span')
+    words.textContent = spec.text
+    el.appendChild(words)
+  }
   return el
 }
