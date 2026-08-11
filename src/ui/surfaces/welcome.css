@@ -1,66 +1,55 @@
 /*
- * WELCOME — layout only.
+ * WELCOME — layout, and nothing else.
  *
- * A SURFACE, not a component: it composes `dialog()` and `button()` and adds no visual
- * language of its own. Everything you can see here — the fill, the hairline, the radius,
- * the type, the button — is the panel and the button. What is left is the two-column
- * rhythm of the key list, which is layout, and layout is the only thing a surface may add.
+ * A SURFACE. It composes `dialog()`, `button()` and `keycap()`, and every face, size,
+ * leading, colour, fill, radius and shadow you can see comes from one of those or from a
+ * text role in `base.css`. **There is not a single type declaration in this file**, and that
+ * is the point rather than a coincidence: the first version of this surface set its own
+ * sizes and its own colours and restyled the panel's footer to stretch the CTA, which is
+ * exactly what DESIGN.md says a surface may never do. What was needed turned out to be two
+ * things the SYSTEM was missing — a key-cap, and a greeting register for a panel title — and
+ * both now live where a size and a fill are allowed to live.
  *
- * The list is a `<dl>` because that is what it is: four terms and what each one does. Mono
- * for the key (it is a thing you press — data), Hanken for the consequence (it is
- * language). Same division as everywhere else in the system.
+ * What is left here is a two-column rhythm, a row of caps, and a closing line that spans.
  */
 
 .gd-welcome {
-  /* Narrower than a working dialog. This one is four lines and a way in; at the default
-     dialog width the words would drift apart. */
-  width: min(calc(var(--gd-space-8) * 6), calc(100vw - var(--gd-space-6)));
+  /* Wide enough for four caps and their consequence on one line, and no wider. It comes out
+     the same width as the bar, which is not an accident worth undoing: they are the two
+     things this product asks you to look at. */
+  width: min(var(--gd-bar-width), calc(100vw - var(--gd-space-6)));
 }
 
+/* The list is a `<dl>` because that is what it is: terms, and what each one does. */
 .gd-welcome__keys {
   display: grid;
-  /* The key column takes exactly what the widest key needs and no more, so the four
-     consequences line up on one edge without a hard-coded gutter. */
+  /* The key column takes exactly what the widest row of caps needs and no more, so every
+     consequence lines up on one edge without a hard-coded gutter. */
   grid-template-columns: max-content 1fr;
-  gap: var(--gd-space-2) var(--gd-space-4);
+  align-items: center;
+  gap: var(--gd-space-3) var(--gd-space-4);
   margin: 0;
 }
 
-.gd-welcome__key {
-  font-family: var(--gd-font-mono);
-  font-size: var(--gd-text-xs);
-  line-height: var(--gd-leading-base);
-  letter-spacing: var(--gd-tracking-wide);
-  color: var(--gd-text-accent);
-  white-space: nowrap;
+/* One row of caps, plus any quiet words after them. */
+.gd-welcome__row {
+  display: flex;
+  align-items: center;
+  gap: var(--gd-space-1);
 }
 
 .gd-welcome__does {
   margin: 0;
-  font-family: var(--gd-font-ui);
-  font-size: var(--gd-text-sm);
-  line-height: var(--gd-leading-base);
-  color: var(--gd-text-secondary);
 }
 
-/* The panel footer is a right-aligned row, which is correct for a panel that ends in a
-   choice — Cancel, then the verb. This one ends in a way IN, and there is nothing to
-   choose between, so the row becomes a column: the action across the full width, and the
-   line about it underneath. (`width: 100%` on the button alone would not do it — as a flex
-   item it stays sized by the row.) */
-.gd-welcome .gd-panel__footer {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--gd-space-3);
-}
-
-/* The line under the button. It says the thing the dialog is about to prove: that getting
-   out of the way is as easy as anything else here. */
-.gd-welcome__any {
+/* Tight to the list above it — it is the same voice continuing, not a new block. */
+.gd-welcome__opening {
   margin: 0;
-  font-family: var(--gd-font-mono);
-  font-size: var(--gd-text-2xs);
-  line-height: var(--gd-leading-base);
-  color: var(--gd-text-faint);
-  text-align: center;
+}
+
+/* THE CLOSING LINE IS NOT A CONSEQUENCE. It runs the full width rather than sitting in the
+   second column, because indenting it there would make it read as the answer to a key
+   nobody pressed. */
+.gd-welcome__closing {
+  margin: 0;
 }

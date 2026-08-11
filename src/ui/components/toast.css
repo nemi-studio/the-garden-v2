@@ -44,14 +44,16 @@
   gap: var(--gd-space-3);
   max-width: calc(var(--gd-space-8) * 7);
   padding: var(--gd-space-3) var(--gd-space-3) var(--gd-space-3) var(--gd-space-4);
-  border: var(--gd-hairline) solid var(--gd-border);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
   border-left-width: var(--gd-space-1);
-  border-left-color: var(--gd-border);
-  border-radius: var(--gd-radius-md);
-  background: var(--gd-surface-raised);
+  border-left-color: var(--gd-glass-border);
+  border-radius: var(--gd-radius-glass);
+  background: var(--gd-glass);
   backdrop-filter: blur(var(--gd-blur-glass));
   -webkit-backdrop-filter: blur(var(--gd-blur-glass));
-  box-shadow: var(--gd-shadow-float), var(--gd-shadow-edge);
+  box-shadow: var(--gd-shadow-glass);
+  color: var(--gd-text-on-glass);
+  text-shadow: var(--gd-text-shadow-glass);
   pointer-events: auto;
   opacity: 0;
   transform: translateY(var(--gd-space-2));
@@ -71,7 +73,7 @@
   font-size: var(--gd-text-sm);
   font-weight: var(--gd-weight-regular);
   line-height: var(--gd-leading-base);
-  color: var(--gd-text-secondary);
+  color: var(--gd-text-on-glass);
 }
 
 .gd-toast__icon {
@@ -82,7 +84,7 @@
 /* ── tones ───────────────────────────────────────────────────────────────── */
 
 .gd-toast[data-tone='info'] .gd-toast__icon {
-  color: var(--gd-text-muted);
+  color: var(--gd-text-on-glass-quiet);
 }
 
 .gd-toast[data-tone='positive'] {

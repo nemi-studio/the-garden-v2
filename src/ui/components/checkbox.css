@@ -44,9 +44,9 @@
   height: var(--gd-icon-md);
   /* Optical: nudge the box onto the label's first-line cap height rather than its box top. */
   margin-top: calc((var(--gd-text-sm) * var(--gd-leading-base) - var(--gd-icon-md)) / 2);
-  border: var(--gd-hairline) solid var(--gd-border);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
   border-radius: var(--gd-radius-sm);
-  background: var(--gd-surface-sunken);
+  background: var(--gd-glass);
   color: var(--gd-text-on-accent);
   transition:
     background-color var(--gd-dur-fast) var(--gd-ease),
@@ -65,11 +65,11 @@
   font-size: var(--gd-text-sm);
   font-weight: var(--gd-weight-regular);
   line-height: var(--gd-leading-base);
-  color: var(--gd-text-secondary);
+  color: var(--gd-text-on-glass);
 }
 
 .gd-checkbox:hover .gd-checkbox__box {
-  border-color: var(--gd-border-hover);
+  border-color: var(--gd-glass-border-active);
 }
 
 .gd-checkbox__input:focus-visible + .gd-checkbox__box {

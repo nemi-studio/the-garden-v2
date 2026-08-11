@@ -89,6 +89,37 @@
   --gd-clay-wash:  rgba(183, 138, 122, 0.12); /* ○ from clay-400 */
   --gd-clay-glow:  rgba(183, 138, 122, 0.34); /* ○ from clay-400 */
   --gd-sage-wash:  rgba(147, 184, 158, 0.12); /* ○ from sage-400 */
+  /* ── frost · the glass ramp ──────────────────────────────────────────────
+     THE IN-WORLD CHROME IS OFF-WHITE AT LOW OPACITY, NOT DARK.
+     Calvin's in-situ art direction, 2026-08-11, and it supersedes the mockup-faithful dark
+     treatment: chrome laid over a night garden should be a pane you can see the garden
+     through, lit by the garden, rather than a dark card sitting on top of it.
+
+     Every step is `--gd-ink-50` — the same off-white the text is — at a stated alpha, so
+     the fill, the hairline, the text and the icons are ONE colour at four distances. That
+     is what makes the treatment read as glass rather than as a grey: a pane and the writing
+     on it are the same material seen at different thicknesses.
+
+     Alpha cannot be expressed by referencing an opaque token, so these repeat the hue by
+     hand, exactly as the washes above do. Keep them in step with `--gd-ink-50`. */
+  --gd-frost-10: rgba(223, 231, 239, 0.1);  /* ○ the pane */
+  --gd-frost-16: rgba(223, 231, 239, 0.16); /* ○ the pane, touched */
+  --gd-frost-22: rgba(223, 231, 239, 0.22); /* ○ the edge of the pane */
+  --gd-frost-38: rgba(223, 231, 239, 0.38); /* ○ the edge, engaged */
+  --gd-frost-44: rgba(223, 231, 239, 0.44); /* ○ writing, previewed */
+  --gd-frost-64: rgba(223, 231, 239, 0.64); /* ○ writing, quiet */
+  --gd-frost-92: rgba(223, 231, 239, 0.92); /* ○ writing */
+
+  /* THE PANE, MADE OPAQUE ENOUGH TO READ A LIST ON.
+     The glass is off-white, and off-white writing on it is legible only while the world
+     behind it is dark. That is true of the bar, which sits low over grass; it is NOT true
+     of a dropdown, which opens wherever the control happens to be and may land over the
+     light pole. So a list gets a dark veil instead — the void the world opens into, at
+     high alpha, under the same blur and inside the same frost hairline.
+
+     Legibility beats glass. Calvin, 2026-08-11. */
+  --gd-ink-veil: rgba(10, 13, 20, 0.88); /* ○ from ink-900 */
+
   --gd-scrim:      rgba(5, 8, 15, 0.72);      /* ○ from ink-1000 */
   /* The scrim for a dialog that must NOT take the world away — light enough that the
      garden keeps moving behind it, dark enough that a panel over a bright pole still
@@ -142,6 +173,10 @@
   --gd-radius-md:   8px;
   --gd-radius-lg:   12px;
   --gd-radius-pill: 9999px;
+  /* THE GLASS FAMILY'S OWN CORNER. Its own step rather than one of the four above, because
+     it is the number Calvin adjusts in situ and it has to move the bar, the panel, the
+     menu and the toast in one edit. A pane is not a pill and it is not a card. */
+  --gd-radius-glass: 10px;
 
   /* ── border ─────────────────────────────────────────────────────────── */
   --gd-hairline: 1px;
@@ -165,6 +200,16 @@
        `height` the pill itself · `reach` the pill plus the margin it floats on. */
   --gd-bar-height: calc(var(--gd-control-lg) + var(--gd-space-4));
   --gd-bar-reach: calc(var(--gd-bar-height) + var(--gd-space-5));
+  /* How wide the bar is allowed to get. A token because it is a thing to be looked at on a
+     real monitor and called, not derived: a sentence about a garden is short, and a line
+     that spans a wide display reads as a search field. */
+  --gd-bar-width: calc(var(--gd-space-8) * 8);
+  /* THE BAR IS FULLY ROUNDED AND THE PANELS ARE NOT, and that is a distinction rather than
+     an inconsistency: the bar has a circular control at each end and its corner has to WRAP
+     them — a 10px corner on a pill holding two discs reads as a mistake at both ends. A
+     panel holds nothing round, so it takes the glass family's own subtle corner. Its own
+     token, so the two can never be tidied into one by somebody reading only the CSS. */
+  --gd-bar-radius: var(--gd-radius-pill);
 
   /* ── motion ───────────────────────────────────────────────────────────
      v1's easing, unchanged. `--gd-ease` is a decelerate curve: things arrive and settle,
@@ -199,6 +244,8 @@
   --gd-z-toast:   1100;
 
   --gd-blur-glass: 16px;
+  /* For the one surface that must be readable over anything — see `--gd-ink-veil`. */
+  --gd-blur-glass-strong: 28px;
 
   /* ═══ SEMANTICS ════════════════════════════════════════════════════════════
      What components consume. Every one of these is a var(), never a literal. */
@@ -250,4 +297,40 @@
   /* the legibility contract: any UI text that may sit over the rendered frame carries
      this, so nothing has to guess whether the world behind it is bright. */
   --gd-text-shadow: 0 1px 3px var(--gd-ink-1000);
+
+  /* ── glass · the in-world chrome ──────────────────────────────────────
+     One pane, four distances (see the frost ramp). Everything that floats over the
+     rendered frame consumes THESE and not the surface/text/border tiers above: the bar,
+     the panel and dialog, the popover a menu and a select share, and the toast. Change a
+     value here and all four move together, which is the whole reason the family exists.
+
+     The dark tiers above are not deleted and are not deprecated. They are what a surface
+     wears when there is nothing behind it — the gallery's own page, and any future screen
+     that is not laid over the garden. */
+  --gd-glass:              var(--gd-frost-10);
+  --gd-glass-hover:        var(--gd-frost-16);
+  --gd-glass-border:       var(--gd-frost-22);
+  --gd-glass-border-active: var(--gd-frost-38);
+  /* Writing on the pane. `--gd-text-on-glass` is the tier the bar's typed line, its
+     placeholder and its icons all share — one tone, because Calvin asked for one tone and
+     because a placeholder in a different hue from the icon beside it reads as two systems. */
+  --gd-text-on-glass:       var(--gd-frost-92);
+  --gd-text-on-glass-quiet: var(--gd-frost-64);
+  /* PREVIEW, never input. The rotating placeholder is the only thing wearing this: it has
+     to be legible enough to read and quiet enough that nobody mistakes it for something
+     they typed. It also carries no text shadow, which is the other half of the same
+     distinction — a shadow is what makes text sit ON the world rather than behind it. */
+  --gd-text-on-glass-faint: var(--gd-frost-44);
+  /* A list that has to be readable over any backdrop. Not the glass, on purpose. */
+  --gd-glass-dense:        var(--gd-ink-veil);
+  /* NO SHADOW. A cast shadow says the chrome is a solid object above the picture; the whole
+     point of the pane is that it is in the same air. Kept as a token rather than deleted
+     from the components, so turning it back on is one edit here. */
+  --gd-shadow-glass: none;
+  /* AND NO TEXT SHADOW EITHER. `--gd-text-shadow` still exists and `.gd-over-world` still
+     wears it — it is the right treatment for a line of type with nothing behind it at all,
+     which is what `#notes` is. On a pane it is the wrong one: the pane already separates the
+     words from the world, and a shadow on top of that reads as muddy rather than as legible.
+     Judged in situ, 2026-08-11. */
+  --gd-text-shadow-glass: none;
 }

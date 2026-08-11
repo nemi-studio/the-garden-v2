@@ -71,9 +71,34 @@ export function bar(options: BarOptions): BarHandle {
   el.className = 'gd-bar gd-root'
   el.dataset.state = 'waiting'
 
+  /**
+   * ── THE FRAME EXISTS SO THE MENU CAN BE BLURRED ──────────────────────────
+   *
+   * An element with `backdrop-filter` becomes a BACKDROP ROOT: a descendant's own
+   * `backdrop-filter` then samples only what is painted inside that root, which for a
+   * popover nested in the pill is nothing at all. The blur silently does nothing. It is
+   * not an error, it does not warn, and `getComputedStyle` still reports `blur(16px)` —
+   * which is exactly why a computed-style diff said the two surfaces were identical while
+   * the screenshot said they plainly were not.
+   *
+   * MEASURED, over grass, mean pixel-to-pixel gradient inside each surface:
+   *
+   *     pill      0.059   ← the backdrop is smoothed flat
+   *     popover  11.5     ← the grass is crisp through it, 195× the detail
+   *     popover with its blur forced OFF  11.481   ← a difference of 0.02
+   *
+   * The last line is the proof: removing the blur changed nothing, so the blur was never
+   * there. The fix is structural rather than cosmetic — the panel is hoisted OUT of the
+   * pill into this frame, which has no filter of its own, so its backdrop root is the
+   * document and what it samples is the garden.
+   */
+  const frame = document.createElement('div')
+  frame.className = 'gd-bar__frame'
+  el.appendChild(frame)
+
   const pill = document.createElement('div')
   pill.className = 'gd-bar__pill'
-  el.appendChild(pill)
+  frame.appendChild(pill)
 
   // ── the mark, and the menu behind it ──
   let menuSlot: HTMLElement | null = null
@@ -114,9 +139,12 @@ export function bar(options: BarOptions): BarHandle {
   line.appendChild(reason)
 
   // ── the way to send it ──
+  // `ghost` rather than `primary`: the two round controls at the ends of the pill are given
+  // their well by `bar.css` (the same well, at rest, on both ends — see the note there), and
+  // a variant that filled itself would be a second opinion about the same disc.
   const send = button({
     icon: 'arrow-up',
-    variant: 'primary',
+    variant: 'ghost',
     label: 'Say it to the garden',
     onClick: () => void submit(),
   })
@@ -234,10 +262,15 @@ export function bar(options: BarOptions): BarHandle {
 
   /* ── the menu ──────────────────────────────────────────────────────────── */
 
+  /** The hoisted panel, so a rebuild can take the old one out of the frame with it. */
+  let hoisted: HTMLElement | null = null
+
   const buildMenu = (label: string, entries: readonly MenuEntry[]): void => {
     if (!menuSlot) return
     handle?.destroy()
     menuSlot.replaceChildren()
+    hoisted?.remove()
+    hoisted = null
 
     const trigger = button({ icon: 'leaf', variant: 'ghost', label })
     trigger.classList.add('gd-bar__leaf')
@@ -255,6 +288,14 @@ export function bar(options: BarOptions): BarHandle {
       onClose: () => options.onDismiss?.(),
     })
     menuSlot.appendChild(handle.el)
+    // OUT of the pill — see the note on `frame`. `popover()` only ever touches this
+    // element's `data-open` and asks whether it contains an event target, so moving it in
+    // the DOM costs it nothing and its listeners come with it.
+    const panel = handle.el.querySelector<HTMLElement>('.gd-popover')
+    if (panel) {
+      frame.appendChild(panel)
+      hoisted = panel
+    }
   }
 
   if (options.menu) buildMenu(options.menu.label, options.menu.entries)

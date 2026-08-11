@@ -51,7 +51,7 @@ system, and it happens here first, in this file, before any component sees it.
 
 | file | what it is |
 |---|---|
-| [`src/ui/tokens.css`](src/ui/tokens.css) | **the one source file.** 117 tokens, two layers. |
+| [`src/ui/tokens.css`](src/ui/tokens.css) | **the one source file.** 132 tokens, two layers. |
 | [`src/ui/fonts.css`](src/ui/fonts.css) | `@font-face` for the two families, from local bytes |
 | [`src/ui/fonts/*.woff2`](src/ui/fonts/) | four variable subsets, 97 KB total |
 | [`src/ui/base.css`](src/ui/base.css) | the `.gd-root` scope, the five text roles, reduced motion |
@@ -98,7 +98,11 @@ by hand. `--gd-azure-wash` `--gd-azure-glow` `--gd-clay-wash` `--gd-clay-glow` `
 
 **space** — 4px base: `--gd-space-` `1 4` `2 8` `3 12` `4 16` `5 24` `6 32` `7 48` `8 64`
 
-**shape** — `--gd-radius-` `sm 4` `md 8` `lg 12` `pill` · `--gd-hairline 1px`
+**shape** — `--gd-radius-` `sm 4` `md 8` `lg 12` `pill` `glass 10` · `--gd-hairline 1px`
+
+`--gd-radius-glass` is the glass family's own corner and it is deliberately not one of the
+other four: it is the number that is adjusted in situ, and it has to move the bar, the panel,
+the menu and the toast in one edit.
 
 **geometry** — `--gd-control-` `sm 24` `md 30` `lg 36` (shared by button, input, select and the
 checkbox's hit area, so a mixed row aligns without any component knowing about another) ·
@@ -123,12 +127,61 @@ snapped back would be a pulse, and a pulse reads as an alarm.
 | surface | `--gd-surface-ground` `-sunken` `--gd-surface` `-raised` `-hover` `-accent` `-scrim` `-scrim-clear` |
 | text tiers | `--gd-text-primary` `-secondary` `-muted` `-faint` `-accent` `-on-accent` `-positive` `-negative` |
 | border | `--gd-border` `-hover` `-accent` |
+| **glass** | `--gd-glass` `-hover` `--gd-glass-border` `-active` · `--gd-text-on-glass` `-quiet` · `--gd-shadow-glass` |
 | accent | `--gd-accent` `-hover` `-active` `-wash` |
 | feedback | `--gd-positive` `-wash` · `--gd-negative` `-wash` |
 | elevation | `--gd-shadow-float` `-edge` `-focus` `-focus-negative` · `--gd-text-shadow` |
 
 `--gd-shadow-focus` is **the one focus treatment in the system.** Everything focusable wears
 that ring; nothing wears an outline.
+
+### Glass — what the in-world chrome is made of
+
+> **Calvin's in-situ art direction, 2026-08-11. It supersedes the mockup-faithful dark
+> treatment for everything that floats over the rendered frame.**
+
+Chrome laid over a night garden is a **pane you can see the garden through, lit by the
+garden** — not a dark card sitting on top of it. Off-white at a tenth over a 16px blur, a
+hairline of the same off-white, a subtle corner, and **no cast shadow**: a shadow says the
+chrome is a solid object above the picture, and the point of the pane is that it is in the
+same air.
+
+Every step of the `frost` ramp is `--gd-ink-50` — the same off-white the *text* is — at a
+stated alpha, so the fill, the edge, the writing and the icons are one colour at four
+distances. That is what makes it read as glass rather than as a grey.
+
+**Who wears it:** the bar, the panel and dialog (so the welcome and the export panel come
+with them), the popover a menu and a select share, the toast, and the controls that sit on
+them — a bordered button, an input, a select trigger, a checkbox. An opaque dark well inside
+a pane you can see through does not read as recessed; it reads as a hole cut in the glass. So
+a field is the same off-white slightly denser than the surface holding it, and the grammar
+survives: a thing you type into is *more* pane than its parent, a thing you press stands off
+it.
+
+**A glass surface may not be nested inside another one.** An element with `backdrop-filter`
+is a *backdrop root*: a descendant's own `backdrop-filter` samples only what is painted inside
+that root, which is usually nothing, so the blur silently does nothing while
+`getComputedStyle` still reports it. This cost the bar's menu its blur for a whole round of
+review — the diff said the two surfaces were identical and the screenshot said they were not
+(DECISIONS, 2026-08-11). The bar therefore has a `.gd-bar__frame`: an unfiltered, positioned
+box holding both the pill and the hoisted menu, so each blurs the garden rather than the other.
+
+**Anything new that floats must be checked the same way** — not by reading the CSS, but by
+disabling its blur and seeing whether the pixels move.
+
+**What a translucent fill costs is legibility over a bright pole**, and LOOK §3 guarantees
+there will be one. That is paid for explicitly — `--gd-text-shadow` on every glass surface —
+rather than by quietly thickening the fill back toward opaque.
+
+**The dark tiers are not deleted and not deprecated.** `--gd-surface-*` and the `--gd-text-*`
+tiers are what a surface wears when there is nothing behind it: the gallery's own page, and
+any future screen that is not laid over the garden. Glass degrades to a dark neutral there
+anyway, which is why the gallery still reads.
+
+**The one saturated thing left on the pane is the accent** — the checkbox's tick and the
+focus ring. That is the system's standing rule (azure is the only hue allowed to be
+saturated, so it reads as a pointer rather than as decoration) and the glass move does not
+change it.
 
 ### Provenance — read this before replacing a colour
 
@@ -235,7 +288,7 @@ scope, so importing a component costs nothing.
 
 | component | export | returns | notes |
 |---|---|---|---|
-| **bar** | `bar()` | `BarHandle` | The product's one persistent control: a pill, a mark that opens a menu, a line to speak into, a way to send it. Four states; `considering` breathes. Owns its own placeholder timer and releases the pointer lock before it takes the keyboard. Knows nothing about gardens — the suggestions, the menu entries and the failure sentences all come from `src/bar.ts`. |
+| **bar** | `bar()` | `BarHandle` | The product's one persistent control: a pane, a mark that opens a menu, a line to speak into, a way to send it. Both round controls carry the same well at rest — layout balance, not emphasis; a bar with a disc on one end and a bare glyph on the other is lopsided whatever the glyph is doing. Four states; `considering` breathes. Owns its own placeholder timer and releases the pointer lock before it takes the keyboard. Knows nothing about gardens — the suggestions, the menu entries and the failure sentences all come from `src/bar.ts`. |
 | **button** | `button()` `setBusy()` | `HTMLButtonElement` | 3 variants (`primary` `secondary` `ghost`), 3 sizes, icon-only. No `danger` — destructive intent is carried by the sentence in the dialog, not by a red button. |
 | **text input** | `input()` | `InputHandle` | Returns the `.gd-field` label/control/caption stack. `multiline`, `mono`, `setInvalid(reason)`. Recessed fill: a thing you type into is a well cut into the panel. |
 | **checkbox** | `checkbox()` | `CheckboxHandle` | A real `<input type=checkbox>` made invisible, not replaced. Whole row is the hit target. Indeterminate supported. |

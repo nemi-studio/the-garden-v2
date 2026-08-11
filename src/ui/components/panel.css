@@ -22,14 +22,27 @@
  * squeezing the close button toward the edge.
  */
 
+/* ── IT IS A PANE, NOT A CARD ──────────────────────────────────────────────
+   The same glass the bar wears (`tokens.css`), for the same reason and by the same tokens:
+   this surface is laid over a living garden and should be lit by it. Off-white at a tenth,
+   over a blur, hairline of the same off-white, no cast shadow — and the legibility contract
+   on the text, because a translucent panel over a bright pole is the case
+   `--gd-text-shadow` exists for.
+
+   The blur is on the panel rather than only on the backdrop so that a `scrim: 'clear'`
+   dialog — the one that must NOT take the world away — still has something between its
+   words and the grass. */
 .gd-panel {
   display: flex;
   flex-direction: column;
-  border: var(--gd-hairline) solid var(--gd-border);
-  border-radius: var(--gd-radius-lg);
-  background: var(--gd-surface);
-  box-shadow: var(--gd-shadow-edge);
-  color: var(--gd-text-primary);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
+  border-radius: var(--gd-radius-glass);
+  background: var(--gd-glass);
+  backdrop-filter: blur(var(--gd-blur-glass));
+  -webkit-backdrop-filter: blur(var(--gd-blur-glass));
+  box-shadow: var(--gd-shadow-glass);
+  color: var(--gd-text-on-glass);
+  text-shadow: var(--gd-text-shadow-glass);
 }
 
 .gd-panel__header {
@@ -38,7 +51,7 @@
   align-items: start;
   gap: var(--gd-space-3);
   padding: var(--gd-space-4) var(--gd-space-4) var(--gd-space-3);
-  border-bottom: var(--gd-hairline) solid var(--gd-border);
+  border-bottom: var(--gd-hairline) solid var(--gd-glass-border);
 }
 
 .gd-panel__heading {
@@ -54,7 +67,7 @@
   font-weight: var(--gd-weight-semibold);
   line-height: var(--gd-leading-tight);
   letter-spacing: var(--gd-tracking-tight);
-  color: var(--gd-text-primary);
+  color: var(--gd-text-on-glass);
 }
 
 /* THE INSTRUMENT REGISTER. The same treatment `.gd-menu__header` wears, at the panel's own
@@ -67,7 +80,14 @@
   font-weight: var(--gd-weight-regular);
   letter-spacing: var(--gd-tracking-wide);
   text-transform: uppercase;
-  color: var(--gd-text-secondary);
+  color: var(--gd-text-on-glass);
+}
+
+/* THE GREETING REGISTER. The same face and weight one step up the scale — everything else
+   is inherited from `.gd-panel__title`, so this is a size and nothing but. See `panel.ts`
+   for why a size belongs here and not in the surface that wanted it. */
+.gd-panel__title--greeting {
+  font-size: var(--gd-text-xl);
 }
 
 /* The line under the title. Mono, because at this size it is nearly always saying what
@@ -77,7 +97,7 @@
   font-family: var(--gd-font-mono);
   font-size: var(--gd-text-xs);
   line-height: var(--gd-leading-base);
-  color: var(--gd-text-muted);
+  color: var(--gd-text-on-glass-quiet);
 }
 
 .gd-panel__body {
@@ -95,7 +115,7 @@
   justify-content: flex-end;
   gap: var(--gd-space-2);
   padding: var(--gd-space-3) var(--gd-space-4) var(--gd-space-4);
-  border-top: var(--gd-hairline) solid var(--gd-border);
+  border-top: var(--gd-hairline) solid var(--gd-glass-border);
 }
 
 /* A panel with no header border when there is no header, and no footer border when there

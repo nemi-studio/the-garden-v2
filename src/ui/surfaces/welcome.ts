@@ -38,6 +38,7 @@
 // against. See foundation.ts.
 import '../foundation.ts'
 import { button } from '../components/button.ts'
+import { keycap } from '../components/keycap.ts'
 import { dialog } from '../components/panel.ts'
 import './welcome.css'
 
@@ -45,18 +46,35 @@ import './welcome.css'
 const SEEN_KEY = 'garden.welcomed.v1'
 
 /**
- * What the garden asks of you, in the order you will need it.
+ * WHAT THE GARDEN ASKS OF YOU, in the order you will need it.
  *
- * Four lines and no fifth. The bar teaches itself — it is on screen, it has a rotating
- * ghost line of things to say, and it is the one thing here that would be discovered
- * without help — but it is the whole point of the product, so it gets a line anyway.
+ * Three rows and a closing line. The rows are (keys you press) → (what happens); the closing
+ * line is not a key at all, so it is not pretending to be one — it runs the full width and
+ * reads as the sentence it is.
+ *
+ * ── THE ARROWS ARE REAL ──────────────────────────────────────────────────────
+ * `Rig.tickFirstPerson` has bound `ArrowUp/Down/Left/Right` alongside `WASD` since the rig
+ * was written (`src/view/rig.ts`). They are shown here rather than WASD because they are the
+ * keys that need no explaining and the ones a stranger tries first — and because an
+ * instruction is only worth drawing as a key if pressing that key does the thing. Nothing in
+ * the world had to change for this line to be true; it already was.
  */
-const KEYS: readonly (readonly [key: string, does: string])[] = [
-  ['click', 'to look around'],
-  ['W A S D', 'to walk'],
-  ['shift', 'to hurry'],
-  ['the line below', 'to speak to the garden'],
+interface Row {
+  /** Printed on caps, in order. */
+  readonly caps: readonly string[]
+  /** Quiet words after the caps, for a gesture that is not a key press. */
+  readonly then?: string
+  readonly does: string
+}
+
+const ROWS: readonly Row[] = [
+  { caps: ['click'], then: '+ move mouse', does: 'to look around' },
+  { caps: ['↑', '←', '↓', '→'], does: 'to walk' },
+  { caps: ['⇧ shift'], does: 'to hurry' },
 ]
+
+/** The last line. It is the whole point of the product, and it is not a keystroke. */
+const CLOSING = 'Type in the chat below to speak to your garden…'
 
 export interface WelcomeOptions {
   /**
@@ -80,31 +98,51 @@ export function welcome(options: WelcomeOptions): boolean {
 
   const keys = document.createElement('dl')
   keys.className = 'gd-welcome__keys'
-  for (const [key, does] of KEYS) {
+  for (const row of ROWS) {
     const dt = document.createElement('dt')
-    dt.className = 'gd-welcome__key'
-    dt.textContent = key
+    dt.className = 'gd-welcome__row'
+    for (const cap of row.caps) dt.appendChild(keycap(cap))
+    if (row.then) {
+      const then = document.createElement('span')
+      then.className = 'gd-label'
+      then.textContent = row.then
+      dt.appendChild(then)
+    }
     const dd = document.createElement('dd')
-    dd.className = 'gd-welcome__does'
-    dd.textContent = does
+    dd.className = 'gd-label gd-welcome__does'
+    dd.textContent = row.does
     keys.append(dt, dd)
   }
 
+  // The closing line spans both columns, so it is not indented into the consequence column
+  // as though it were the answer to a key nobody pressed.
+  const closing = document.createElement('p')
+  closing.className = 'gd-label gd-welcome__closing'
+  closing.textContent = CLOSING
+
   const opening = document.createElement('p')
-  opening.className = 'gd-body'
+  // `.gd-label` and not `.gd-body`: the same size as the rows beside it, at the tight
+  // leading. The surface names a ROLE; it does not name a size, which is the whole of
+  // DESIGN.md's rule about what a surface may add.
+  opening.className = 'gd-label gd-welcome__opening'
   opening.textContent = 'There was nothing to set up. It is already growing around you.'
 
   const any = document.createElement('p')
-  any.className = 'gd-welcome__any'
+  any.className = 'gd-caption'
   any.textContent = 'or press anything at all'
 
-  const enter = button({ text: 'Go in', variant: 'primary', size: 'lg' })
-  enter.classList.add('gd-welcome__enter')
+  // THE SYSTEM'S BUTTON, exactly as the export panel wears it: the default variant, one size
+  // up. The first version made it `primary` and then stretched it across the footer from
+  // this surface's own stylesheet — a surface adding a style, which is the one thing
+  // DESIGN.md says a surface may never do. If this CTA ever genuinely needs a treatment the
+  // system does not have, the treatment goes into the system.
+  const enter = button({ text: 'Go in', size: 'lg' })
 
   const view = dialog({
-    title: 'You are in the garden.',
-    body: [opening, keys],
-    footer: [enter, any],
+    title: 'The garden is growing around you.',
+    register: 'greeting',
+    body: [opening, keys, closing],
+    footer: [any, enter],
     // No close cross: there is one way in and it is the button. Every other way out is
     // wired below, and all of them run the same handover.
     dismissible: false,

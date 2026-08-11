@@ -130,6 +130,46 @@ with the label beside the control. CSS imports are idempotent and the bundler de
 cost of being right is zero and the cost of being wrong is invisible until somebody imports
 the file the way the docs say to.
 
+### A `backdrop-filter` inside a `backdrop-filter` is silently nothing
+
+The bar's menu rendered visibly more transparent than the pill it opens from. A computed-style
+diff of the two said they were **identical in every property** — fill, border, blur, shadow,
+colour, padding — so the first answer was "there is nothing to fix." The screenshot said
+otherwise, and the screenshot was right.
+
+An element with `backdrop-filter` becomes a **backdrop root**. A descendant's own
+`backdrop-filter` then samples only what is painted inside that root — for a popover nested in
+the pill, nothing at all. The blur is a no-op. It does not warn, it does not fail, and
+`getComputedStyle` cheerfully reports `blur(16px)` for a filter that is doing nothing.
+
+Measured, over grass, mean pixel-to-pixel gradient inside each surface with its own contents
+blanked so only the backdrop is in the frame:
+
+| | before the fix | after |
+|---|---|---|
+| pill backdrop | 0.04 | 0.04 |
+| menu backdrop | ~2.4 (the world, crisp) | **0.05** |
+| menu with its blur force-disabled | no change | 3.25 — the blur now does real work |
+
+The fix is structural: the panel is hoisted out of the pill into a `.gd-bar__frame` that
+carries no filter of its own, so its backdrop root is the document and what it samples is the
+garden. Positioning improved as a side effect — the menu now aligns to the pill's outer edge
+rather than to the leaf inset inside it.
+
+**Two lessons, and the second one is the expensive one.**
+
+*A computed style is a claim about intent; only pixels are a claim about the render.* Every
+property matched and the surfaces still did not match. When the complaint is visual, the
+instrument has to be visual.
+
+*And the instrument has to be validated before it is believed.* The first two pixel probes
+gave confident wrong answers — one cropped a region containing the menu's own text (text edges
+dominate a gradient metric and do not move when a backdrop changes), and one compared the two
+surfaces over different patches of world. Both were fixed by the same discipline the rest of
+this repository already uses: an A/B against the thing itself (blur on vs blur force-disabled,
+same rectangle, same frame) plus a **control whose answer is already known** — do the same to
+the pill, whose blur was never in doubt, and check that the number moves.
+
 ### The rails: three ceilings, and honesty about all three
 
 Full argument in [GARDENER.md §9](GARDENER.md). The decision worth recording here is that

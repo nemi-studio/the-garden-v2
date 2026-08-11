@@ -9,12 +9,14 @@
  *                they start drifting apart at the corners.
  *   .gd-menu     the LIST inside it.
  *
- * ── THE MATERIAL ─────────────────────────────────────────────────────────────
- * Raised fill, a hairline, a cast shadow, and one inset sheen along the top edge — the
- * light in this interface comes from above, exactly as it does in the garden it floats
- * over. `backdrop-filter` is present but the fill is nearly opaque underneath it: a truly
- * translucent menu over a rendered frame is unreadable the moment the frame gets bright,
- * and the frame is *designed* to get bright (LOOK §3, the light pole).
+ * ── THE MATERIAL IS THE GLASS ────────────────────────────────────────────────
+ * Off-white at a tenth over a blur, a hairline of the same off-white, no cast shadow — the
+ * glass family in `tokens.css`, which the bar, the panel and the toast all wear too. A menu
+ * that floats out of the bar has to be made of what the bar is made of; the moment they are
+ * two materials they start drifting apart at the corners.
+ *
+ * Legibility over a bright frame is paid for by `--gd-text-shadow` on the rows rather than
+ * by thickening the fill (LOOK §3 guarantees the frame gets bright).
  *
  * ── THE MOVE ─────────────────────────────────────────────────────────────────
  * Fade plus a 4px slide toward the trigger, 175ms, decelerating. v1's timing, kept.
@@ -26,13 +28,14 @@
   position: absolute;
   z-index: var(--gd-z-overlay);
   min-width: max-content;
-  padding: var(--gd-space-1);
-  border: var(--gd-hairline) solid var(--gd-border);
-  border-radius: var(--gd-radius-md);
-  background: var(--gd-surface-raised);
+  padding: var(--gd-space-2);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
+  border-radius: var(--gd-radius-glass);
+  background: var(--gd-glass);
   backdrop-filter: blur(var(--gd-blur-glass));
   -webkit-backdrop-filter: blur(var(--gd-blur-glass));
-  box-shadow: var(--gd-shadow-float), var(--gd-shadow-edge);
+  box-shadow: var(--gd-shadow-glass);
+  text-shadow: var(--gd-text-shadow-glass);
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -79,7 +82,9 @@
 .gd-menu {
   display: flex;
   flex-direction: column;
-  gap: var(--gd-hairline);
+  /* A row's hover fill is the only thing that shows where it ends, so the gap has to be
+     wide enough to see. At a hairline two adjacent hovers read as one block. */
+  gap: var(--gd-space-1);
   min-width: calc(var(--gd-space-8) * 3);
   margin: 0;
   padding: 0;
@@ -99,7 +104,7 @@
   font-size: var(--gd-text-sm);
   font-weight: var(--gd-weight-medium);
   line-height: var(--gd-leading-tight);
-  color: var(--gd-text-secondary);
+  color: var(--gd-text-on-glass);
   text-align: left;
   cursor: pointer;
   transition:
@@ -112,8 +117,8 @@
    whichever one they are not using. */
 .gd-menu__item:hover:not(:disabled),
 .gd-menu__item[data-active='true'] {
-  background: var(--gd-surface-accent);
-  color: var(--gd-text-accent);
+  background: var(--gd-glass-hover);
+  color: var(--gd-text-on-glass);
 }
 
 .gd-menu__item:focus-visible {
@@ -146,7 +151,7 @@
 .gd-menu__separator {
   height: var(--gd-hairline);
   margin: var(--gd-space-1) 0;
-  background: var(--gd-border);
+  background: var(--gd-glass-border);
 }
 
 /* A non-interactive title above a group. Mono, because it labels rather than speaks.
@@ -165,5 +170,5 @@
   font-weight: var(--gd-weight-regular);
   letter-spacing: var(--gd-tracking-wide);
   text-transform: uppercase;
-  color: var(--gd-text-faint);
+  color: var(--gd-text-on-glass-quiet);
 }

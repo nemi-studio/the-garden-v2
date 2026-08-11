@@ -25,6 +25,7 @@ export { bar, type BarOptions, type BarHandle, type BarState } from './component
 export { button, setBusy, type ButtonOptions, type ButtonVariant, type ControlSize } from './components/button.ts'
 export { input, type InputOptions, type InputHandle } from './components/input.ts'
 export { checkbox, type CheckboxOptions, type CheckboxHandle } from './components/checkbox.ts'
+export { keycap } from './components/keycap.ts'
 export { select, type SelectOptions, type SelectOption, type SelectHandle } from './components/select.ts'
 export {
   menu,

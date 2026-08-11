@@ -29,12 +29,17 @@ export interface PanelOptions {
    * WHICH VOICE THE TITLE IS IN, and it is a real distinction rather than a style.
    *
    * `name` (the default) is Hanken semibold: the panel is a place, and its title is language
-   * — *You are in the garden.* `instrument` is the mono, tracked, upper-case label the menu
-   * header already uses: the panel is a control surface, and its title is a legend on a
-   * machine — *EXPORT*. Same rule as the type system's everywhere else (see `base.css`):
-   * mono carries what is read as data, Hanken carries what is read as language.
+   * — *Export settings.* `instrument` is the mono, tracked, upper-case label the menu header
+   * already uses: the panel is a control surface, and its title is a legend on a machine —
+   * *EXPORT*. Same rule as the type system's everywhere else (see `base.css`): mono carries
+   * what is read as data, Hanken carries what is read as language.
+   *
+   * `greeting` is the same face one step up the scale, and it is a third VOICE rather than a
+   * size knob: a panel that says hello. Exactly one surface has that job and it is the first
+   * thing anybody sees, so the size lives here — in the component, where a size is allowed to
+   * live — rather than in the surface, where DESIGN.md forbids one.
    */
-  readonly register?: 'name' | 'instrument'
+  readonly register?: 'name' | 'instrument' | 'greeting'
   /** The mono line under the title: what this panel is looking at. */
   readonly subtitle?: string
   /** The contents. Placed in a column with the system's field gap between children. */
@@ -55,7 +60,9 @@ function shell(options: PanelOptions, extra?: HTMLElement): HTMLElement[] {
     heading.className = 'gd-panel__heading'
     const title = document.createElement('h2')
     title.className = 'gd-panel__title'
-    if (options.register === 'instrument') title.classList.add('gd-panel__title--instrument')
+    if (options.register && options.register !== 'name') {
+      title.classList.add(`gd-panel__title--${options.register}`)
+    }
     title.textContent = options.title
     heading.appendChild(title)
     if (options.subtitle) {

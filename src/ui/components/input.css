@@ -6,10 +6,15 @@
  * times: a form is legible when its rows agree about where the words go, and they agree
  * because there is only one place the words are described.
  *
- * The recessed fill (`--gd-surface-sunken`) is deliberate and is the one place in the
- * system where a surface goes *darker* than its parent. A thing you type into should look
- * like a well cut into the panel; a thing you press should look like it stands off it.
- * That is the entire visual grammar for "input vs button" and it needs no other cue.
+ * ── THE WELL IS THE GLASS AT A SECOND THICKNESS ──────────────────────────────
+ * It used to be `--gd-surface-sunken`, the one place in the system where a surface went
+ * *darker* than its parent. That grammar is right on an opaque card and wrong on a pane:
+ * an opaque dark well inside a panel you can see the garden through does not read as
+ * recessed, it reads as a hole cut in the glass.
+ *
+ * So a field is the same off-white, slightly denser than the surface holding it, with the
+ * same hairline. The grammar survives — a thing you type into is *more* pane than its
+ * parent, a thing you press stands off it — and it now survives on both materials.
  */
 
 .gd-field {
@@ -23,7 +28,7 @@
   font-size: var(--gd-text-sm);
   font-weight: var(--gd-weight-medium);
   line-height: var(--gd-leading-tight);
-  color: var(--gd-text-secondary);
+  color: var(--gd-text-on-glass);
 }
 
 /* The quiet line under a control. Mono, because it is nearly always a constraint, a count
@@ -33,7 +38,7 @@
   font-family: var(--gd-font-mono);
   font-size: var(--gd-text-xs);
   line-height: var(--gd-leading-base);
-  color: var(--gd-text-muted);
+  color: var(--gd-text-on-glass-quiet);
 }
 
 .gd-field[data-invalid='true'] .gd-field__caption {
@@ -46,31 +51,31 @@
   width: 100%;
   height: var(--gd-control-md);
   padding: 0 var(--gd-space-3);
-  border: var(--gd-hairline) solid var(--gd-border);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
   border-radius: var(--gd-radius-sm);
-  background: var(--gd-surface-sunken);
+  background: var(--gd-glass);
   font-family: var(--gd-font-ui);
   font-size: var(--gd-text-sm);
   font-weight: var(--gd-weight-regular);
   line-height: var(--gd-leading-tight);
-  color: var(--gd-text-primary);
-  caret-color: var(--gd-accent);
+  color: var(--gd-text-on-glass);
+  caret-color: var(--gd-text-on-glass);
   transition:
     border-color var(--gd-dur-fast) var(--gd-ease),
     background-color var(--gd-dur-fast) var(--gd-ease);
 }
 
 .gd-input::placeholder {
-  color: var(--gd-text-faint);
+  color: var(--gd-text-on-glass-quiet);
 }
 
 .gd-input:hover:not(:disabled):not(:focus) {
-  border-color: var(--gd-border-hover);
+  border-color: var(--gd-glass-border-active);
 }
 
 .gd-input:focus {
   outline: none;
-  border-color: var(--gd-border-accent);
+  border-color: var(--gd-glass-border-active);
   box-shadow: var(--gd-shadow-focus);
 }
 

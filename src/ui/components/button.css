@@ -61,33 +61,35 @@
   border-color: var(--gd-accent-active);
 }
 
+/* The bordered variant is the glass at a second thickness, for `input.css`'s reason: an
+   opaque chip on a pane you can see the garden through reads as pasted on. */
 .gd-button--secondary {
-  background: var(--gd-surface-raised);
-  border-color: var(--gd-border);
-  color: var(--gd-text-secondary);
+  background: var(--gd-glass);
+  border-color: var(--gd-glass-border);
+  color: var(--gd-text-on-glass);
 }
 
 .gd-button--secondary:hover:not(:disabled) {
-  background: var(--gd-surface-hover);
-  border-color: var(--gd-border-hover);
-  color: var(--gd-text-primary);
+  background: var(--gd-glass-hover);
+  border-color: var(--gd-glass-border-active);
+  color: var(--gd-text-on-glass);
 }
 
 .gd-button--secondary:active:not(:disabled) {
-  background: var(--gd-surface);
+  background: var(--gd-glass-hover);
 }
 
 .gd-button--ghost {
-  color: var(--gd-text-muted);
+  color: var(--gd-text-on-glass-quiet);
 }
 
 .gd-button--ghost:hover:not(:disabled) {
-  background: var(--gd-surface-accent);
-  color: var(--gd-text-accent);
+  background: var(--gd-glass-hover);
+  color: var(--gd-text-on-glass);
 }
 
 .gd-button--ghost:active:not(:disabled) {
-  background: var(--gd-surface-hover);
+  background: var(--gd-glass-hover);
 }
 
 /* ── sizes ───────────────────────────────────────────────────────────────── */

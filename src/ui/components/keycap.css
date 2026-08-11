@@ -1,0 +1,33 @@
+/*
+ * KEYCAP.
+ *
+ * The glass at a second thickness, sized off the control scale, with one thing that is not
+ * borrowed from anywhere else: a bottom edge twice the hairline. That single asymmetry is
+ * what makes a rounded rectangle read as a KEY rather than as a chip — it is the shadow
+ * under the lip of a real cap, drawn as a border because the glass family has no shadows in
+ * it and should not gain one for this.
+ *
+ * Mono, because a key is a thing you press rather than a word you read: the same division
+ * that puts seeds and coordinates in mono everywhere else in this system.
+ */
+
+.gd-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Square at minimum — a single-character cap is a square, and a wider label (`⇧ shift`)
+     grows sideways from it exactly as a real one does. */
+  min-width: var(--gd-control-sm);
+  height: var(--gd-control-sm);
+  padding: 0 var(--gd-space-2);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
+  border-bottom-width: calc(var(--gd-hairline) * 2);
+  border-radius: var(--gd-radius-sm);
+  background: var(--gd-glass);
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-text-xs);
+  font-weight: var(--gd-weight-regular);
+  line-height: var(--gd-leading-tight);
+  color: var(--gd-text-on-glass);
+  white-space: nowrap;
+}
