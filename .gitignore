@@ -16,3 +16,5 @@ shots/
 # The key lives here locally and is never committed. See .env.example.
 .env
 .env.local
+.vercel
+.env*
