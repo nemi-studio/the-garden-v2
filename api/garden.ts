@@ -763,8 +763,78 @@ export async function handleGardenRequest(req: Request, overrides: Partial<Garde
   )
 }
 
-export default function handler(req: Request): Promise<Response> {
-  return handleGardenRequest(req)
+/** ── THE FOURTH CALL SITE ─────────────────────────────────────────────────────
+ *
+ *  `handleGardenRequest` speaks `Request → Response` and nothing else; that is what lets
+ *  the dev middleware, `node --test` and production all run this one implementation. The
+ *  default export is the only part that has to care who is calling.
+ *
+ *  Vercel's Node runtime hands a handler Node's `(req, res)`, not a `Request` — so the
+ *  Web-standard signature that Edge would have satisfied natively fails there with
+ *  `req.headers.get is not a function`. This adapts, in the same shape and for the same
+ *  reason `vite.config.ts` does: read the body off the stream, copy the headers into a
+ *  `Headers`, build the `Request` the handler already speaks, write the `Response` back.
+ *
+ *  It stays an ADAPTER, not a second implementation. Nothing below reimplements a decision
+ *  the handler makes, there is still no vendor import in this file, and a `Request` handed
+ *  in directly — which is what the tests and the dev server do — takes the first branch and
+ *  never touches any of it. */
+export default function handler(req: Request | NodeRequest, res?: NodeResponse): Promise<Response> | Promise<void> {
+  if (typeof (req as Request).headers?.get === 'function') return handleGardenRequest(req as Request)
+  return respondToNode(req as NodeRequest, res as NodeResponse)
+}
+
+/** The two Node shapes this file touches, described structurally rather than imported.
+ *  `node:http` is a vendor-free import in the sense that matters — it is the platform, not a
+ *  host — but naming the members used keeps this file loadable in a browser-ish test realm
+ *  and keeps the dependency list honestly empty. */
+interface NodeRequest extends AsyncIterable<Uint8Array> {
+  readonly method?: string
+  readonly url?: string
+  readonly headers: Record<string, string | string[] | undefined>
+}
+interface NodeResponse {
+  statusCode: number
+  setHeader(name: string, value: string): void
+  end(chunk?: string | Uint8Array): void
+}
+
+async function respondToNode(req: NodeRequest, res: NodeResponse): Promise<void> {
+  // Concatenated by hand rather than with `Buffer.concat`: this project has no
+  // `@types/node`, and a dependency added to spell two lines differently is a dependency
+  // the build has to carry forever.
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for await (const c of req) {
+    chunks.push(c)
+    total += c.byteLength
+  }
+  const body = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) {
+    body.set(c, at)
+    at += c.byteLength
+  }
+
+  const headers = new Headers()
+  for (const [k, v] of Object.entries(req.headers)) {
+    if (typeof v === 'string') headers.set(k, v)
+    else if (Array.isArray(v)) headers.set(k, v.join(', '))
+  }
+
+  // The host is only ever used to make the URL parseable; every decision this endpoint
+  // makes reads the path and the headers, never the authority.
+  const method = req.method ?? 'GET'
+  const request = new Request(`https://garden.invalid${req.url ?? '/'}`, {
+    method,
+    headers,
+    body: method === 'GET' || method === 'HEAD' ? undefined : body,
+  })
+
+  const response = await handleGardenRequest(request)
+  res.statusCode = response.status
+  response.headers.forEach((v, k) => res.setHeader(k, v))
+  res.end(new Uint8Array(await response.arrayBuffer()))
 }
 
 /** Reset every ceiling this isolate holds — the per-minute limiter AND the day's ledger.
