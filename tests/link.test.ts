@@ -26,6 +26,7 @@ import assert from 'node:assert/strict'
 import { __resetLimits, handleLinkRequest, shortIdFor, type LinkDeps } from '../api/link.ts'
 import { decodeGarden, encodeGarden } from '../src/world/share.ts'
 import { validateSchema } from '../src/world/validation.ts'
+import { gardenFromHash, isShortLinkPath } from '../src/entry.ts'
 
 const FIXED_NOW = 1_700_000_000_000
 const STORE = { url: 'https://store.invalid', token: 'tok-not-a-real-token' }
@@ -136,7 +137,7 @@ test('a collision lengthens the id rather than overwriting a stranger’s garden
 
 // ── resolving, and the byte-identity gate ───────────────────────────────────
 
-test('THE ROUND TRIP: /g/<id> redirects to the canonical fragment, byte-identical', async () => {
+test('THE ROUND TRIP: the resolved payload is the minted payload, byte for byte', async () => {
   __resetLimits()
   const store = mockStore()
   const p = payloadFor()
@@ -145,15 +146,50 @@ test('THE ROUND TRIP: /g/<id> redirects to the canonical fragment, byte-identica
   }
 
   const res = await handleLinkRequest(getReq(id), deps({ fetch: store.fetch }))
-  assert.equal(res.status, 302)
-  const location = res.headers.get('location') ?? ''
-  assert.equal(location, `/#g=${p}`, 'the payload in the redirect is the payload that was minted')
+  assert.equal(res.status, 200)
+  const body = (await res.json()) as { ok: boolean; payload: string }
+  assert.equal(body.ok, true)
+  assert.equal(body.payload, p, 'the resolved payload is the payload that was minted')
 
   // And it is still a garden, and still the SAME garden.
-  const back = decodeGarden(location.slice('/#g='.length))
+  const back = decodeGarden(body.payload)
   assert.equal(back.ok, true)
   assert.deepEqual(back.garden?.schema, validateSchema({}).schema)
   assert.equal(back.garden?.seed, 'the-garden-v2')
+})
+
+test('THE GATE: a world opened by short link equals the same garden opened by its fragment', async () => {
+  __resetLimits()
+  const store = mockStore()
+  const p = payloadFor('a-particular-country')
+  const { id } = (await (await handleLinkRequest(mintReq({ payload: p }), deps({ fetch: store.fetch }))).json()) as {
+    id: string
+  }
+  const resolved = ((await (await handleLinkRequest(getReq(id), deps({ fetch: store.fetch }))).json()) as {
+    payload: string
+  }).payload
+
+  // The two entry paths, run against each other. `gardenFromHash` is what `src/main.ts`
+  // calls on BOTH — via `location.hash` for a fragment visit and via `#g=<resolved>` for a
+  // short-link visit — so this compares the two arrivals rather than two decoders.
+  const viaFragment = gardenFromHash(`#g=${p}`)
+  const viaShortLink = gardenFromHash(`#g=${resolved}`)
+  assert.ok(viaFragment && 'result' in viaFragment)
+  assert.ok(viaShortLink && 'result' in viaShortLink)
+  assert.deepEqual(viaShortLink.result.garden, viaFragment.result.garden)
+  assert.deepEqual(viaShortLink.result.notes, viaFragment.result.notes)
+})
+
+test('a resolve never redirects — the short link stays in the address bar', async () => {
+  __resetLimits()
+  const store = mockStore()
+  const p = payloadFor()
+  const { id } = (await (await handleLinkRequest(mintReq({ payload: p }), deps({ fetch: store.fetch }))).json()) as {
+    id: string
+  }
+  const res = await handleLinkRequest(getReq(id), deps({ fetch: store.fetch }))
+  assert.ok(res.status < 300 || res.status >= 400, 'a 3xx would hand the address bar away')
+  assert.equal(res.headers.get('location'), null)
 })
 
 test('an unknown or malformed id is a 404, never a redirect somewhere else', async () => {
@@ -163,7 +199,20 @@ test('an unknown or malformed id is a 404, never a redirect somewhere else', asy
     const res = await handleLinkRequest(getReq(id), deps({ fetch: store.fetch }))
     assert.equal(res.status, 404, `id ${JSON.stringify(id)}`)
     assert.equal(res.headers.get('location'), null)
+    const body = (await res.json()) as { reasons: { code: string }[] }
+    assert.equal(body.reasons[0].code, 'not-found')
   }
+})
+
+test('a lookup against a broken store is told apart from a link that does not exist', async () => {
+  __resetLimits()
+  const broken = (async () => {
+    throw new Error('ECONNREFUSED')
+  }) as unknown as typeof fetch
+  const res = await handleLinkRequest(getReq('abcdefghjk'), deps({ fetch: broken }))
+  assert.equal(res.status, 503, 'a locked shed is not a missing garden')
+  const body = (await res.json()) as { reasons: { code: string }[] }
+  assert.equal(body.reasons[0].code, 'store-unreachable')
 })
 
 // ── the store holds gardens only ────────────────────────────────────────────
@@ -325,6 +374,17 @@ test('a refused mint is never charged to the day', async () => {
   // The rail is 1, and five refusals must not have used it up.
   const res = await handleLinkRequest(mintReq({ payload: payloadFor() }), deps({ fetch: store.fetch, dailyMints: 1 }))
   assert.equal(res.status, 200)
+})
+
+// ── the address bar, once the garden stops being the one the id names ───────
+
+test('a short-link path is recognised, and an ordinary one is not', () => {
+  for (const p of ['/g/abcdefghjk', '/g/abcdefghjk/', '/g/0123456789abcdef']) {
+    assert.equal(isShortLinkPath(p), true, p)
+  }
+  for (const p of ['/', '/g', '/g/', '/garden', '/g/a/b', '/api/link']) {
+    assert.equal(isShortLinkPath(p), false, p)
+  }
 })
 
 // ── it never throws ─────────────────────────────────────────────────────────

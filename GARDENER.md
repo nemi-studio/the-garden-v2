@@ -130,9 +130,17 @@ What remains true, and is the shape the exception was cut to:
   and exporting a print all leave the fragment in the browser. Minting happens inside one
   function, called by one button, pressed deliberately.
 - **The long URL is still canonical and still sufficient forever.** `/g/<id>` is a POINTER:
-  it resolves by redirecting to `#g=…`, so what a visitor ends up holding is the codec's own
-  output, byte for byte. Every long link ever copied keeps working with no store, no
-  network and no this-file.
+  the application is served at that URL, asks `/api/link` for the payload, and hydrates the
+  world in place — no redirect, and the short link stays in the address bar. Byte-identity
+  is met by construction rather than by a second implementation: the payload goes into
+  `gardenFromHash('#g=' + payload)`, the same function a fragment visit calls with the same
+  string. Every long link ever copied keeps working with no store, no network and no
+  this-file.
+- **The id stops naming the garden the moment the garden changes, and the URL says so.**
+  Tend a world opened by short link and the address bar is handed back to `/#g=…`. The id
+  still resolves — to the garden as it was, which is what it has always meant — but it is no
+  longer offered as the name of what you are standing in. A URL that names the old world is
+  not a stale cache; it is a wrong answer.
 - **What is written is the payload and nothing beside it.** No caller, no timestamp, no
   sentence, no referrer. The store holds the same string the address bar was already
   showing, and holds it under a key derived from it.

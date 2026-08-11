@@ -13,7 +13,7 @@
       "includeFiles": "src/**"
     }
   },
-  "rewrites": [{ "source": "/g/:id", "destination": "/api/link?id=:id" }],
+  "rewrites": [{ "source": "/g/:id", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/api/garden",

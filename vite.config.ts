@@ -113,14 +113,11 @@ function gardenerEndpoint(): Plugin {
 }
 
 /**
- * THE SHORT-LINK ENDPOINT, in dev — `/api/link` and `/g/<id>`.
+ * THE SHORT-LINK ENDPOINT, in dev — `/api/link`.
  *
  * The same adapter as above and for the same reason: `api/link.ts` speaks
  * `Request → Response`, so what runs here is the file that runs in production and the file
  * `tests/link.test.ts` calls directly. Three call sites, one implementation.
- *
- * `/g/<id>` is rewritten to `/api/link?id=<id>` exactly as `vercel.json` rewrites it, so the
- * one thing this middleware must not do — invent a second routing rule — it does not.
  *
  * With no store in the environment the endpoint answers `no-store` and Copy link falls back
  * to the long URL, which is the correct local experience for someone who has not run
@@ -181,12 +178,10 @@ function shortLinkEndpoint(): Plugin {
 
       server.middlewares.use('/api/link', (req, res) => void handle(req, res, req.url ?? '/'))
 
-      // The rewrite, spelled the way `vercel.json` spells it.
-      server.middlewares.use('/g', (req, res, next) => {
-        const id = (req.url ?? '/').replace(/^\//, '').split(/[?#]/)[0]
-        if (id === '') return next()
-        void handle(req, res, `/api/link?id=${encodeURIComponent(id)}`)
-      })
+      // `/g/<id>` is deliberately NOT handled here. It is the application's own URL: Vercel
+      // rewrites it to `/index.html` and Vite's SPA fallback already does the same, so the
+      // page boots and asks `/api/link?id=…` for its payload. A middleware here would have
+      // been a second routing rule that production does not have.
     },
   }
 }

@@ -3,17 +3,22 @@
  *
  * Two verbs on one function, because they are two halves of one fact:
  *
- *   · POST /api/link  { payload }  → { id }   MINT. A write path, and railed like one.
- *   · GET  /g/<id>                 → 302      RESOLVE, to the canonical fragment URL.
+ *   · POST /api/link       { payload } → { id }        MINT. A write path, railed like one.
+ *   · GET  /api/link?id=…             → { payload }   RESOLVE, for the client to hydrate.
+ *
+ * `/g/<id>` is not handled here at all: `vercel.json` rewrites it to `/index.html`, the
+ * application boots, and it asks this endpoint for the payload. That is what keeps the
+ * short link in the address bar — see `resolve()` below.
  *
  * ── WHAT A SHORT LINK IS HERE, AND WHAT IT IS NOT ────────────────────────────
  * It is a POINTER, never a replacement. `#g=<base64url>` remains the canonical form of a
  * garden and remains sufficient on its own forever: it needs no server, no store and no
  * network, and a long link that was copied in 2026 will still build its world when every
- * row in this store is gone. `/g/<id>` resolves BY REDIRECTING to that canonical URL, so
- * the fragment the visitor ends up holding is the one the codec produced, byte for byte.
- * A resolve that returned a rendered page instead would have made this file a second
- * source of truth about what a garden is, and there is only ever one.
+ * row in this store is gone.
+ *
+ * What this endpoint hands back is that canonical payload, verbatim, for the client to feed
+ * to the SAME decoder a fragment visit uses. It is not a second source of truth about what
+ * a garden is — it does not decode, render, or describe one. It looks a string up.
  *
  * The value is stored VERBATIM. Not re-encoded, not normalised, not parsed and re-emitted
  * — the exact string that was minted is the exact string that comes back, because the
@@ -356,6 +361,24 @@ async function mint(req: Request, deps: LinkDeps): Promise<Response> {
 
 // ── resolving ─────────────────────────────────────────────────────────────────
 
+/**
+ * THE PAYLOAD, HANDED BACK — and deliberately NOT a redirect.
+ *
+ * `/g/<id>` is served the application itself (`vercel.json` rewrites it to `/index.html`),
+ * and the client asks this for the payload and hydrates the world in place. The address bar
+ * keeps saying `/g/<id>`, which is the whole point of a short link: one that turns into a
+ * 300-character URL the moment it is opened was only ever short in transit.
+ *
+ * BYTE-IDENTITY IS UNCHANGED AND IS STILL THE GATE. What is returned here is the stored
+ * string verbatim, and the client feeds it to `gardenFromHash('#g=' + payload)` — the same
+ * function, with the same input, that a fragment visit uses. There is no second decode path
+ * to drift from the first, which is why this can be asserted rather than hoped for.
+ *
+ * Cacheable, unlike anything the gardener returns. The mapping is immutable — the id is a
+ * hash of the payload, so a given id can never mean a second thing — and the contents are a
+ * garden somebody deliberately published. `no-store` here would be a habit rather than a
+ * reason.
+ */
 async function resolve(id: string, deps: LinkDeps): Promise<Response> {
   if (!ID_RE.test(id)) return notFound()
   if (!deps.store) return notFound()
@@ -364,35 +387,26 @@ async function resolve(id: string, deps: LinkDeps): Promise<Response> {
   try {
     held = await redis(deps, ['GET', KEY_PREFIX + id])
   } catch {
-    return new Response('The garden could not be looked up just now.\n', {
-      status: 503,
-      headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
-    })
+    // TRANSIENT, and told apart from `not-found` on purpose: the client says something
+    // different for each, because "this link is wrong" and "the shed is locked right now"
+    // ask different things of the person reading them.
+    return json({ ok: false, reasons: [{ code: 'store-unreachable', message: 'That link could not be opened just now.' }] }, 503)
   }
   if (typeof held !== 'string' || held.length === 0) return notFound()
 
-  // THE CANONICAL URL, and the redirect is the point: the visitor's address bar ends up
-  // holding `#g=<payload>` exactly as the codec wrote it, so what they can copy, bookmark
-  // and share onward is the form that needs nothing from this server ever again.
-  //
-  // 302 rather than 301. The mapping is immutable and a permanent redirect would be
-  // truthful, but a 301 is cached by browsers past the point of recall, and an immutable
-  // fact does not need to be uncorrectable to be true.
-  return new Response(null, {
-    status: 302,
+  return new Response(JSON.stringify({ ok: true, payload: held }), {
+    status: 200,
     headers: {
-      location: `/#g=${held}`,
+      'content-type': 'application/json; charset=utf-8',
       'cache-control': 'public, max-age=300',
       'referrer-policy': 'no-referrer',
+      'x-content-type-options': 'nosniff',
     },
   })
 }
 
 function notFound(): Response {
-  return new Response('No garden lives at that link.\n', {
-    status: 404,
-    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
-  })
+  return json({ ok: false, reasons: [{ code: 'not-found', message: 'No garden lives at that link.' }] }, 404)
 }
 
 // ── the handler ───────────────────────────────────────────────────────────────

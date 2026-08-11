@@ -199,11 +199,35 @@ export function installDevSwitcher(): void {
   }
 }
 
-/** Write the garden into the address bar. Called as the world is installed, so the URL is
- *  the share link before the first frame is drawn. */
+/** True for `/g/<id>` — a garden opened by short link, which is the one entry that does NOT
+ *  write a fragment on arrival. See `writeFragment` for what happens the moment it changes. */
+export function isShortLinkPath(pathname: string = location.pathname): boolean {
+  return /^\/g\/[^/]+\/?$/.test(pathname)
+}
+
+/**
+ * Write the garden into the address bar. Called as the world is installed, so the URL is the
+ * share link before the first frame is drawn.
+ *
+ * ── AND IT ALWAYS LANDS ON `/` ───────────────────────────────────────────────
+ * A short id and a fragment are two names for one garden, and a fragment write means the
+ * garden just became a different one. So a write from `/g/<id>` returns the address bar to
+ * `/#g=…`, dropping the id rather than sitting beside it.
+ *
+ * The alternative was to leave `/g/<id>#g=<new>` in the bar, and it is worse in the exact
+ * way that matters: the id would still resolve, still to the garden as it WAS, so the URL
+ * would carry two answers to "which garden is this" and they would disagree the moment
+ * anybody tended. A URL that names the old world is not a stale cache, it is a wrong
+ * answer, and it would be handed out by the Copy link button that sits ten pixels away.
+ *
+ * Nothing is lost by dropping it. The id was minted from a payload, so it is still valid,
+ * still resolves, and can still be re-minted for the new garden the next time Copy link is
+ * pressed — which is exactly what happens.
+ */
 export function writeFragment(garden: Garden): void {
   try {
-    history.replaceState(null, '', `${location.pathname}${location.search}${fragmentFor(garden)}`)
+    const path = isShortLinkPath() ? '/' : location.pathname
+    history.replaceState(null, '', `${path}${location.search}${fragmentFor(garden)}`)
   } catch {
     // A hostile or exotic embedding can refuse this. It costs the share link and nothing
     // else, so it is not worth a message — the garden is the same garden either way.

@@ -54,6 +54,7 @@ import {
   freshSeed,
   gardenFromHash,
   installDevSwitcher,
+  isShortLinkPath,
   isTooSmall,
   showNotes,
   writeFragment,
@@ -377,6 +378,63 @@ async function shortLinkFor(payload: string): Promise<string | null> {
 }
 
 /**
+ * THE GARDEN BEHIND A SHORT LINK, or a sentence saying why there is not one.
+ *
+ * The payload arrives from `/api/link` and goes straight into `gardenFromHash` — the same
+ * decoder, the same boundary, the same floor a fragment visit goes through, because it is
+ * handed the same string wrapped in the same `#g=`. Nothing here inspects the payload; the
+ * one job is to fetch it and let the existing path do what it already does.
+ *
+ * The two failures are told apart because they ask different things of the reader. A 404 is
+ * final — that link never named a garden, or no longer does — and anything else is the shed
+ * being locked right now, which is worth trying again.
+ */
+async function gardenFromShortLink(pathname: string): Promise<{ result: EntryResult } | { reason: string }> {
+  const id = pathname.replace(/^\/g\//, '').replace(/\/$/, '')
+  let r: Response
+  try {
+    r = await fetch(`/api/link?id=${encodeURIComponent(id)}`, { headers: { accept: 'application/json' } })
+  } catch {
+    return {
+      reason:
+        'That link could not be opened just now.\n\n' +
+        'The garden it points to is fine — this is the lookup, not the world.\n' +
+        'Try again in a moment.',
+    }
+  }
+  if (r.status === 404) {
+    return {
+      reason:
+        'No garden lives at that link.\n\n' +
+        'Short links are made when somebody presses Copy link. This one was never\n' +
+        'made, or was copied down wrong.',
+    }
+  }
+  if (!r.ok) {
+    return {
+      reason:
+        'That link could not be opened just now.\n\n' +
+        'The garden it points to is fine — this is the lookup, not the world.\n' +
+        'Try again in a moment.',
+    }
+  }
+
+  let payload: unknown
+  try {
+    payload = ((await r.json()) as { payload?: unknown }).payload
+  } catch {
+    payload = undefined
+  }
+  if (typeof payload !== 'string' || payload === '') {
+    return { reason: 'That link could not be opened just now.\n\nThe answer from the lookup was not a garden.' }
+  }
+
+  const from = gardenFromHash(`#g=${payload}`)
+  if (from === null) return { reason: 'That link could not be opened just now.' }
+  return from
+}
+
+/**
  * COPY LINK — the shortest honest address for this garden.
  *
  * The long URL is still the canonical one and is still what the address bar holds:
@@ -551,6 +609,37 @@ async function boot(): Promise<void> {
     // A world the URL named is a world a TOOL named, nine times in ten. The bar is offered
     // anyway when a person is driving — `?harness=1` is the rendering contract that says
     // nobody is (LAWS §11), and it is the one flag that withholds it.
+    if (grown) handOver(grown)
+    return
+  }
+
+  // ── a world named by a SHORT link: /g/<id>, hydrated in place ──
+  //
+  // The address bar keeps saying `/g/<id>`. Nothing is redirected and no fragment is
+  // written, because the id is this garden's name for as long as it IS this garden —
+  // `writeFragment` hands the bar back the moment that stops being true.
+  //
+  // The payload is fetched and then handed to `gardenFromHash`, the same function the
+  // fragment path calls, with the same string it would have been given. That is the
+  // byte-identity gate met by construction rather than by a second implementation kept in
+  // step: there is no second decode to drift.
+  //
+  // It costs an await before the first frame, which the codec was deliberately built to
+  // avoid (GARDENER.md §1, reason 3). The reason it is paid here and only here: the world
+  // cannot be built before the payload exists, and the alternative — booting the shipped
+  // garden and swapping — would show somebody a world that is not theirs and then take it
+  // away. A fragment visit is untouched and still synchronous.
+  if (isShortLinkPath()) {
+    const short = await gardenFromShortLink(location.pathname)
+    if ('reason' in short) {
+      showGate(short.reason)
+      return
+    }
+    const sel = selectionFor(short.result, 'shared')
+    setWorld(sel.world)
+    report(sel)
+    dismissEntry({ instant: true })
+    const grown = await grow(sel)
     if (grown) handOver(grown)
     return
   }
