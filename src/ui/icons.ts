@@ -91,6 +91,25 @@ const ICONS = {
   zap: [
     ['path', { d: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z' }],
   ],
+  /**
+   * THE DOT GRID — the field print's own mark, so it stops sharing the plate's pen.
+   *
+   * DRAWN, not copied, and that is a deviation from this file's own rule worth stating: the
+   * `lucide` package is not installed here (the whole set is transcribed — see the header),
+   * and Lucide has no 2×2 dot. What it does have is a dot IDIOM used by `grip`, `ellipsis`
+   * and every other dotted glyph — `<circle r>` on the 24-grid, stroked at the default
+   * width — and this is four of those on the corners of a square. Same grid, same stroke,
+   * same construction; only the arrangement is ours. If the package is ever installed and
+   * ships a real one, replace this.
+   *
+   * It reads as what FIELD exports: a screen of dots.
+   */
+  'grid-dots': [
+    ['circle', { cx: '8', cy: '8', r: '1.5' }],
+    ['circle', { cx: '16', cy: '8', r: '1.5' }],
+    ['circle', { cx: '8', cy: '16', r: '1.5' }],
+    ['circle', { cx: '16', cy: '16', r: '1.5' }],
+  ],
   share: [
     ['path', { d: 'M12 2v13' }],
     ['path', { d: 'm16 6-4-4-4 4' }],

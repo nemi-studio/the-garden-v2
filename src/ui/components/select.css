@@ -91,6 +91,19 @@
 .gd-select__list {
   width: 100%;
   min-width: 100%;
+  /* Nothing inside may be wider than the box. See `.gd-select__list .gd-menu` below. */
+  overflow: hidden;
   background: var(--gd-glass-dense);
   backdrop-filter: blur(var(--gd-blur-glass-strong));
+}
+
+/* THE ROWS TAKE THEIR WIDTH FROM THE TRIGGER, NOT FROM THE MENU'S MINIMUM.
+   `.gd-menu` carries a floor (`--gd-space-8 * 3`) so that a MENU is never a sliver — a menu
+   has no control to be measured against, so it needs one. A select does: its trigger is
+   right there and the list is anchored to it. Left applying, that floor made every list
+   under a narrow field wider than the field, and because the popover does not clip, the
+   rows hung past its right edge — the box measured correct while the thing inside it did
+   not. Measured on `Pitch`: trigger 187.5, list box 187.5, rows 192. */
+.gd-select__list .gd-menu {
+  min-width: 0;
 }

@@ -257,10 +257,18 @@ holds the nodes copied verbatim from `lucide@1.30.0` with its own `defaultAttrib
 set, same grid, same names. Switching to the package later is a one-line change in `icons.ts`
 and nothing else in the system moves.
 
-**The set** — 24. `chevron-down` `chevron-right` `check` `minus` `x` `info` `circle-check`
-`triangle-alert` `loader-circle` · `camera` `video` `pen-tool` `download` `play` `zap`
-`share` · `arrow-up` `arrow-down` `arrow-left` `arrow-right` `arrow-big-up` `leaf` `log-out`
-`rotate-ccw`.
+**The set** — 25. `chevron-down` `chevron-right` `check` `minus` `x` `info` `circle-check`
+`triangle-alert` `loader-circle` · `camera` `video` `pen-tool` `grid-dots` `download` `play`
+`zap` `share` · `arrow-up` `arrow-down` `arrow-left` `arrow-right` `arrow-big-up` `leaf`
+`log-out` `rotate-ccw`.
+
+`grid-dots` is the one icon in the set that is **drawn rather than copied**, and it says so
+at the definition. The `lucide` package is not installed here — the whole set is transcribed —
+and Lucide has no 2×2 dot; what it does have is a dot *idiom* (`<circle r>` on the 24-grid,
+stroked at the default width) that `grip` and `ellipsis` both use, and this is four of those
+on the corners of a square. Same grid, same stroke, same construction; only the arrangement
+is ours. It exists because PLATE and FIELD were sharing the pen, and FIELD prints a screen
+of dots.
 
 The four arrows and the shift glyph exist because a **key-cap has to draw its key rather
 than set it as a character**: `↑` and `↓` happen to fall inside the mono subsets and `←`
