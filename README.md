@@ -110,6 +110,24 @@ Two server surfaces come with it, both on the default Node runtime:
 Their environment variables live on the Vercel project, never in the repository — see
 [`.env.example`](.env.example) for the names and for which of them are optional.
 
+### The commit author has to be a real GitHub identity
+
+A push only deploys if the commit's **author email belongs to a GitHub account with access to
+the repository.** Vercel resolves the author before it builds, and a commit written under an
+address that matches no account is refused with nothing built — which reads, unhelpfully, like
+the integration is broken rather than like the commit is unsigned for.
+
+So `user.email` is set per-repository rather than inherited:
+
+```sh
+git config user.email hello@nemi.studio    # must be verified on the GitHub account
+git config user.name  nemi-studio
+```
+
+It is worth checking with `git log -1 --format='%an <%ae>'` before wondering why a push went
+nowhere. Existing history is left alone — the rule applies to the commit being deployed, not
+to its ancestors.
+
 **`vercel --prod` still works** and is deliberately left enabled, as the way back when Git or
 the integration is down. It uploads a working tree rather than a commit, which is exactly why
 it is the exception and not the habit: a deploy nobody can `git log` is a deploy nobody can
