@@ -451,6 +451,56 @@ export function fragmentFor(g: Garden): string {
   return `#${SHARE_KEY}=${encodeGarden(g)}`
 }
 
+// ── the short id ──────────────────────────────────────────────────────────────
+//
+// Crockford's base32 minus its checksum symbols: no `i`, no `l`, no `o`, no `u`. The first
+// three are dropped because a short link gets read aloud and written down, and the fourth
+// because an alphabet that cannot spell an obscenity is one fewer thing to apologise for.
+
+const SHORT_ID_ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
+export const SHORT_ID_CHARS = 10
+
+/**
+ * THE ID IS A PURE FUNCTION OF THE PAYLOAD, and that is the whole idempotence story: the
+ * same garden yields the same link on every machine and every day, so a garden minted twice
+ * writes one row and returns one answer, and no table of "links I have already made" has to
+ * exist anywhere.
+ *
+ * Ten characters is fifty bits. The birthday bound puts a first collision somewhere past
+ * thirty million distinct gardens, which this will not see — but "will not" is a forecast
+ * and the mint path does not rely on it: a collision is DETECTED at write time by
+ * `api/link.ts` (the stored payload is compared) and answered by lengthening
+ * deterministically, so correctness rests on the comparison rather than on the estimate.
+ *
+ * ── IT IS IN THE CODEC BECAUSE BOTH SIDES NEED IT ────────────────────────────
+ * It began in `api/link.ts`, which was right while minting was a thing a button did. It is
+ * not right now that the address bar holds a short id at all times: the client writes
+ * `/g/<id>` the instant a garden changes — before the store has been told — and it can only
+ * do that if it computes the same id the endpoint will. One hash, in the file that already
+ * owns what a payload is; two would be two answers to what a garden is called (LAWS §4).
+ *
+ * It is the one async function in this file, and it is the reason the boot path does not
+ * call it: `SubtleCrypto` has no synchronous door. Nothing on the critical path waits for
+ * it — see `writeAddress` in `entry.ts`.
+ */
+export async function shortIdFor(payload: string, chars: number = SHORT_ID_CHARS): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)))
+  let out = ''
+  let acc = 0
+  let bits = 0
+  let i = 0
+  while (out.length < chars) {
+    if (bits < 5) {
+      acc = (acc << 8) | digest[i % digest.length]
+      bits += 8
+      i++
+    }
+    bits -= 5
+    out += SHORT_ID_ALPHABET[(acc >>> bits) & 31]
+  }
+  return out
+}
+
 /** Pull the payload out of a `location.hash`. Returns null when there is no garden in it,
  *  which is the ordinary case on a first visit and is not an error. */
 export function payloadFromHash(hash: string): string | null {

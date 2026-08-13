@@ -119,16 +119,38 @@ thing with no accounts and no database.
 That claim was once unconditional. It is not any more, and pretending otherwise in this
 document would be worse than the change itself.
 
-**Pressing Copy link sends the payload to `/api/link`, which writes it to a store**
+**Changing a garden sends the payload to `/api/link`, which writes it to a store**
 (`api/link.ts`, added 2026-08-11). It has to: a server that can resolve `/g/<id>` must have
-been told what the id means, and no construction avoids that. What was bought is a link
-that survives being pasted into places a 300-character URL does not.
+been told what the id means, and no construction avoids that. What was bought is an address
+bar that holds a link a person can read, say aloud and paste anywhere.
 
-What remains true, and is the shape the exception was cut to:
+#### It is per CHANGE now, not per share (2026-08-13)
 
-- **Nothing else sends a garden anywhere.** Visiting, growing, tending, revisiting a link
-  and exporting a print all leave the fragment in the browser. Minting happens inside one
-  function, called by one button, pressed deliberately.
+The exception was originally cut to one button: minting happened when somebody pressed Copy
+link and at no other time. **That is no longer where the line is**, and this section says so
+plainly rather than leaving a narrower promise standing over a wider behaviour.
+
+The bar is now short at all times. Every write of a garden into the address bar — the first
+change of a visit, and every tend after it — mints. The line moved from *sharing* to
+*changing*, and the honest way to state it is the way it now reads:
+
+> **A garden you change is a garden that has been written down. A garden you only look at is
+> not.**
+
+What that costs, exactly, and what it buys:
+
+- **It is still not every visit.** A fresh visit to `/` stays `garden.nemi.studio` and sends
+  nothing. Arrive, look at a world nobody has walked, walk out of it — and no server ever
+  heard about it. That is a narrower door than the old text's "visiting, growing, tending"
+  list implied it was closing, because growing used to write the fragment into the bar and
+  now does not.
+- **Opening a long link sends nothing either.** A `#g=…` visit is left exactly as it arrived.
+  It becomes short when it is tended, which is when it becomes a garden that was changed.
+- **What is written is unchanged.** The payload and nothing beside it — no caller, no
+  timestamp, no sentence, no referrer — under a key derived from it.
+
+The rest of the shape is what it was:
+
 - **The long URL is still canonical and still sufficient forever.** `/g/<id>` is a POINTER:
   the application is served at that URL, asks `/api/link` for the payload, and hydrates the
   world in place — no redirect, and the short link stays in the address bar. Byte-identity
@@ -136,19 +158,31 @@ What remains true, and is the shape the exception was cut to:
   `gardenFromHash('#g=' + payload)`, the same function a fragment visit calls with the same
   string. Every long link ever copied keeps working with no store, no network and no
   this-file.
-- **The id stops naming the garden the moment the garden changes, and the URL says so.**
-  Tend a world opened by short link and the address bar is handed back to `/#g=…`. The id
-  still resolves — to the garden as it was, which is what it has always meant — but it is no
-  longer offered as the name of what you are standing in. A URL that names the old world is
-  not a stale cache; it is a wrong answer.
-- **What is written is the payload and nothing beside it.** No caller, no timestamp, no
-  sentence, no referrer. The store holds the same string the address bar was already
-  showing, and holds it under a key derived from it.
+- **The id names the garden you are standing in, and never the one you left.** Tend a world
+  opened by short link and the bar becomes `/g/<the new id>` — the old id still resolves, to
+  the garden as it was, which is what it has always meant, but it is not left in front of
+  you. A URL that names the old world is not a stale cache; it is a wrong answer. Every
+  write is epoch-stamped so a mint that lands late, after another sentence, is discarded
+  rather than written.
 - **A garden only.** The codec is the gate on the way in: a payload that does not decode to
   a world is refused before anything is written.
-- **The store is optional.** With no store configured the endpoint says so and Copy link
-  falls back to the long URL. A deployment that wants the original property whole gets it by
-  provisioning no store.
+- **The store is optional, and a failure is invisible.** With no store configured — or a
+  network down, a rail out, a 500, or an origin with no `SubtleCrypto` — the address bar
+  falls back to the fragment and nothing is said. Sharing never breaks; short is the
+  improvement. A deployment that wants the original property whole gets it by provisioning
+  no store, and it loses nothing but the length of its URLs.
+- **Play is never waiting on it.** The id is a pure function of the payload, so the client
+  computes it and writes `/g/<id>` before the store has been told. The mint runs behind the
+  frame that is already being drawn.
+
+#### The rails are ordered now, because the two acts are in series
+
+One tend is one gardener call and one mint. `api/rails.ts` derives the mint ceilings from the
+gardener's by an explicit multiple so that **the gardener rail is always the binding one** —
+a person who is still allowed to speak to their garden always has an address bar that can
+keep up with it. `tests/link.test.ts` asserts the ordering at all three horizons and asserts
+the shape play actually has: a full gardener allowance of tends never reaches the mint cap,
+with room left over for a Copy link beside every sentence.
 
 The codec is [`src/world/share.ts`](src/world/share.ts): the eighteen leaves bit-packed
 (**11 bytes**), then four length-prefixed UTF-8 strings — `id`, `title`, `note`, `seed` —

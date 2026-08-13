@@ -1,5 +1,101 @@
 # DECISIONS — the v2 build
 
+## THE ADDRESS BAR IS ALWAYS SHORT (2026-08-13)
+
+Calvin's call: the bar should hold `/g/<id>` at all times, not only when somebody presses
+Copy link. The old arrangement was right about WHAT to say and wrong about how to say it —
+three hundred characters in front of a picture for the whole of a visit, and the tidy version
+arriving only after a button press, by which time it is too late to be the thing you were
+looking at.
+
+### The id is a pure function of the payload, so nothing waits for a server
+
+This is the hinge, and it is why the change costs nothing. `shortIdFor` is SHA-256 of the
+payload — the client already knows what a garden is called before anyone has been told. So
+the bar holds the FINAL address off a hash, and the mint runs behind the frame that is
+already being drawn. Two things fall out that a naive version would have paid for:
+
+- **The fragment never lingers**, because it is not written and then replaced a round trip
+  later. The short address is the first thing written. The live check asserts this off a log
+  of *every* `replaceState`, not off the end state — a fragment that appeared for a moment
+  would pass an end-state assertion and is exactly what was being removed.
+- **Play is never gated on a mint.** Measured live: the bar goes short with **0 rows in the
+  store**, and the rows land afterwards.
+
+`shortIdFor` therefore moved from `api/link.ts` to `src/world/share.ts`. Two implementations
+of one hash would be two answers to what a garden is called (LAWS §4); it belongs in the file
+that already owns what a payload is, and the endpoint imports it.
+
+### Every write is epoch-stamped, because a late mint is a wrong answer
+
+Tend twice quickly and the first garden's mint lands second. Writing it would put the world
+you were in a moment ago into the bar — not a stale cache, a wrong answer, and one that the
+Copy link button ten pixels away would hand out. So each write carries an epoch and a late
+one is discarded. `tests/link.test.ts` drives exactly that race, including the nastiest
+version of it: the stale mint FAILS, which is the path that would otherwise rewrite the bar
+to the old garden's fragment.
+
+### Failure is a longer URL, and nothing is said about it
+
+No network, a store that is down, a rail that is out, a 500, an origin with no
+`SubtleCrypto` — all of them converge on the fragment, which has needed nothing from a server
+since the day it was designed. **Sharing never breaks** is the property; short is the
+improvement.
+
+### A fresh visit stays bare, and that is a NARROWER privacy door than before
+
+`/` is `garden.nemi.studio` until the first change. Nothing is written and nothing is stored
+for a visit that arrives, looks, and leaves. Opening a long `#g=` link sends nothing either —
+it is left exactly as it arrived, and becomes short when it is tended.
+
+So the line moved from *sharing* to *changing*, and it moved in both directions at once:
+wider (every tend mints, where only a button used to) and narrower (a visit that changes
+nothing now sends nothing, where growing used to write the fragment). GARDENER.md §1.0 says
+it in the form it is now true in:
+
+> **A garden you change is a garden that has been written down. A garden you only look at is
+> not.**
+
+Copy link stopped minting and stopped preferring: it copies what the bar holds, after letting
+any in-flight mint settle. It was the one place two answers to "which garden is this" could
+disagree, and now there is only one of them. Its one remaining job is the fresh-visit case —
+the payload comes from the WORLD rather than from the URL, because a bare bar is not this
+garden's address.
+
+### The rails are in series now, so they are ordered
+
+One tend is one gardener call and one mint. `api/rails.ts` is a new file holding the
+gardener's ceilings and deriving the mint's from them by an explicit multiple (**4×**), so
+**the gardener rail is always the binding one** — a person who is still allowed to speak to
+their garden always has an address bar that can keep up with it. Per-minute went 20 → 48,
+against a gardener rail of 12.
+
+A relationship cannot be kept true by two files each holding half of it and a comment asking
+them to agree, so it is asserted: `tests/link.test.ts` checks the ordering at all three
+horizons, and checks the shape play actually has — a full gardener allowance of tends never
+reaches the mint cap, with room left over for a Copy link beside every sentence.
+
+### The live check, and what it fakes
+
+`tools/address.mjs` drives a real browser through the real client and the real `/api/link`.
+**15/15**: bare on arrival, short from the first change, a different short id on the second,
+no fragment in any of the writes, both rows in the store under the ids the bar was showing,
+and every link handed out still opening *on the garden it names* — the two ids and a long
+`#g=`.
+
+It fakes the MODEL and only the model, from a recording in `tests/gardener/recorded/`. A
+check that spends money to prove a URL is short would not be run, and a gate nobody runs is
+not a gate; the gardener's own path keeps its live smoke. The store is a Map behind an
+Upstash-dialect server the tool starts, for the same reason. What this adds over
+`tests/link.test.ts` is the part a unit test cannot reach: a browser, a real address bar, and
+a page that navigates.
+
+The "still opens" check asserts the garden's own NAME, not that a world came up.
+`terrainTris` is the same number in every garden this engine can build, so the first version
+of that check would have passed on the wrong world.
+
+---
+
 ## THE ENTRY POSE — a visit opens on a composition (2026-08-13)
 
 Calvin's brief: *first entry should frame the grand tree from the hill with the destination

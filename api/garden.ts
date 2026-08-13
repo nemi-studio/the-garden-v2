@@ -38,6 +38,7 @@
  * Nothing here ever returns a stack trace, an upstream error body, or the key.
  */
 
+import { GARDENER_RAIL, RAIL_WINDOW_MS } from './rails.ts'
 import { serializeSchema, validateSchema, type Issue } from '../src/world/validation.ts'
 import { applyGardenFloor, type FloorIssue } from '../src/world/floor.ts'
 import { encodeGarden } from '../src/world/share.ts'
@@ -87,8 +88,12 @@ export const MAX_PROSE_CHARS = 1000
 const MAX_TOKENS = 8192
 
 /** Requests per IP per window. Best effort: an edge function is per-isolate, so this
- *  bounds a keyboard rather than an adversary. */
-const RATE_LIMIT = { requests: 12, windowMs: 60_000 }
+ *  bounds a keyboard rather than an adversary.
+ *
+ *  THE NUMBER LIVES IN `api/rails.ts` because it is no longer only this endpoint's business:
+ *  every tend now also mints a short link, so the two endpoints' ceilings are in series and
+ *  this one is deliberately the tighter of the pair. See that file. */
+const RATE_LIMIT = { requests: GARDENER_RAIL.requests, windowMs: RAIL_WINDOW_MS }
 
 /**
  * ── THE RAILS (GARDENER.md §7) ───────────────────────────────────────────────
@@ -117,8 +122,8 @@ const RATE_LIMIT = { requests: 12, windowMs: 60_000 }
  * failed charge. Both facts are stated in DECISIONS so nobody later reads this as a
  * guarantee it is not.
  */
-const DEFAULT_DAILY_PER_CALLER = 60
-const DEFAULT_DAILY_CALLS = 600
+const DEFAULT_DAILY_PER_CALLER = GARDENER_RAIL.dailyPerCaller
+const DEFAULT_DAILY_CALLS = GARDENER_RAIL.daily
 /** Output tokens across the day. Output is what costs; input is cached (see `requestBody`). */
 const DEFAULT_DAILY_OUTPUT_TOKENS = 400_000
 

@@ -31,12 +31,17 @@
  * clever construction that avoids it — a server that can resolve an id must have been told
  * what the id means.
  *
- * So the cost is bounded rather than hidden. Minting happens ONLY on an explicit Copy link,
- * never on a visit, a grow, a tend or a revisit; the long URL is still what the address bar
- * holds and still never leaves the browser on its own; and what is written is the payload
- * and nothing beside it — no caller, no time, no sentence, no referrer. GARDENER.md §1
- * carries the amended claim, because a document that still promised the old one would be
- * the actual problem.
+ * So the cost is bounded rather than hidden, and 2026-08-13 moved the bound: minting happens
+ * on every CHANGE to a garden rather than on an explicit Copy link, because the address bar
+ * is short at all times now. The line that remains, and it is the one that matters:
+ *
+ *     A GARDEN YOU CHANGE IS A GARDEN THAT HAS BEEN WRITTEN DOWN.
+ *     A GARDEN YOU ONLY LOOK AT IS NOT.
+ *
+ * A fresh visit sends nothing — the bar stays bare until the first sentence — and opening a
+ * long link sends nothing either. What is written is still the payload and nothing beside it:
+ * no caller, no time, no sentence, no referrer. GARDENER.md §1.0 carries the amended claim in
+ * full, because a document that still promised the old one would be the actual problem.
  *
  * ── NO RUNTIME DEPENDENCY ────────────────────────────────────────────────────
  * `@upstash/redis` is not installed and will not be. GARDENER.md §0.2 holds runtime deps to
@@ -45,7 +50,8 @@
  * takes a command array as JSON over HTTPS, so this file needs `fetch` and nothing else.
  */
 
-import { decodeGarden } from '../src/world/share.ts'
+import { MINT_RAIL, RAIL_WINDOW_MS } from './rails.ts'
+import { decodeGarden, SHORT_ID_CHARS, shortIdFor } from '../src/world/share.ts'
 
 /** Runs on Vercel's default runtime (Node, Fluid Compute), as `api/garden.ts` does and for
  *  a related reason: the store call is a network round trip and this file would rather have
@@ -61,10 +67,18 @@ import { decodeGarden } from '../src/world/share.ts'
 // The numbers differ because the acts differ. A mint costs a Redis write and no model
 // call, so it is far cheaper than a garden and can be far more permissive; what it is
 // defending is not a bill but a store, against somebody looping the button.
+//
+// ── AND SINCE 2026-08-13 THEY ARE ORDERED, NOT MERELY DIFFERENT ───────────────
+// A mint is no longer an occasional act. Every change to a garden mints one, so a person
+// playing normally is making one of each per sentence and the two rails are in series. The
+// numbers therefore come from `api/rails.ts`, which derives these from the gardener's by an
+// explicit multiple — so a person who is still allowed to speak to their garden always has
+// an address bar that can keep up with it, and neither file can be retuned into a state
+// where this one bites first.
 
-const RATE_LIMIT = { requests: 20, windowMs: 60_000 }
-const DEFAULT_DAILY_PER_CALLER = 200
-const DEFAULT_DAILY_MINTS = 5_000
+const RATE_LIMIT = { requests: MINT_RAIL.requests, windowMs: RAIL_WINDOW_MS }
+const DEFAULT_DAILY_PER_CALLER = MINT_RAIL.dailyPerCaller
+const DEFAULT_DAILY_MINTS = MINT_RAIL.daily
 
 /** A minted payload is a share fragment, and `tools/sharesize.mjs` puts the authored garden
  *  with its note at 284 bytes. Four kilobytes is room for every garden the codec can make
@@ -81,44 +95,19 @@ const KEY_PREFIX = 'g:'
 
 // ── the id ────────────────────────────────────────────────────────────────────
 //
-// Crockford's base32 minus its checksum symbols: no `i`, no `l`, no `o`, no `u`. The first
-// three are dropped because a short link gets read aloud and written down, and the fourth
-// because an alphabet that cannot spell an obscenity is one fewer thing to apologise for.
+// IT LIVES IN `src/world/share.ts` NOW, and the move is the point rather than tidying. The
+// id is a pure function of the payload, and once the address bar started holding a short id
+// at all times the CLIENT needed to know that function too: it writes `/g/<id>` the moment
+// a garden changes, before the store has heard of it, and it can only do that if it can
+// compute the same id this file will. Two implementations of one hash would be two answers
+// to "what is this garden called" (LAWS §4), so there is one, in the file that already owns
+// what a payload is.
+//
+// `ID_CHARS_MAX` and `ID_RE` stay here: they are about what this ENDPOINT will accept and
+// how far it will lengthen on a collision, which is the store's business and not the codec's.
 
-const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
-const ID_CHARS = 10
 const ID_CHARS_MAX = 26
 const ID_RE = /^[0-9abcdefghjkmnpqrstvwxyz]{10,26}$/
-
-/**
- * THE ID IS A FUNCTION OF THE PAYLOAD, and that is the whole idempotence story: the same
- * garden yields the same link on every machine and every day, so Copy link pressed twice
- * writes one row and returns one answer, and no table of "links I have already made" has to
- * exist anywhere.
- *
- * Ten characters is fifty bits. The birthday bound puts a first collision somewhere past
- * thirty million distinct gardens, which this will not see — but "will not" is a forecast
- * and the mint path does not rely on it: a collision is DETECTED at write time (the stored
- * payload is compared) and answered by lengthening deterministically, so correctness rests
- * on the comparison rather than on the estimate.
- */
-export async function shortIdFor(payload: string, chars: number = ID_CHARS): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)))
-  let out = ''
-  let acc = 0
-  let bits = 0
-  let i = 0
-  while (out.length < chars) {
-    if (bits < 5) {
-      acc = (acc << 8) | digest[i % digest.length]
-      bits += 8
-      i++
-    }
-    bits -= 5
-    out += ALPHABET[(acc >>> bits) & 31]
-  }
-  return out
-}
 
 // ── the store ─────────────────────────────────────────────────────────────────
 
@@ -330,7 +319,7 @@ async function mint(req: Request, deps: LinkDeps): Promise<Response> {
   }
 
   try {
-    for (let chars = ID_CHARS; chars <= ID_CHARS_MAX; chars += 2) {
+    for (let chars = SHORT_ID_CHARS; chars <= ID_CHARS_MAX; chars += 2) {
       const id = await shortIdFor(payload, chars)
       const key = KEY_PREFIX + id
 

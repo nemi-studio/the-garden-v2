@@ -47,7 +47,7 @@ import { drawSeed, wakingPose } from './world/spawn'
 import { applyGardenFloor } from './world/floor'
 import { formatIssues, selectWorld, type Selection } from './world/fixtures'
 import { SWATCH_ID, swatchWorld } from './world/swatch'
-import { payloadFromHash } from './world/share'
+import { payloadFromHash, type Garden } from './world/share'
 import {
   SMALL_SCREEN_MESSAGE,
   askGardener,
@@ -57,7 +57,8 @@ import {
   isShortLinkPath,
   isTooSmall,
   showNotes,
-  writeFragment,
+  writeAddress,
+  addressReady,
   type EntryResult,
 } from './entry'
 import { installBar, SAID } from './bar'
@@ -323,7 +324,12 @@ function tending(
     // THE ADDRESS BAR IS THE LATEST STATE, from the instant the answer lands — before the
     // transition has drawn a frame of it. A link handed out mid-transition is a link to the
     // garden that is arriving, which is the only garden it could honestly be.
-    writeFragment(answer.result.garden)
+    //
+    // It does not block the transition and it must not: `writeAddress` returns immediately,
+    // puts `/g/<id>` in the bar off a hash, and mints in the background (`entry.ts`). The
+    // growth wave below starts on the same tick it always did.
+    currentGarden = answer.result.garden
+    writeAddress(currentGarden, shortLinkIdFor)
     api.tend(answer.result.garden.schema)
     showNotes(answer.result.notes)
     // WHAT WAS SAID, KEPT — this is the sentence that goes at the top of every print. Only
@@ -346,6 +352,22 @@ function tending(
  */
 let lastSaid: string | null = null
 
+/**
+ * THE GARDEN AS A SHAREABLE PAIR — `(schema, seed)`, which is the only thing an address can
+ * be made out of.
+ *
+ * Module state for the same reason `lastSaid` is, and with the same disclaimer: nothing
+ * renders from it. `world()` holds the RESOLVED world and is the source of truth for the
+ * picture; this holds the two values the codec takes, which is what `writeAddress` and
+ * `copyLink` need and what `world()` cannot hand back unresolved.
+ *
+ * It exists because the address bar no longer carries the garden on a fresh visit. When the
+ * URL was always the fragment, "what garden is this" could be read out of `location.hash`;
+ * now the bar may be bare, and reading the answer out of it would give `null` for a world
+ * somebody is standing in.
+ */
+let currentGarden: Garden | null = null
+
 /** Where a print comes from, read at the moment it is pulled and never cached: the garden's
  *  name changes when it is tended, and a print pulled after that must carry the new one. */
 function provenance(): Provenance {
@@ -353,34 +375,43 @@ function provenance(): Provenance {
   return { sentence: lastSaid, title: w.schema.title, seed: w.seed }
 }
 
-/** How long Copy link will wait for a short one before giving up and copying the long URL.
- *  A clipboard action happens under somebody's finger: past about a second it stops feeling
- *  like a button and starts feeling like a request. */
-const SHORTEN_TIMEOUT_MS = 1_200
+/**
+ * How long a mint may take before it is abandoned and the fragment is written instead.
+ *
+ * It was once "how long Copy link will wait under somebody's finger", and 1.2 s was chosen
+ * against that feeling. The mint is off the critical path now — nobody is watching it, the
+ * address bar is already short, and the only thing that expires is the chance to make the id
+ * resolvable. So it is longer: a slow store is worth waiting out when the wait costs nobody
+ * anything, and a wedged one still gives up while the visitor is on the same garden.
+ */
+const MINT_TIMEOUT_MS = 4_000
 
 /**
- * A SHORT LINK FOR THIS GARDEN, or null if anything at all goes wrong.
+ * A SHORT ID FOR THIS GARDEN, or null if anything at all goes wrong.
  *
  * Null is a first-class answer here, not an error path. Every failure — no network, a store
  * that is down, a rail that is out, a 500, a timeout, a malformed reply — converges on the
- * same one, because the caller's response to all of them is identical and correct: copy the
- * long URL, which has needed nothing from a server since the day it was designed.
+ * same one, because the caller's response to all of them is identical and correct: fall back
+ * to the fragment, which has needed nothing from a server since the day it was designed.
  *
- * That is why nothing in here throws, logs or toasts. A visitor pressing Copy link is owed a
- * link on their clipboard, not an explanation of a subsystem they did not ask about.
+ * That is why nothing in here throws, logs or toasts. A visitor is owed an address that
+ * works, not an explanation of a subsystem they did not ask about.
+ *
+ * It returns the ID rather than a URL, because the address bar composes the URL and there
+ * should be one place that knows how (`addressFor`).
  */
-async function shortLinkFor(payload: string): Promise<string | null> {
+async function shortLinkIdFor(payload: string): Promise<string | null> {
   try {
     const r = await fetch('/api/link', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ payload }),
-      signal: AbortSignal.timeout(SHORTEN_TIMEOUT_MS),
+      signal: AbortSignal.timeout(MINT_TIMEOUT_MS),
     })
     if (!r.ok) return null
     const body = (await r.json()) as { ok?: boolean; id?: unknown }
     if (body.ok !== true || typeof body.id !== 'string' || body.id === '') return null
-    return `${location.origin}/g/${body.id}`
+    return body.id
   } catch {
     return null
   }
@@ -444,29 +475,40 @@ async function gardenFromShortLink(pathname: string): Promise<{ result: EntryRes
 }
 
 /**
- * COPY LINK — the shortest honest address for this garden.
+ * COPY LINK — whatever the address bar holds, which is already the right answer.
  *
- * The long URL is still the canonical one and is still what the address bar holds:
- * `writeFragment` has put the garden there since before the first frame (`entry.ts`), and it
- * remains sufficient on its own forever. What this adds is a POINTER to it — `/g/<id>` — for
- * the places a 300-character URL does not survive being pasted into.
+ * This function used to be the ONLY place a short link was made: it minted, and preferred the
+ * result over `location.href`. That made it the one place two answers to "which garden is
+ * this" could disagree, and it made the tidy link something you had to press a button to
+ * find out about.
  *
- * The order matters and is deliberate. The short link is attempted first and the long one is
- * the fallback, never the reverse, so a working store produces the tidy link and a broken one
- * produces the durable link and the visitor cannot tell which happened. **Sharing never
- * breaks** is the property being defended; short is the improvement.
+ * Since the bar is always short (`writeAddress`), there is nothing left to prefer. The bar is
+ * the garden's address, Copy link copies it, and the two cannot drift because there is only
+ * one of them.
  *
- * The privacy trade is real and is stated where it belongs — `api/link.ts` and GARDENER.md §1.
- * The part of it that lives HERE is that minting happens only inside this function, which
- * only runs when somebody presses the button. Visiting, growing, tending and revisiting send
- * the garden to no one.
+ * ── THE TWO CASES IT STILL HAS TO HANDLE ─────────────────────────────────────
+ *   · **A mint in flight.** The bar may hold a `/g/<id>` whose row is still being written, or
+ *     be a moment away from falling back to the fragment. `addressReady()` lets that settle
+ *     rather than racing it — bounded, because the mint that started it carries its own
+ *     timeout, so this can only wait as long as that already allowed.
+ *   · **A bare bar on a fresh visit.** Nothing has changed yet, so nothing has been written
+ *     and `location.href` is `garden.nemi.studio`, which is a lovely address and not this
+ *     garden. So the payload comes from the WORLD rather than from the URL, and the garden
+ *     gets written into the bar on the way past — pressing Copy link is a moment where being
+ *     handed a nameless URL would be indefensible.
+ *
+ * The privacy trade is real and is stated where it belongs — `api/link.ts` and GARDENER.md
+ * §1.0, which now says *per change* rather than *per share*, because that is what happens.
  */
 async function copyLink(): Promise<void> {
-  const payload = payloadFromHash(location.hash)
-  const short = payload === null ? null : await shortLinkFor(payload)
+  // A fresh visit that has changed nothing has no address yet. Give it one.
+  if (payloadFromHash(location.hash) === null && !isShortLinkPath() && currentGarden) {
+    writeAddress(currentGarden, shortLinkIdFor)
+  }
+  await addressReady()
 
   try {
-    await navigator.clipboard.writeText(short ?? location.href)
+    await navigator.clipboard.writeText(location.href)
     toast({ text: 'Link copied. The whole garden travels in it.', tone: 'positive' })
   } catch {
     // Denied permission, or an insecure origin. The link is still in the address bar and
@@ -646,6 +688,9 @@ async function boot(): Promise<void> {
     }
     const sel = selectionFor(short.result, 'shared')
     setWorld(sel.world)
+    // The bar already says `/g/<id>` and stays saying it — this garden IS that id until it
+    // changes. Recording the pair is what lets Copy link answer without re-reading the URL.
+    currentGarden = short.result.garden
     report(sel)
     dismissEntry({ instant: true })
     const grown = await grow(sel)
@@ -658,6 +703,11 @@ async function boot(): Promise<void> {
   if (fromHash && 'result' in fromHash) {
     const sel = selectionFor(fromHash.result, 'shared')
     setWorld(sel.world)
+    // A LONG LINK IS LEFT ALONE. It is canonical, it resolves forever, and somebody who was
+    // handed one and opens it should see the address they were handed — rewriting it to a
+    // short id on arrival would mint on a visit that changed nothing, which is exactly the
+    // door §1.0 keeps narrow. It becomes short the moment they tend it.
+    currentGarden = fromHash.result.garden
     report(sel)
     dismissEntry({ instant: true })
     const grown = await grow(sel)
@@ -680,13 +730,26 @@ async function boot(): Promise<void> {
 
   // ── nothing in the URL: STRAIGHT INTO A GARDEN ──
   //
-  // No lobby, no form, no synopsis. The default schema on a fresh seed, in the address bar
-  // before the first frame, and the bar waiting quietly underneath it.
+  // No lobby, no form, no synopsis. The default schema on a fresh seed, and the bar waiting
+  // quietly underneath it.
+  //
+  // ── AND THE ADDRESS STAYS BARE UNTIL SOMETHING CHANGES (Calvin, 2026-08-13) ─
+  //
+  // This used to write the fragment here, so that the visit was shareable from its first
+  // instant. It is still shareable from its first instant — `copyLink` builds the address
+  // from the WORLD, not from the URL, so nothing is lost — but the first thing a stranger
+  // sees is now `garden.nemi.studio` rather than three hundred characters of base64 stapled
+  // to it.
+  //
+  // Nothing is stored either, and that is the part worth saying out loud: a visit that
+  // arrives, looks, and leaves without touching anything sends the garden to no one. Minting
+  // begins at the first CHANGE — the first sentence, or a deliberate Copy link — which is a
+  // narrower door than "every visit" and is the door GARDENER.md §1.0 now describes.
   if (dev) installDevSwitcher()
   const first = firstGarden()
   const sel = selectionFor(first, 'yours')
   setWorld(sel.world)
-  writeFragment(first.garden)
+  currentGarden = first.garden
   report(sel)
   dismissEntry({ instant: true })
   const grown = await grow(sel)

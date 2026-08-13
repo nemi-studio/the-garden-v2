@@ -35,7 +35,7 @@
  * one on screen.
  */
 
-import { decodeGarden, fragmentFor, payloadFromHash, type Garden } from './world/share.ts'
+import { decodeGarden, encodeGarden, payloadFromHash, SHARE_KEY, shortIdFor, type Garden } from './world/share.ts'
 import { validateSchema, type Issue } from './world/validation.ts'
 import { applyGardenFloor, type FloorIssue } from './world/floor.ts'
 import { WORLD_SEED } from './world/config'
@@ -206,32 +206,117 @@ export function isShortLinkPath(pathname: string = location.pathname): boolean {
 }
 
 /**
- * Write the garden into the address bar. Called as the world is installed, so the URL is the
- * share link before the first frame is drawn.
+ * ── THE ADDRESS BAR IS ALWAYS SHORT (Calvin, 2026-08-13) ─────────────────────
  *
- * ── AND IT ALWAYS LANDS ON `/` ───────────────────────────────────────────────
- * A short id and a fragment are two names for one garden, and a fragment write means the
- * garden just became a different one. So a write from `/g/<id>` returns the address bar to
- * `/#g=…`, dropping the id rather than sitting beside it.
+ * Write the garden into the address bar as `/g/<id>`, every time it changes.
  *
- * The alternative was to leave `/g/<id>#g=<new>` in the bar, and it is worse in the exact
- * way that matters: the id would still resolve, still to the garden as it WAS, so the URL
- * would carry two answers to "which garden is this" and they would disagree the moment
- * anybody tended. A URL that names the old world is not a stale cache, it is a wrong
- * answer, and it would be handed out by the Copy link button that sits ten pixels away.
+ * The rule this replaces put the fragment there and left it: three hundred characters, in
+ * the bar, for the whole of a visit, and a short id only if somebody pressed Copy link. The
+ * fragment was right about WHAT to say and wrong about how to say it — nobody wants that in
+ * front of a picture, and by the time you press Copy link the tidy version arrives too late
+ * to be the thing you were looking at.
  *
- * Nothing is lost by dropping it. The id was minted from a payload, so it is still valid,
- * still resolves, and can still be re-minted for the new garden the next time Copy link is
- * pressed — which is exactly what happens.
+ * ── HOW IT IS SHORT IMMEDIATELY, WITHOUT WAITING FOR A SERVER ────────────────
+ * The id is a PURE FUNCTION of the payload (`shortIdFor`), so the client already knows what
+ * this garden is called before anyone has been told. The bar can therefore hold the final
+ * address while the store is still being written to, and that is what removes the two
+ * things a naive version would have cost:
+ *
+ *   · **The fragment never lingers.** It is not written and then replaced a round trip
+ *     later — the short address is the first thing written.
+ *   · **Nothing waits.** `history.replaceState` happens on a resolved digest, not on a
+ *     network call. Play is never gated on a mint, and a mint that never lands costs the
+ *     visitor nothing but a longer URL.
+ *
+ * ── AND IT IS NEVER A WRONG ANSWER ───────────────────────────────────────────
+ * Every write is stamped with an epoch. A mint that lands after the garden has changed again
+ * is DISCARDED rather than written, because the URL naming the world you were in a moment
+ * ago is the failure this whole surface exists to avoid — a URL that names the old world is
+ * not a stale cache, it is a wrong answer, and it would be handed out by the Copy link
+ * button that sits ten pixels away.
+ *
+ * ── FAILURE IS A LONGER URL, SILENTLY ────────────────────────────────────────
+ * No network, a store that is down, a rail that is out, a 500, a digest refused by an
+ * insecure origin: all of them converge on the fragment, which has needed nothing from a
+ * server since the day it was designed. Nothing is said about it, because a visitor is owed
+ * an address that works and not a report on a subsystem they did not ask about.
  */
-export function writeFragment(garden: Garden): void {
+
+/** Bumped by every write. A late mint compares against it and stays quiet if it lost. */
+let addressEpoch = 0
+/** The mint in flight, so `Copy link` can let it settle rather than race it. */
+let addressSettled: Promise<void> = Promise.resolve()
+
+/** Where the bar currently points, as much of it as composing a new address needs. */
+export interface AddressFrom {
+  readonly pathname: string
+  readonly search: string
+}
+
+const here = (): AddressFrom => ({ pathname: location.pathname, search: location.search })
+
+/**
+ * The address bar's own text for a garden, given the id it is known by — or `null` for "no
+ * id", which is the fragment.
+ *
+ * A `/g/<id>` REPLACES whatever path was there, including an older `/g/<id>`, and carries no
+ * fragment beside it. Two names for one garden in one URL is two answers to which garden this
+ * is, and they disagree the moment anybody tends.
+ */
+export function addressFor(payload: string, id: string | null, from: AddressFrom = here()): string {
+  if (id !== null) return `/g/${id}${from.search}`
+  return `${isShortLinkPath(from.pathname) ? '/' : from.pathname}${from.search}#${SHARE_KEY}=${payload}`
+}
+
+/** What the mint needs from the network, injectable so the tests can drive it. */
+export type Minter = (payload: string) => Promise<string | null>
+/** How the address is actually written. Injectable for the same reason. */
+export type BarWriter = (url: string) => void
+
+const toTheBar: BarWriter = (url) => {
   try {
-    const path = isShortLinkPath() ? '/' : location.pathname
-    history.replaceState(null, '', `${path}${location.search}${fragmentFor(garden)}`)
+    history.replaceState(null, '', url)
   } catch {
     // A hostile or exotic embedding can refuse this. It costs the share link and nothing
     // else, so it is not worth a message — the garden is the same garden either way.
   }
+}
+
+export function writeAddress(garden: Garden, mint: Minter, bar: BarWriter = toTheBar, from?: AddressFrom): void {
+  const epoch = ++addressEpoch
+  const payload = encodeGarden(garden)
+  // Pinned at the top, not read per write: a later `put` must compose against the bar as it
+  // was when this garden arrived, or a short write would read back its own `/g/<id>` as the
+  // path to build the fallback fragment on.
+  const base = from ?? here()
+  const put = (id: string | null): void => {
+    // The garden moved on while we were away. Whatever we were about to say is about a world
+    // nobody is standing in.
+    if (epoch !== addressEpoch) return
+    bar(addressFor(payload, id, base))
+  }
+
+  addressSettled = shortIdFor(payload)
+    .then((id) => {
+      // SHORT FIRST, from a hash rather than from a server.
+      put(id)
+      return mint(payload).then((minted) => {
+        // The endpoint lengthens an id on a collision, so its answer outranks ours — both
+        // name this garden, but only one of them is in the store.
+        if (minted !== null && minted !== id) put(minted)
+        // A mint that did not land leaves a `/g/<id>` nobody can resolve. The fragment is
+        // the honest address for a garden the store has not been told about.
+        else if (minted === null) put(null)
+      })
+    })
+    // No `crypto.subtle` (an insecure origin) — there is no id to write, so write the thing
+    // that never needed one. Same for a `mint` that threw rather than answering null.
+    .catch(() => put(null))
+}
+
+/** Let any in-flight mint settle. Bounded by the caller — this only awaits, never starts. */
+export function addressReady(): Promise<void> {
+  return addressSettled
 }
 
 /**

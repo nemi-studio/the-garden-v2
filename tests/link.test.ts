@@ -23,10 +23,11 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { __resetLimits, handleLinkRequest, shortIdFor, type LinkDeps } from '../api/link.ts'
-import { decodeGarden, encodeGarden } from '../src/world/share.ts'
+import { __resetLimits, handleLinkRequest, type LinkDeps } from '../api/link.ts'
+import { GARDENER_RAIL, MINT_RAIL } from '../api/rails.ts'
+import { decodeGarden, encodeGarden, shortIdFor } from '../src/world/share.ts'
 import { validateSchema } from '../src/world/validation.ts'
-import { gardenFromHash, isShortLinkPath } from '../src/entry.ts'
+import { addressFor, addressReady, gardenFromHash, isShortLinkPath, writeAddress } from '../src/entry.ts'
 
 const FIXED_NOW = 1_700_000_000_000
 const STORE = { url: 'https://store.invalid', token: 'tok-not-a-real-token' }
@@ -313,8 +314,10 @@ test('the per-minute limiter fires, and costs the store nothing', async () => {
   __resetLimits()
   const store = mockStore()
   const p = payloadFor()
+  const over = 5
+  const tries = MINT_RAIL.requests + over
   let limited = 0
-  for (let i = 0; i < 25; i++) {
+  for (let i = 0; i < tries; i++) {
     // A different garden each time, so idempotence is not what is being measured.
     const res = await handleLinkRequest(
       mintReq({ payload: encodeGarden({ schema: validateSchema({}).schema, seed: `seed-${i}` }) }),
@@ -323,8 +326,62 @@ test('the per-minute limiter fires, and costs the store nothing', async () => {
     if (res.status === 429) limited++
   }
   assert.ok(limited > 0, 'the limiter never fired')
-  assert.equal(limited, 25 - 20, 'exactly the requests past the window were refused')
+  assert.equal(limited, over, 'exactly the requests past the window were refused')
   void p
+})
+
+/**
+ * THE GARDENER RAIL IS ALWAYS THE BINDING ONE (Calvin, 2026-08-13).
+ *
+ * Every change to a garden now mints, so the two endpoints' ceilings sit in series on the
+ * ordinary path and one of them decides when a person stops being able to play. It must be
+ * the gardener's: a model call is the expensive act and a store write is not, and a visitor
+ * who is still allowed to speak should always have an address bar that can keep up.
+ *
+ * This is the assertion, rather than a comment asking two files to agree, because the
+ * failure it guards against is silent and looks like nothing: retune one rail, and the
+ * address bar quietly stops going short partway through a session that is otherwise fine.
+ */
+test('every mint ceiling sits strictly above the gardener ceiling it is in series with', () => {
+  assert.ok(
+    MINT_RAIL.requests > GARDENER_RAIL.requests,
+    `per-minute: mint ${MINT_RAIL.requests} must exceed gardener ${GARDENER_RAIL.requests}`,
+  )
+  assert.ok(
+    MINT_RAIL.dailyPerCaller > GARDENER_RAIL.dailyPerCaller,
+    `per caller per day: mint ${MINT_RAIL.dailyPerCaller} must exceed gardener ${GARDENER_RAIL.dailyPerCaller}`,
+  )
+  assert.ok(
+    MINT_RAIL.daily > GARDENER_RAIL.daily,
+    `deployment per day: mint ${MINT_RAIL.daily} must exceed gardener ${GARDENER_RAIL.daily}`,
+  )
+})
+
+/**
+ * AND IT HOLDS FOR THE SHAPE PLAY ACTUALLY HAS, not only as an inequality.
+ *
+ * A visitor spends their whole gardener allowance on tends. Every accepted tend is one mint,
+ * so the mint rail must still have room afterwards — and the room left over is what Copy link
+ * spends. Asserted as the real sequence rather than as arithmetic, because "12 < 48" is a
+ * fact about two numbers and this is a fact about a person using the thing.
+ */
+test('a gardener call\'s worth of tends never reaches the mint cap', async () => {
+  __resetLimits()
+  const store = mockStore()
+  let limited = 0
+  for (let i = 0; i < GARDENER_RAIL.requests; i++) {
+    const res = await handleLinkRequest(
+      mintReq({ payload: encodeGarden({ schema: validateSchema({}).schema, seed: `tend-${i}` }) }),
+      deps({ fetch: store.fetch }),
+    )
+    if (res.status !== 200) limited++
+  }
+  assert.equal(limited, 0, 'a mint was refused inside the gardener\'s own per-minute allowance')
+  // And what is left over is the headroom Copy link presses come out of.
+  assert.ok(
+    MINT_RAIL.requests - GARDENER_RAIL.requests >= GARDENER_RAIL.requests,
+    'no room left for a Copy link beside every sentence',
+  )
 })
 
 test('the daily per-visitor rail fires, and a different visitor is unaffected', async () => {
@@ -406,4 +463,116 @@ test('hostile input never throws — every case returns a Response', async () =>
     assert.ok(res instanceof Response, `threw or returned nothing for ${JSON.stringify(body.slice(0, 20))}`)
     assert.ok(res.status >= 400 && res.status < 600)
   }
+})
+
+// ── the address bar ─────────────────────────────────────────────────────────
+//
+// Since 2026-08-13 the bar holds `/g/<id>` at all times (Calvin's call). The three things
+// worth asserting are the three that are easy to get subtly wrong and impossible to notice:
+// the SHORT WRITE LANDS WITHOUT A SERVER, a FAILED MINT falls back rather than leaving a
+// dead id in the bar, and a LATE MINT for a garden nobody is standing in stays quiet.
+//
+// `writeAddress` takes its network and its bar as arguments precisely so this can be driven
+// without a DOM — the alternative is a browser test for control flow that has nothing to do
+// with a browser.
+
+/** Every address the bar was given, in order. */
+function barSpy() {
+  const written: string[] = []
+  return { write: (url: string) => void written.push(url), written, last: () => written[written.length - 1] }
+}
+
+const AT_ROOT = { pathname: '/', search: '' }
+
+test('a change writes /g/<id> without waiting for the mint', async () => {
+  const bar = barSpy()
+  const garden = { schema: validateSchema({}).schema, seed: 'a-fresh-country' }
+  const payload = encodeGarden(garden)
+  let minted = false
+  writeAddress(garden, async () => {
+    minted = true
+    return shortIdFor(payload)
+  }, bar.write, AT_ROOT)
+
+  // The FIRST thing written is the short address, and it was composed from a hash rather
+  // than from an answer — the mint has not even been called when it lands.
+  await addressReady()
+  assert.equal(bar.written[0], `/g/${await shortIdFor(payload)}`)
+  assert.ok(minted, 'the mint still happened, in the background')
+  assert.equal(bar.written.length, 1, 'a mint that agreed with us rewrote nothing')
+})
+
+test('a mint that never lands falls back to the fragment, silently', async () => {
+  const bar = barSpy()
+  const garden = { schema: validateSchema({}).schema, seed: 'no-store-today' }
+  const payload = encodeGarden(garden)
+  writeAddress(garden, async () => null, bar.write, AT_ROOT)
+  await addressReady()
+
+  assert.equal(bar.written[0], `/g/${await shortIdFor(payload)}`, 'short first, always')
+  assert.equal(bar.last(), `/#g=${payload}`, 'and the fragment when the store could not be told')
+  // The canonical form still decodes to the garden it names — the fallback is a real address,
+  // not a placeholder.
+  const back = decodeGarden(payload)
+  assert.equal(back.ok, true)
+  assert.equal(back.garden?.seed, 'no-store-today')
+})
+
+test('a mint that throws is the same answer as one that fails', async () => {
+  const bar = barSpy()
+  const garden = { schema: validateSchema({}).schema, seed: 'the-network-is-on-fire' }
+  writeAddress(garden, async () => {
+    throw new Error('offline')
+  }, bar.write, AT_ROOT)
+  await addressReady()
+  assert.equal(bar.last(), `/#g=${encodeGarden(garden)}`)
+})
+
+test('the endpoint lengthening an id outranks ours', async () => {
+  const bar = barSpy()
+  const garden = { schema: validateSchema({}).schema, seed: 'a-collision' }
+  const payload = encodeGarden(garden)
+  const longer = await shortIdFor(payload, 12)
+  writeAddress(garden, async () => longer, bar.write, AT_ROOT)
+  await addressReady()
+  assert.equal(bar.last(), `/g/${longer}`, 'the id that is actually in the store wins')
+})
+
+test('a late mint for a garden nobody is standing in is discarded', async () => {
+  const bar = barSpy()
+  const first = { schema: validateSchema({}).schema, seed: 'the-old-world' }
+  const second = { schema: validateSchema({}).schema, seed: 'the-one-you-are-in' }
+
+  // The first garden's mint is still in the air when the second arrives.
+  let releaseFirst: (id: string | null) => void = () => {}
+  const slow = new Promise<string | null>((res) => {
+    releaseFirst = res
+  })
+  writeAddress(first, () => slow, bar.write, AT_ROOT)
+  const firstSettled = addressReady()
+  writeAddress(second, async () => shortIdFor(encodeGarden(second)), bar.write, AT_ROOT)
+  await addressReady()
+
+  const secondId = await shortIdFor(encodeGarden(second))
+  assert.equal(bar.last(), `/g/${secondId}`)
+
+  // Now the first garden's mint comes back — with a FAILURE, which would otherwise rewrite
+  // the bar to the first garden's fragment.
+  releaseFirst(null)
+  await firstSettled
+  assert.equal(bar.last(), `/g/${secondId}`, 'the bar still names the garden you are in')
+  assert.ok(
+    !bar.written.some((u) => u.includes(encodeGarden(first))),
+    'the old garden was never written as a fragment',
+  )
+})
+
+test('a short-link path is replaced, never appended to', () => {
+  const payload = payloadFor()
+  // From `/g/<old>`, a new garden takes the path rather than hanging a fragment off it.
+  assert.equal(addressFor(payload, 'newid00000', { pathname: '/g/oldid00000', search: '' }), '/g/newid00000')
+  // And the fragment fallback from a short-link path lands on `/`, not on `/g/<old>#g=…`.
+  assert.equal(addressFor(payload, null, { pathname: '/g/oldid00000', search: '' }), `/#g=${payload}`)
+  // A query string survives both — the harness and `?dev=1` live there.
+  assert.equal(addressFor(payload, 'newid00000', { pathname: '/', search: '?dev=1' }), '/g/newid00000?dev=1')
 })
