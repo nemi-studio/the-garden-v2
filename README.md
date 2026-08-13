@@ -88,6 +88,33 @@ plain message instead of a degraded picture.
 | [`BASELINE-V2.md`](BASELINE-V2.md) | **What the harness says.** Determinism, value structure at both ends of the dusk vs refs vs v1, the no-rim audit, the instance and draw budget, and the named gaps — now over six gardens rather than one. Every earlier phase kept in full as an appendix. |
 | [`tools/README.md`](tools/README.md) | The verification harness. |
 
+## Deploying — push to `main`
+
+**`main` is production.** A push to it builds on Vercel and, if the build succeeds, replaces
+what `garden.nemi.studio` serves. There is no separate release step and nothing to remember.
+
+The build command is `npm run build`, which is `tsc --noEmit && vite build && node
+tools/nokeys.mjs` — so **a type error or a leaked key fails the deploy rather than shipping
+it.** `tools/nokeys.mjs` greps the built artifact for key material and for either server
+surface's canary strings, and a non-zero exit there stops the deploy with production
+untouched. What it cannot see is anything that only exists in a working tree: the build runs
+from the commit, so an uncommitted fix is not a deployed fix.
+
+Two server surfaces come with it, both on the default Node runtime:
+
+| | |
+|---|---|
+| `/api/garden` | the gardener. Holds `ANTHROPIC_API_KEY`. |
+| `/api/link` | short links. Holds the Upstash store credentials. |
+
+Their environment variables live on the Vercel project, never in the repository — see
+[`.env.example`](.env.example) for the names and for which of them are optional.
+
+**`vercel --prod` still works** and is deliberately left enabled, as the way back when Git or
+the integration is down. It uploads a working tree rather than a commit, which is exactly why
+it is the exception and not the habit: a deploy nobody can `git log` is a deploy nobody can
+roll back to.
+
 ## Where things are
 
 ```
