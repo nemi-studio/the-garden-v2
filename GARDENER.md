@@ -177,7 +177,7 @@ The rest of the shape is what it was:
 
 #### The rails are ordered now, because the two acts are in series
 
-One tend is one gardener call and one mint. `api/rails.ts` derives the mint ceilings from the
+One tend is one gardener call and one mint. `src/rails.ts` derives the mint ceilings from the
 gardener's by an explicit multiple so that **the gardener rail is always the binding one** —
 a person who is still allowed to speak to their garden always has an address bar that can
 keep up with it. `tests/link.test.ts` asserts the ordering at all three horizons and asserts

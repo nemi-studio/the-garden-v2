@@ -24,7 +24,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { __resetLimits, handleLinkRequest, type LinkDeps } from '../api/link.ts'
-import { GARDENER_RAIL, MINT_RAIL } from '../api/rails.ts'
+import { GARDENER_RAIL, MINT_RAIL } from '../src/rails.ts'
 import { decodeGarden, encodeGarden, shortIdFor } from '../src/world/share.ts'
 import { validateSchema } from '../src/world/validation.ts'
 import { addressFor, addressReady, gardenFromHash, isShortLinkPath, writeAddress } from '../src/entry.ts'

@@ -209,7 +209,7 @@ garden's address.
 
 ### The rails are in series now, so they are ordered
 
-One tend is one gardener call and one mint. `api/rails.ts` is a new file holding the
+One tend is one gardener call and one mint. `src/rails.ts` is a new file holding the
 gardener's ceilings and deriving the mint's from them by an explicit multiple (**4×**), so
 **the gardener rail is always the binding one** — a person who is still allowed to speak to
 their garden always has an address bar that can keep up with it. Per-minute went 20 → 48,

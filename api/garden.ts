@@ -38,7 +38,7 @@
  * Nothing here ever returns a stack trace, an upstream error body, or the key.
  */
 
-import { GARDENER_RAIL, RAIL_WINDOW_MS } from './rails.ts'
+import { GARDENER_RAIL, RAIL_WINDOW_MS } from '../src/rails.ts'
 import { serializeSchema, validateSchema, type Issue } from '../src/world/validation.ts'
 import { applyGardenFloor, type FloorIssue } from '../src/world/floor.ts'
 import { encodeGarden } from '../src/world/share.ts'
@@ -90,7 +90,7 @@ const MAX_TOKENS = 8192
 /** Requests per IP per window. Best effort: an edge function is per-isolate, so this
  *  bounds a keyboard rather than an adversary.
  *
- *  THE NUMBER LIVES IN `api/rails.ts` because it is no longer only this endpoint's business:
+ *  THE NUMBER LIVES IN `src/rails.ts` because it is no longer only this endpoint's business:
  *  every tend now also mints a short link, so the two endpoints' ceilings are in series and
  *  this one is deliberately the tighter of the pair. See that file. */
 const RATE_LIMIT = { requests: GARDENER_RAIL.requests, windowMs: RAIL_WINDOW_MS }

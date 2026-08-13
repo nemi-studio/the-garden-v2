@@ -1,5 +1,5 @@
 /**
- * api/rails.ts — THE ONE PLACE THE TWO ENDPOINTS' CEILINGS ARE COMPARED.
+ * src/rails.ts — THE ONE PLACE THE TWO ENDPOINTS' CEILINGS ARE COMPARED.
  *
  * `api/garden.ts` and `api/link.ts` each defend something different — a bill and a store —
  * and until 2026-08-13 their numbers had nothing to say to each other, because the acts had
@@ -23,6 +23,23 @@
  * The two endpoints stay uncoupled: neither imports the other, so the link function does not
  * carry the prompt and the gardener function does not carry the store dialect. What they
  * share is this file, which holds numbers and nothing else — no fetch, no env, no secret.
+ *
+ * ── AND IT LIVES UNDER `src/`, WHICH IS NOT A TIDINESS DECISION ──────────────
+ * It was `api/rails.ts` for about an hour, and that hour was a production incident: both
+ * server surfaces returned FUNCTION_INVOCATION_FAILED and every tend and every mint on
+ * garden.nemi.studio failed.
+ *
+ *     Cannot find module '/var/task/api/rails.ts' imported from /var/task/api/garden.js
+ *
+ * EVERY file under `api/` is compiled as its own function entrypoint. A sibling import keeps
+ * its `.ts` extension into the emitted `.js`, and there is no `.ts` file in the lambda to
+ * resolve it to. Imports of `../src/**.ts` are traced and bundled, which is why `api/link.ts`
+ * has always been able to import `../src/world/share.ts` and could never have imported a
+ * neighbour.
+ *
+ * So the rule, and `tests/endpoint.test.ts` now asserts it rather than trusting it:
+ *
+ *     `api/` HOLDS ENTRYPOINTS. ANYTHING TWO OF THEM SHARE LIVES UNDER `src/`.
  */
 
 /**
@@ -49,12 +66,12 @@ export const GARDENER_RAIL = {
  * rails fire together — and "together" is not "the gardener first". The margin has to cover
  * the mints that are NOT tends:
  *
- *   · **Copy link.** Still mints, still idempotent, and pressed by hand as many times as
+ *   · **Share.** Still mints, still idempotent, and pressed by hand as many times as
  *     somebody likes. It is the only unbounded source.
  *   · **A refused sentence costs a gardener call and no mint**, which pushes the other way
  *     and is why the margin does not need to be large.
  *
- * Four is chosen against the first of those: it leaves a person three Copy links for every
+ * Four is chosen against the first of those: it leaves a person three Shares for every
  * sentence they are allowed to say before the mint rail is even reachable, and a mint is a
  * store write with no model behind it, so the headroom costs a fraction of a cent rather
  * than a model call.

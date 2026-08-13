@@ -438,7 +438,7 @@ const specimen = bar({
     label: 'A specimen garden',
     entries: [
       { kind: 'header', text: 'A specimen garden' },
-      { text: 'Copy link', icon: 'share', onSelect: () => toast({ text: 'Link copied.', tone: 'positive' }) },
+      { text: 'Share', icon: 'share', onSelect: () => toast({ text: 'Link copied.', tone: 'positive' }) },
       { text: 'Export', icon: 'download', onSelect: prints.open },
       { text: 'New garden', icon: 'rotate-ccw', onSelect: () => toast({ text: 'A new garden would grow here.' }) },
     ],

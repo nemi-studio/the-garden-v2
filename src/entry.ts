@@ -211,7 +211,7 @@ export function isShortLinkPath(pathname: string = location.pathname): boolean {
  * Write the garden into the address bar as `/g/<id>`, every time it changes.
  *
  * The rule this replaces put the fragment there and left it: three hundred characters, in
- * the bar, for the whole of a visit, and a short id only if somebody pressed Copy link. The
+ * the bar, for the whole of a visit, and a short id only if somebody pressed the share button. The
  * fragment was right about WHAT to say and wrong about how to say it — nobody wants that in
  * front of a picture, and by the time you press Copy link the tidy version arrives too late
  * to be the thing you were looking at.
@@ -232,7 +232,7 @@ export function isShortLinkPath(pathname: string = location.pathname): boolean {
  * Every write is stamped with an epoch. A mint that lands after the garden has changed again
  * is DISCARDED rather than written, because the URL naming the world you were in a moment
  * ago is the failure this whole surface exists to avoid — a URL that names the old world is
- * not a stale cache, it is a wrong answer, and it would be handed out by the Copy link
+ * not a stale cache, it is a wrong answer, and it would be handed out by the Share
  * button that sits ten pixels away.
  *
  * ── FAILURE IS A LONGER URL, SILENTLY ────────────────────────────────────────
@@ -244,7 +244,7 @@ export function isShortLinkPath(pathname: string = location.pathname): boolean {
 
 /** Bumped by every write. A late mint compares against it and stays quiet if it lost. */
 let addressEpoch = 0
-/** The mint in flight, so `Copy link` can let it settle rather than race it. */
+/** The mint in flight, so Share can let it settle rather than race it. */
 let addressSettled: Promise<void> = Promise.resolve()
 
 /** Where the bar currently points, as much of it as composing a new address needs. */

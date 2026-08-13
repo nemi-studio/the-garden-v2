@@ -645,3 +645,48 @@ test('every response is JSON, no-store, and one of exactly two shapes', async ()
     }
   }
 })
+
+/**
+ * ── `api/` HOLDS ENTRYPOINTS, AND ENTRYPOINTS CANNOT IMPORT EACH OTHER ──────
+ *
+ * A production incident, 2026-08-13: `api/garden.ts` and `api/link.ts` were given a shared
+ * `api/rails.ts` to hold the ceilings they are ordered against. Every gate in this project
+ * was green — typecheck, 181 tests, the build, the live address-bar check — and BOTH server
+ * surfaces returned FUNCTION_INVOCATION_FAILED the moment they were deployed:
+ *
+ *     Cannot find module '/var/task/api/rails.ts' imported from /var/task/api/garden.js
+ *
+ * Every file under `api/` is compiled as its own function entrypoint. A sibling import keeps
+ * its `.ts` extension into the emitted `.js` and there is nothing in the lambda to resolve it
+ * to. `../src/**.ts` imports are traced and bundled, which is why the endpoints have always
+ * been able to import the codec and the validator.
+ *
+ * Nothing local could see it: `tsc` resolves the file, `node --test` imports it, and Vite
+ * never builds the functions at all. The only instrument that could have caught it was a
+ * deploy — so this is the cheap stand-in, and it is a rule about the FILESYSTEM rather than
+ * about types, which is why it reads the sources rather than importing them.
+ */
+test('no endpoint imports a neighbour — api/ holds entrypoints, src/ holds what they share', async () => {
+  const { readdir, readFile } = await import('node:fs/promises')
+  const { join, dirname } = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const api = join(dirname(fileURLToPath(import.meta.url)), '..', 'api')
+
+  const files = (await readdir(api)).filter((f) => f.endsWith('.ts'))
+  assert.ok(files.length > 0, 'no endpoints found — this test is measuring nothing')
+
+  const offenders: string[] = []
+  for (const f of files) {
+    const src = await readFile(join(api, f), 'utf8')
+    for (const m of src.matchAll(/^\s*import\s[^'"]*['"](\.\/[^'"]+)['"]/gm)) {
+      offenders.push(`api/${f} imports ${m[1]}`)
+    }
+  }
+  assert.deepEqual(
+    offenders,
+    [],
+    'a sibling import inside api/ builds locally and dies on deploy with ERR_MODULE_NOT_FOUND.\n' +
+      'Move the shared module under src/ and import it as ../src/…\n' +
+      offenders.join('\n'),
+  )
+})

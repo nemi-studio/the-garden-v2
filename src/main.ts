@@ -446,7 +446,7 @@ async function gardenFromShortLink(pathname: string): Promise<{ result: EntryRes
     return {
       reason:
         'No garden lives at that link.\n\n' +
-        'Short links are made when somebody presses Copy link. This one was never\n' +
+        'A garden gets a short link when it is grown or changed. This one was never\n' +
         'made, or was copied down wrong.',
     }
   }
@@ -483,7 +483,7 @@ async function gardenFromShortLink(pathname: string): Promise<{ result: EntryRes
  * find out about.
  *
  * Since the bar is always short (`writeAddress`), there is nothing left to prefer. The bar is
- * the garden's address, Copy link copies it, and the two cannot drift because there is only
+ * the garden's address, Share copies it, and the two cannot drift because there is only
  * one of them.
  *
  * ── THE TWO CASES IT STILL HAS TO HANDLE ─────────────────────────────────────
@@ -494,7 +494,7 @@ async function gardenFromShortLink(pathname: string): Promise<{ result: EntryRes
  *   · **A bare bar on a fresh visit.** Nothing has changed yet, so nothing has been written
  *     and `location.href` is `garden.nemi.studio`, which is a lovely address and not this
  *     garden. So the payload comes from the WORLD rather than from the URL, and the garden
- *     gets written into the bar on the way past — pressing Copy link is a moment where being
+ *     gets written into the bar on the way past — pressing Share is a moment where being
  *     handed a nameless URL would be indefensible.
  *
  * The privacy trade is real and is stated where it belongs — `api/link.ts` and GARDENER.md
@@ -600,7 +600,7 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
   let bar: { setMenu: (label: string, entries: readonly MenuEntry[]) => void } | null = null
   const menuFor = (): readonly MenuEntry[] => [
     { kind: 'header', text: world().schema.title },
-    { text: 'Copy link', icon: 'share', onSelect: () => void copyLink() },
+    { text: 'Share', icon: 'share', onSelect: () => void copyLink() },
     { text: 'Export', icon: 'download', onSelect: () => prints.open() },
     { text: 'New garden', icon: 'rotate-ccw', onSelect: newGarden },
   ]
@@ -689,7 +689,7 @@ async function boot(): Promise<void> {
     const sel = selectionFor(short.result, 'shared')
     setWorld(sel.world)
     // The bar already says `/g/<id>` and stays saying it — this garden IS that id until it
-    // changes. Recording the pair is what lets Copy link answer without re-reading the URL.
+    // changes. Recording the pair is what lets Share answer without re-reading the URL.
     currentGarden = short.result.garden
     report(sel)
     dismissEntry({ instant: true })
@@ -743,7 +743,7 @@ async function boot(): Promise<void> {
   //
   // Nothing is stored either, and that is the part worth saying out loud: a visit that
   // arrives, looks, and leaves without touching anything sends the garden to no one. Minting
-  // begins at the first CHANGE — the first sentence, or a deliberate Copy link — which is a
+  // begins at the first CHANGE — the first sentence, or a deliberate Share — which is a
   // narrower door than "every visit" and is the door GARDENER.md §1.0 now describes.
   if (dev) installDevSwitcher()
   const first = firstGarden()

@@ -50,7 +50,7 @@
  * takes a command array as JSON over HTTPS, so this file needs `fetch` and nothing else.
  */
 
-import { MINT_RAIL, RAIL_WINDOW_MS } from './rails.ts'
+import { MINT_RAIL, RAIL_WINDOW_MS } from '../src/rails.ts'
 import { decodeGarden, SHORT_ID_CHARS, shortIdFor } from '../src/world/share.ts'
 
 /** Runs on Vercel's default runtime (Node, Fluid Compute), as `api/garden.ts` does and for
@@ -71,7 +71,7 @@ import { decodeGarden, SHORT_ID_CHARS, shortIdFor } from '../src/world/share.ts'
 // ── AND SINCE 2026-08-13 THEY ARE ORDERED, NOT MERELY DIFFERENT ───────────────
 // A mint is no longer an occasional act. Every change to a garden mints one, so a person
 // playing normally is making one of each per sentence and the two rails are in series. The
-// numbers therefore come from `api/rails.ts`, which derives these from the gardener's by an
+// numbers therefore come from `src/rails.ts`, which derives these from the gardener's by an
 // explicit multiple — so a person who is still allowed to speak to their garden always has
 // an address bar that can keep up with it, and neither file can be retuned into a state
 // where this one bites first.
