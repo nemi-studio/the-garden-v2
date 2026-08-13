@@ -23,6 +23,17 @@
   gap: var(--gd-space-2);
 }
 
+/**
+ * `display: flex` above beats the user agent's `[hidden] { display: none }`, so until this
+ * rule existed EVERY field in the system was un-hideable by the standard attribute — a
+ * surface that set `el.hidden = true` got a field that stayed exactly where it was, with no
+ * error and nothing in the console. Found by the export panel's Film section, which hides
+ * the radius for a walk.
+ */
+.gd-field[hidden] {
+  display: none;
+}
+
 .gd-field__label {
   font-family: var(--gd-font-ui);
   font-size: var(--gd-text-sm);

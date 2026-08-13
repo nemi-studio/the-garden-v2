@@ -398,6 +398,8 @@ const prints = exportPanel({
   // things a section can say afterwards.
   still: async (o) => `Saved a ${o.scale}× still${o.grain ? ' with still grain' : ''}.`,
   plate: async () => null,
+  film: async (o) =>
+    o.shot === 'walk' ? `Saved a ${o.seconds}s walk at 30 fps.` : `Saved a ${o.seconds}s ${o.radius} orbit at 30 fps.`,
   field: async () => {
     throw new Error('Nothing to screen — the gallery has no world in it.')
   },

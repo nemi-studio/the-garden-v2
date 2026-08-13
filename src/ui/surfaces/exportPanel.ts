@@ -36,17 +36,23 @@ import { icon, type IconName } from '../icons.ts'
 import './exportPanel.css'
 import {
   CONTOURS,
+  DURATIONS,
   INKS,
   PITCHES,
+  RADII,
   SCALES,
+  SHOTS,
   SUBJECTS,
   TEXTURES,
   VIEWS,
   type Contour,
   type FieldInk,
   type FieldOptions,
+  type FilmOptions,
   type Pitch,
   type PlateOptions,
+  type Radius,
+  type Shot,
   type StillOptions,
   type Subject,
   type Texture,
@@ -68,6 +74,7 @@ export interface ExportPanelOptions {
   readonly still: Producer<StillOptions>
   readonly plate: Producer<PlateOptions>
   readonly field: Producer<FieldOptions>
+  readonly film: Producer<FilmOptions>
   /** Fired after it closes, however it closed. Where the caller takes the pointer back. */
   readonly onClose?: () => void
 }
@@ -186,7 +193,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
 
   const field = section(
     'Field',
-    'pen-tool',
+    'grid-dots',
     { text: 'Download', icon: 'zap' },
     [fieldPitch.el, fieldInk.el, fieldTexture.el, wrap(fieldStamp.el)],
     () =>
@@ -198,10 +205,45 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
       }),
   )
 
+  /* ── FILM ──────────────────────────────────────────────────────────────── */
+
+  const filmRadius = select<Radius>({ label: 'Radius', options: RADII, value: 'medium' })
+  const filmSeconds = select({ label: 'Length', options: DURATIONS, value: '20' })
+
+  /**
+   * A WALK HAS NO RADIUS, so the control is not there for a walk.
+   *
+   * Hidden rather than disabled, and that is the design system's answer rather than a
+   * shortcut: `select()` has no disabled state to set, and inventing one here would be a
+   * component's worth of behaviour living in a surface. A control that does not apply is
+   * better absent than present and inert — nobody has to work out why it will not take.
+   */
+  const filmShot = select<Shot>({
+    label: 'Shot',
+    options: SHOTS,
+    value: 'grand',
+    onChange: (v) => {
+      filmRadius.el.hidden = v === 'walk'
+    },
+  })
+
+  const film = section(
+    'Film',
+    'video',
+    { text: 'Record', icon: 'video' },
+    [filmShot.el, filmRadius.el, filmSeconds.el],
+    () =>
+      options.film({
+        shot: filmShot.value ?? 'grand',
+        radius: filmRadius.value ?? 'medium',
+        seconds: Number(filmSeconds.value ?? '20'),
+      }),
+  )
+
   const view: DialogHandle = dialog({
     title: 'Export',
     register: 'instrument',
-    body: [still, plate, field],
+    body: [still, plate, field, film],
     // The world stays visible and keeps moving. Same decision the welcome makes, for the
     // same reason: the thing you are exporting is behind this panel, and covering it up to
     // ask about it would be asking about something you cannot see.

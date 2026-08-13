@@ -106,3 +106,46 @@ export const CONTOURS: readonly Choice<Contour>[] = [
   { value: 'construction', text: 'Construction' },
   { value: 'hatched', text: 'Hatched' },
 ]
+
+/* ── FILM ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * THE FOURTH PRINT, and the only one that is not a single moment.
+ *
+ * The panel offers NAMED PLACES and NAMED RADII rather than coordinates and numbers, and
+ * that is the same rule the plate's subjects follow: a coordinate stops framing its subject
+ * the moment the seed changes, and a radius in metres means one thing about a grand tree and
+ * another about the patch of meadow you happen to be standing in. `tools/film.mjs` takes the
+ * numbers, because a tool is where precision belongs.
+ *
+ * FACING IS NOT A CONTROL. A walk takes the direction you are already looking — the one
+ * thing the panel can read for free and the one thing nobody wants to type in degrees.
+ */
+export type Shot = 'orbit' | 'grand' | 'walk'
+export type Radius = 'close' | 'medium' | 'wide'
+
+export interface FilmOptions {
+  readonly shot: Shot
+  /** Seconds of film. The frame rate is fixed at 30 — it has to divide 60. */
+  readonly seconds: number
+  /** Orbits only. A walk has no radius, and the panel disables it rather than pretending. */
+  readonly radius: Radius
+}
+
+export const SHOTS: readonly Choice<Shot>[] = [
+  { value: 'orbit', text: 'Orbit — here' },
+  { value: 'grand', text: 'Orbit — grand tree' },
+  { value: 'walk', text: 'Walk' },
+]
+
+export const RADII: readonly Choice<Radius>[] = [
+  { value: 'close', text: 'Close' },
+  { value: 'medium', text: 'Medium' },
+  { value: 'wide', text: 'Wide' },
+]
+
+export const DURATIONS: readonly Choice<string>[] = [
+  { value: '10', text: '10 s' },
+  { value: '20', text: '20 s' },
+  { value: '30', text: '30 s' },
+]

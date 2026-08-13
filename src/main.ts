@@ -72,6 +72,7 @@ import type { MenuEntry } from './ui/components/menu.ts'
 import { download } from './export/print.ts'
 import { still } from './export/still.ts'
 import { field } from './export/field.ts'
+import { film } from './export/film.ts'
 import { plate } from './export/plate.ts'
 import type { Provenance } from './export/sheet.ts'
 import { ENTRY_SCHEMA } from './world/schema'
@@ -589,6 +590,20 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
       download(await field(engine, provenance(), options))
       return null
     },
+    /**
+     * A FILM TAKES AS LONG AS IT IS LONG, and that is the one export where the panel's quiet
+     * line has something worth saying. It reports the length it got and, when the machine
+     * could not keep up, how far behind it fell — because a film that quietly ran slow is a
+     * film somebody would only discover was wrong after sharing it.
+     */
+    film: async (options) => {
+      const made = await film(engine, provenance(), options)
+      download(made)
+      const size = `${(made.blob.size / 1024 / 1024).toFixed(1)} MB`
+      return made.late > 0
+        ? `Saved ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`
+        : `Saved ${made.seconds}s at 30 fps (${size}).`
+    },
     onClose: () => engine.canvas.focus(),
   })
 
@@ -598,8 +613,11 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
   // renamed — which happens whenever it is tended. `setMenu` is the whole reason the bar
   // returns a handle at all.
   let bar: { setMenu: (label: string, entries: readonly MenuEntry[]) => void } | null = null
+  // ACTIONS AND NOTHING ELSE. The garden's name used to head this list; it is a sentence, it
+  // needed truncating to stop it setting the menu's width, and it was the one row here that
+  // was not a thing you could do. The name still reaches a screen reader as the menu's
+  // accessible label, which is where a name belongs.
   const menuFor = (): readonly MenuEntry[] => [
-    { kind: 'header', text: world().schema.title },
     { text: 'Share', icon: 'share', onSelect: () => void copyLink() },
     { text: 'Export', icon: 'download', onSelect: () => prints.open() },
     { text: 'New garden', icon: 'rotate-ccw', onSelect: newGarden },
