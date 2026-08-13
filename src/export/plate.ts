@@ -28,14 +28,8 @@ import type { Engine } from '../engine'
 import { heightFor } from '../world/terrain'
 import { harvest, type Ball, type Dab, type Harvest, type Tube } from './harvest.ts'
 import { PLOTTER } from './inks.ts'
-import {
-  colophonOf,
-  filenameFor,
-  readyForPrint,
-  sheetFor,
-  titleOf,
-  type Provenance,
-} from './sheet.ts'
+import { colophonOf, filenameFor, readyForPrint, titleOf, type Provenance } from './sheet.ts'
+import { stampFor, stampSvg } from './stamp.ts'
 import { toSvg, type Print } from './print.ts'
 import type { PlateOptions, Subject, View } from './options.ts'
 
@@ -598,51 +592,54 @@ function document_(
   options: PlateOptions,
   fit: number,
 ): string {
-  // One clock reading for the whole document: the colophon and the `<desc>` are the same
-  // sentence, and a print pulled across midnight should not disagree with itself.
+  // One clock reading for the whole document: the bar and the `<desc>` are the same sentence,
+  // and a print pulled across midnight should not disagree with itself.
   const now = new Date()
-  const sheet = sheetFor(imageW, imageH, provenance, now)
-  const titleLines = sheet.title
-    .map(
-      (l) =>
-        `<text x="${n(sheet.titleX)}" y="${n(l.y)}" font-family="${sheet.uiFace}"` +
-        ` font-size="${sheet.titleSize}" font-weight="600" fill="${PLOTTER.ink}">${esc(l.text)}</text>`,
-    )
-    .join('\n  ')
+  const stamp = stampFor(imageW, provenance, now, options.timestamp)
+  const height = imageH + stamp.height
 
-  // The scale is a fact about a measured drawing and belongs on it. One metre, in the
-  // drawing's own units, beside the colophon.
+  /**
+   * ── THE SCALE BAR STAYED, ITS LABEL DID NOT (2026-08-13) ─────────────────
+   *
+   * The review is "the graphic and nothing else", and a `1 m` set in mono is text on a
+   * drawing. But a measured orthographic study with no scale on it is not a tidier drawing,
+   * it is a drawing that has stopped being measured — the whole reason this export is not a
+   * photograph is that two trees of the same height are the same height on the sheet, and
+   * nothing says how tall either is once the label is gone.
+   *
+   * A bar with serifs is a GRAPHIC and it is the one every measured drawing carries, so it
+   * stays and the words come off. What it is worth is written into `<desc>`, which is
+   * metadata rather than ink: an editor and a screen reader can both tell you the bar is one
+   * metre, and nothing is printed.
+   */
   const metre = fit
-  const barY = sheet.colophonY - sheet.colophonSize * 2.6
-  const serif = sheet.colophonSize * 0.42
+  const barY = imageH - imageW * 0.02
+  const serif = imageW * 0.006
   const scaleBar =
-    metre > sheet.colophonSize * 0.5 && metre < imageW * 0.5
+    metre > imageW * 0.01 && metre < imageW * 0.5
       ? `<g stroke="${PLOTTER.quiet}" stroke-width="${n(imageW * PEN.construction)}">` +
-        `<line x1="${n(sheet.imageX)}" y1="${n(barY)}" x2="${n(sheet.imageX + metre)}" y2="${n(barY)}"/>` +
-        `<line x1="${n(sheet.imageX)}" y1="${n(barY - serif)}" x2="${n(sheet.imageX)}" y2="${n(barY + serif)}"/>` +
-        `<line x1="${n(sheet.imageX + metre)}" y1="${n(barY - serif)}" x2="${n(sheet.imageX + metre)}" y2="${n(barY + serif)}"/>` +
-        `</g>` +
-        `<text x="${n(sheet.imageX + metre + sheet.colophonSize)}" y="${n(barY + sheet.colophonSize * 0.36)}"` +
-        ` font-family="${sheet.monoFace}" font-size="${sheet.colophonSize}" fill="${PLOTTER.quiet}">1 m</text>`
+        `<line x1="${n(imageW * 0.02)}" y1="${n(barY)}" x2="${n(imageW * 0.02 + metre)}" y2="${n(barY)}"/>` +
+        `<line x1="${n(imageW * 0.02)}" y1="${n(barY - serif)}" x2="${n(imageW * 0.02)}" y2="${n(barY + serif)}"/>` +
+        `<line x1="${n(imageW * 0.02 + metre)}" y1="${n(barY - serif)}" x2="${n(imageW * 0.02 + metre)}" y2="${n(barY + serif)}"/>` +
+        `</g>`
       : ''
 
   const study = `${options.subject} · ${options.view.replace('three-quarter', '3/4')} · ${options.contour}`
 
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${sheet.width}" height="${sheet.height}"` +
-    ` viewBox="0 0 ${sheet.width} ${sheet.height}">\n` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${imageW}" height="${height}"` +
+    ` viewBox="0 0 ${imageW} ${height}">\n` +
+    // Metadata, not ink. Everything the sheet used to print is still recorded here, so a
+    // stripped drawing is not an anonymous one — it is one that keeps its provenance out of
+    // the picture.
     `  <title>${esc(titleOf(provenance))}</title>\n` +
-    `  <desc>${esc(colophonOf(provenance, now))}</desc>\n` +
-    `  <rect width="${sheet.width}" height="${sheet.height}" fill="${PLOTTER.paper}"/>\n` +
-    `  ${titleLines}\n` +
-    `  <g transform="translate(${sheet.imageX} ${sheet.imageY})" stroke-linecap="round">\n` +
+    `  <desc>${esc(`${colophonOf(provenance, now)}  ·  ${study}${scaleBar ? '  ·  scale bar = 1 m' : ''}`)}</desc>\n` +
+    `  <rect width="${imageW}" height="${imageH}" fill="${PLOTTER.paper}"/>\n` +
+    `  <g stroke-linecap="round">\n` +
     `    ${pen.out.join('\n    ')}\n` +
     `  </g>\n` +
     `  ${scaleBar}\n` +
-    `  <text x="${n(sheet.colophonX)}" y="${n(sheet.colophonY)}" font-family="${sheet.monoFace}"` +
-    ` font-size="${sheet.colophonSize}" fill="${PLOTTER.quiet}">${esc(sheet.colophon)}</text>\n` +
-    `  <text x="${n(sheet.width - sheet.colophonX)}" y="${n(sheet.colophonY)}" text-anchor="end"` +
-    ` font-family="${sheet.monoFace}" font-size="${sheet.colophonSize}" fill="${PLOTTER.quiet}">${esc(study)}</text>\n` +
+    `  ${stampSvg(stamp, 0, imageH, imageW)}\n` +
     `</svg>\n`
   )
 }

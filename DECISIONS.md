@@ -1,5 +1,150 @@
 # DECISIONS — the v2 build
 
+## EXPORT REWORK — the export is the image (2026-08-13)
+
+Calvin's pre-launch review. One rule across all three prints, and it retired a document this
+project liked: every export left on a SHEET — the sentence set large at the top, a colophon in
+small mono at the bottom, margins of paper around the picture. It was a good document and it
+is the wrong object. **Furniture baked into a picture is furniture nobody can take off**, and
+what a person wants out of this is the picture.
+
+`sheet.ts`'s layout is deleted rather than left unreferenced — `sheetFor`, `drawFurniture` and
+the wrapping that fed them. A layout nothing draws is a layout that is wrong the first time
+anybody reads it again. What survives is the two sentences a print can carry and the filename.
+
+### The timestamp bar, and the one property that makes it free
+
+Off by default, all three prints. On: a black bar in JetBrains Mono **appended beneath the
+frame, never over it**. That distinction is the whole of it — an overlay costs pixels of the
+picture and cannot be removed afterwards; a bar below costs nothing you wanted and crops off
+in one gesture.
+
+Measured: the still is 6400×4000 without it and 6400×4166 with it, and the **frame's bytes
+are identical** across the pair. So the checkbox is a free choice rather than two different
+pictures.
+
+**The bar is monospace for two reasons and the second one earned its keep.** The first is that
+it is the instrument voice. The second is that a monospace line's width is a multiplication —
+so `stampFor` fits the line with arithmetic and no `TextMetrics`, which is why it is testable
+without a browser and why it fits identically on a canvas still and an SVG field. The first
+version had no fit at all and ran its line off the right edge of a 2,400-unit print; that is
+now `tests/export.test.ts`'s longest test.
+
+### The field leaves as SVG, at full fidelity — the numbers say it is workable
+
+It was a PNG, which is a picture of a halftone rather than a halftone. The dots are the only
+thing in the print and they are circles with known centres and radii; nothing here ever
+needed rasterising.
+
+Measured on the shipped garden at 1600×1000, dpr 2:
+
+| ruling | dots | objects | file |
+|---|---|---|---|
+| fine (pitch 4) | 261,435 | 261,438 | **11.10 MB** |
+| medium (pitch 6) | 116,290 | 116,293 | **4.94 MB** |
+| coarse (pitch 10) | 42,175 | 42,178 | **1.79 MB** |
+
+**Nothing is degraded to get there.** One `<circle>` per dot, because "edit it as vectors"
+means the dots are objects — selectable one at a time. Every cheaper encoding gives that up: a
+single `<path>` of arcs is one object with a hundred thousand subpaths, `<use>` against a unit
+circle halves the bytes and puts every dot behind a symbol reference, a `<pattern>` is not a
+drawing of this garden at all. Coordinates are rounded to two decimals — a hundredth of a
+print pixel, below any plotter or eye, and worth about a fifth of the file.
+
+The honest caveat is that **fine is large**: a quarter-million objects is past where Illustrator
+stays comfortable, though well inside what it will open. Medium is the one to reach for, and
+after the ruling change below it is what fine used to be.
+
+### The rulings moved down one step
+
+They were `6 / 10 / 16`, and Calvin's reading was that only the finest held detail. Fair: a
+16-unit cell is 150 dots across the whole picture. The instruction fixes the middle exactly —
+**the medium is today's finest** — so `4 / 6 / 10`. The new fine is 600 dots across, which is
+where the near grass starts to resolve as grass; the new coarse is the old medium.
+
+### The plate keeps its scale bar and loses its label
+
+"The graphic and nothing else" would take the `1 m` off, and a measured orthographic study
+with no scale on it has stopped being measured — the whole reason it is not a photograph is
+that two trees of the same height are the same height on the sheet. So the bar with its serifs
+stays (it is a graphic, and it is the one every measured drawing carries) and the words come
+off. What it is worth goes into `<desc>` alongside the colophon and the study line: metadata
+an editor and a screen reader can both read, and no ink.
+
+### The instrument, and a guard that only knew about PNGs
+
+`tools/prints.mjs` pulls every print from a real page, writes it, and asserts the rule:
+**no `<text>` in a print that should carry none, and exactly one line in the bar.** The export
+path had no instrument at all before this — the only way anyone had looked at an export was to
+press the button and open the file.
+
+Writing the first non-raster into a lane found a latent bug in the write-guard:
+`destination()` tested `root.endsWith('.png')` to decide whether it had been handed a file or a
+directory, so a `.svg` destination was created AS a directory and the write failed `EISDIR`.
+The distinction was never about PNGs; it is `extname(root) === ''`.
+
+---
+
+## VIDEO — SCOPED, NOT BUILT (2026-08-13)
+
+Calvin asked for the shape before the build. This is the report; nothing below is implemented.
+
+### The capture path is already here, and it is the gate suite's
+
+Nothing needs inventing. `?harness=1` boots paused with the rAF driver detached, and
+`window.__garden` already exposes every door a recorder needs: `setPose`, `setInput` (the
+synthetic-movement door the profiler drives), `setTime`, `step(n)` at a fixed 1/60 s, and
+`capture()` which awaits GPU completion before reading the canvas.
+
+So a video is **the existing `capture.mjs` loop with a camera path instead of a pose**, and it
+inherits the property that matters: it is offline and deterministic, not a screen recording.
+The frame rate is decided by how many `step`s are between captures, never by how fast the
+machine is, so the same command produces the same film on any machine — and a 33 ms frame at
+1080p costs 140 ms to render without dropping one.
+
+`ffmpeg` is **not on this machine and is not a dependency this project has** (GARDENER §0.2
+holds runtime deps to `three`). The frames land as PNGs and the encode is a separate step; my
+recommendation is that the tool writes the frames and prints the exact `ffmpeg` command rather
+than shelling out to something that may not exist.
+
+### What it costs, measured
+
+Real numbers from this machine, walking forward, `capture()` per frame:
+
+| | ms/frame | mean PNG | 20 s at 30 fps |
+|---|---|---|---|
+| 1920×1080 (dpr 1) | **64 ms** | 3.79 MB | **~0.6 min · 2.2 GB** |
+| 3840×2160 (dpr 2) | **140 ms** | 9.15 MB | **~1.4 min · 5.4 GB** |
+
+The render is cheap; the PNGs are not. Frames are intermediate and deleted after the encode,
+so the GB figure is peak disk rather than a deliverable — an H.264 of that at a sane bitrate is
+tens of megabytes.
+
+**Quality trade-off: none in the picture.** It is the same renderer at the same DPR the stills
+use. The one real trade is TIME, and it is the good direction — the long dusk is 780 virtual
+seconds and a film of it is `setTime` stepping through them at whatever rate reads best, so 13
+minutes of world can be 20 seconds of film without speeding anything up or dropping a frame.
+
+### Recommended shape, for the greenlight
+
+- **20 seconds, 30 fps, 1080p** (600 frames, ~40 s to render). Long enough for the dusk to
+  visibly go, short enough to autoplay on a landing page and to sit in a post.
+- **The camera walks the entry pose's own sightline.** Start at `ENTRY_XZ` facing
+  `ENTRY_FACING` — the frame this lane just built, the grand tree small on the skyline with
+  the destination off its shoulder — and move slowly toward the tree, ending under it. That is
+  the one journey the world is composed around (LOOK §3: a destination you walk toward, a
+  landmark you walk under), and it means the film opens on exactly the frame a visitor opens on.
+- **Time runs the whole dusk**, `t` 0 → 780 across the 20 s, so the film is also the thing
+  the still can never show: the light going.
+- **No cuts, no text, no music.** Same rule as the prints.
+
+Two smaller calls I would want confirmed with the greenlight: whether it should **loop**
+(which needs the last frame to meet the first, so the walk would have to be a slow arc back
+rather than a straight approach), and whether you want a **silent 4K master** as well as the
+1080p — it is the same run at 140 ms/frame and 5.4 GB of scratch.
+
+---
+
 ## THE ADDRESS BAR IS ALWAYS SHORT (2026-08-13)
 
 Calvin's call: the bar should hold `/g/<id>` at all times, not only when somebody presses

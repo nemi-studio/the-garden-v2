@@ -140,16 +140,19 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
 
   const stillScale = select({ label: 'Resolution', options: SCALES, value: '2' })
   const stillGrain = checkbox({ label: 'Grain', checked: true })
+  // OFF, on all three. An export is the image; the bar is the exception somebody asks for.
+  const stillStamp = checkbox({ label: 'Timestamp', checked: false })
 
   const still = section(
     'Still',
     'camera',
     { text: 'Download', icon: 'download' },
-    [stillScale.el, wrap(stillGrain.el)],
+    [stillScale.el, wrap(stillGrain.el), wrap(stillStamp.el)],
     () =>
       options.still({
         scale: Number(stillScale.value ?? '2'),
         grain: stillGrain.control.checked,
+        timestamp: stillStamp.control.checked,
       }),
   )
 
@@ -158,17 +161,19 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   const plateSubject = select<Subject>({ label: 'Plate name', options: SUBJECTS, value: 'grand' })
   const plateView = select<View>({ label: 'View', options: VIEWS, value: 'three-quarter' })
   const plateContour = select<Contour>({ label: 'Contour', options: CONTOURS, value: 'outline' })
+  const plateStamp = checkbox({ label: 'Timestamp', checked: false })
 
   const plate = section(
     'Plate',
     'pen-tool',
     { text: 'Download', icon: 'zap' },
-    [plateSubject.el, plateView.el, plateContour.el],
+    [plateSubject.el, plateView.el, plateContour.el, wrap(plateStamp.el)],
     () =>
       options.plate({
         subject: plateSubject.value ?? 'grand',
         view: plateView.value ?? 'three-quarter',
         contour: plateContour.value ?? 'outline',
+        timestamp: plateStamp.control.checked,
       }),
   )
 
@@ -177,17 +182,19 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   const fieldPitch = select<Pitch>({ label: 'Pitch', options: PITCHES, value: 'fine' })
   const fieldInk = select<FieldInk>({ label: 'Ink', options: INKS, value: 'cobalt' })
   const fieldTexture = select<Texture>({ label: 'Texture', options: TEXTURES, value: 'weave' })
+  const fieldStamp = checkbox({ label: 'Timestamp', checked: false })
 
   const field = section(
     'Field',
     'pen-tool',
     { text: 'Download', icon: 'zap' },
-    [fieldPitch.el, fieldInk.el, fieldTexture.el],
+    [fieldPitch.el, fieldInk.el, fieldTexture.el, wrap(fieldStamp.el)],
     () =>
       options.field({
         pitch: fieldPitch.value ?? 'fine',
         ink: fieldInk.value ?? 'cobalt',
         texture: fieldTexture.value ?? 'weave',
+        timestamp: fieldStamp.control.checked,
       }),
   )
 

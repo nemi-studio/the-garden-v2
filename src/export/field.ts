@@ -23,24 +23,49 @@
  * The picture is laid out at a fixed width whatever the window was, so "fine" is the same
  * ruling on a laptop and on a large display. A pitch measured in screen pixels would mean a
  * different print on every machine, which is the one thing a named ruling must not do.
+ *
+ * ── IT LEAVES AS SVG (pre-launch review, 2026-08-13) ─────────────────────────
+ * It was a PNG, which was a picture of a halftone rather than a halftone. The dots are the
+ * only thing in this print and they are circles with known centres and known radii — there
+ * was never anything here that needed rasterising, and Calvin needs to edit them. So the
+ * frame is still measured to a raster (that is what a screen IS — a measurement of a
+ * photograph), and what leaves is the geometry that measurement produced.
+ *
+ * The text left with the raster. The graphic and nothing else; details go under the picture
+ * on the timestamp bar or not at all (`stamp.ts`).
  */
 
 import type { Engine } from '../engine'
 import { grabFrame } from './frame.ts'
-import { FIELD_QUIET_ALPHA, fieldStock } from './inks.ts'
+import { fieldStock } from './inks.ts'
 import type { FieldOptions, Pitch } from './options.ts'
-import { drawFurniture, filenameFor, readyForPrint, sheetFor, type Provenance } from './sheet.ts'
-import { toPng, type Print } from './print.ts'
+import { filenameFor, readyForPrint, type Provenance } from './sheet.ts'
+import { stampFor, stampSvg } from './stamp.ts'
+import { toSvg, type Print } from './print.ts'
 
 /** The picture's width on the sheet, in print pixels. Every ruling below is against this. */
 const PRINT_WIDTH = 2400
 
-/** Cell size, in print pixels. Three rulings and no fourth — a named ruling is a decision,
- *  and a slider is the absence of one. */
+/**
+ * Cell size, in print pixels. Three rulings and no fourth — a named ruling is a decision, and
+ * a slider is the absence of one.
+ *
+ * ── SHIFTED FINER, 2026-08-13 ────────────────────────────────────────────────
+ * They were `6 / 10 / 16`, and Calvin's reading of the three prints was that only the finest
+ * held any detail: at 10 the grass is gone and at 16 the trees are. That is a fair
+ * description of what a 2,400-wide print does at those rulings — a 16-unit cell is 150 dots
+ * across the whole picture, which is a poster of a horizon rather than a print of a garden.
+ *
+ * So the whole range moved down one step, and the instruction fixes the middle exactly:
+ * **the medium is today's finest.** The new fine is a genuinely fine screen — 600 dots
+ * across, which is where the near grass starts to resolve as grass — and the new coarse is
+ * the old medium, kept because a coarse ruling is a legitimate thing to want and it is now
+ * the coarsest anybody would choose rather than the middle of the road.
+ */
 const PITCH: Readonly<Record<Pitch, number>> = {
-  fine: 6,
-  medium: 10,
-  coarse: 16,
+  fine: 4,
+  medium: 6,
+  coarse: 10,
 }
 
 /**
@@ -173,35 +198,37 @@ export async function field(
   frame.image.close()
   const data = cellCtx.getImageData(0, 0, cols, rows).data
 
-  const sheet = sheetFor(printW, printH, provenance, new Date())
   const stock = fieldStock(options.ink)
-
-  const out = document.createElement('canvas')
-  out.width = sheet.width
-  out.height = sheet.height
-  const ctx = out.getContext('2d')
-  if (!ctx) throw new Error('This browser would not give the export a 2D canvas.')
-
-  drawFurniture(ctx, sheet, stock, FIELD_QUIET_ALPHA)
-
-  // The picture is clipped to its box, so a dot near the edge is cut by the frame rather
-  // than sprayed into the margin.
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(sheet.imageX, sheet.imageY, sheet.imageW, sheet.imageH)
-  ctx.clip()
-  ctx.fillStyle = stock.ink
+  const stamp = stampFor(printW, provenance, new Date(), options.timestamp)
 
   const seed = seedNumber(provenance.seed)
   const maxR = (pitch * FILL) / 2
   const response = responseFor(data)
 
-  // Dots are accumulated into one path and filled in batches. A fill per dot is a state
-  // change per dot, and a fine ruling is a hundred thousand of them.
-  const BATCH = 4096
-  let inPath = 0
-  ctx.beginPath()
-
+  /**
+   * ── ONE `<circle>` PER DOT, AND WHY IT IS WORTH THE BYTES ────────────────
+   *
+   * The brief is that Calvin needs to edit this as vectors, and "as vectors" means the dots
+   * are OBJECTS: selectable, movable, deletable, one at a time. Every cheaper encoding
+   * available here gives that up —
+   *
+   *   · one `<path>` of arcs is a single object with a hundred thousand subpaths, which an
+   *     editor will happily open and will not let you touch one dot of;
+   *   · `<use>` against a unit circle halves the bytes and puts every dot behind a symbol
+   *     reference, so editing one means breaking the link first;
+   *   · a `<pattern>` is not a drawing of this garden at all.
+   *
+   * So it is circles, with the coordinates rounded to two decimals — at a 2,400-unit print
+   * that is a hundredth of a print pixel, far below any plotter's or any eye's resolution,
+   * and it is worth roughly a fifth of the file. The measured counts and sizes are in
+   * DECISIONS; the short version is that the finest ruling is the only one that is genuinely
+   * large, and it is large in the way a vector file is allowed to be.
+   *
+   * The dots are emitted in ROW ORDER inside one group, so a selection rectangle in an
+   * editor picks up a contiguous band of the picture rather than a scatter — which is what
+   * makes "edit it as vectors" mean something rather than merely be true.
+   */
+  const dots: string[] = []
   for (let row = 0; row < rows; row++) {
     const offset = options.texture === 'weave' && row % 2 === 1 ? pitch / 2 : 0
     for (let col = 0; col < cols; col++) {
@@ -215,24 +242,32 @@ export async function field(
         cx += (hash01(col, row, seed) - 0.5) * 2 * SCATTER * pitch
         cy += (hash01(row, col, seed ^ 0x9e3779b9) - 0.5) * 2 * SCATTER * pitch
       }
-
-      const x = sheet.imageX + cx
-      const y = sheet.imageY + cy
-      ctx.moveTo(x + r, y)
-      ctx.arc(x, y, r, 0, Math.PI * 2)
-      if (++inPath >= BATCH) {
-        ctx.fill()
-        ctx.beginPath()
-        inPath = 0
-      }
+      // Clipped by the group below rather than skipped here: a dot whose centre is outside
+      // the picture can still have ink inside it, and dropping it leaves a bald edge.
+      dots.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}"/>`)
     }
   }
-  if (inPath > 0) ctx.fill()
-  ctx.restore()
+
+  const height = printH + stamp.height
+  const markup =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${printW}" height="${height}"` +
+    ` viewBox="0 0 ${printW} ${height}">\n` +
+    `  <defs><clipPath id="frame"><rect width="${printW}" height="${printH}"/></clipPath></defs>\n` +
+    `  <rect width="${printW}" height="${printH}" fill="${stock.paper}"/>\n` +
+    `  <g clip-path="url(#frame)" fill="${stock.ink}">\n    ${dots.join('\n    ')}\n  </g>\n` +
+    `  ${stampSvg(stamp, 0, printH, printW)}\n` +
+    `</svg>\n`
 
   return {
-    blob: await toPng(out),
-    filename: filenameFor(provenance, `field-${options.pitch}-${options.ink}`, 'png'),
+    blob: toSvg(markup),
+    filename: filenameFor(provenance, `field-${options.pitch}-${options.ink}`, 'svg'),
     scale: 1,
   }
+}
+
+/** Two decimals, trailing zeros dropped. A hundredth of a print pixel is below every device
+ *  that will ever read this, and it is a fifth of the file. */
+const n = (v: number): string => {
+  const r = Math.round(v * 100) / 100
+  return Number.isInteger(r) ? String(r) : String(r)
 }

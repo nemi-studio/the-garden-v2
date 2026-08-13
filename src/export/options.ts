@@ -20,7 +20,18 @@ export interface Choice<T extends string> {
 
 /* ── STILL ─────────────────────────────────────────────────────────────────── */
 
-export interface StillOptions {
+/**
+ * THE ONE OPTION EVERY PRINT SHARES (pre-launch review, 2026-08-13).
+ *
+ * Off by default, on all three. An export is the image and nothing else; this is the door
+ * for the one case where somebody wants the details attached, and it attaches them BELOW the
+ * picture rather than over it (`stamp.ts`).
+ */
+export interface Stamped {
+  readonly timestamp: boolean
+}
+
+export interface StillOptions extends Stamped {
   /** A multiple of what is on screen. Clamped by the device, not by this list. */
   readonly scale: number
   /** The heavier grain, authored for print (`render/grade.ts`). */
@@ -40,7 +51,7 @@ export type Pitch = 'fine' | 'medium' | 'coarse'
 export type FieldInk = 'cobalt' | 'dusk' | 'night' | 'mono'
 export type Texture = 'weave' | 'even' | 'scatter'
 
-export interface FieldOptions {
+export interface FieldOptions extends Stamped {
   readonly pitch: Pitch
   readonly ink: FieldInk
   readonly texture: Texture
@@ -71,7 +82,7 @@ export type Subject = 'grand' | 'grove' | 'bloom' | 'whole'
 export type View = 'three-quarter' | 'front' | 'plan'
 export type Contour = 'outline' | 'construction' | 'hatched'
 
-export interface PlateOptions {
+export interface PlateOptions extends Stamped {
   readonly subject: Subject
   readonly view: View
   readonly contour: Contour

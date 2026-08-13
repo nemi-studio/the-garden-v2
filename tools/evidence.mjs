@@ -43,7 +43,7 @@
 //       paid for that twice — once in a wrong measurement, once in deleted frames.
 
 import { readFileSync, mkdirSync } from 'node:fs'
-import { resolve, dirname, relative, sep, isAbsolute } from 'node:path'
+import { resolve, dirname, extname, relative, sep, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -230,7 +230,14 @@ export function destination({ requested, fallback, tool = 'tool', forceDest = fa
   // CREATE IT HERE, so "resolved" and "exists" are one fact. A tool that resolved a
   // destination and then failed to mkdir it would fail deep inside an image encoder with a
   // libvips error, which is the least legible way this could possibly go wrong.
-  mkdirSync(root.endsWith('.png') ? dirname(root) : root, { recursive: true })
+  //
+  // ── A FILE IS ANYTHING WITH AN EXTENSION, NOT ANYTHING ENDING `.png` ────────
+  // This read `root.endsWith('.png')`, which was true of every destination in the project
+  // until an export tool asked for a `.svg` — and then it made a DIRECTORY named
+  // `field-fine.svg` and the write failed with `EISDIR`, which is a legible error about
+  // entirely the wrong thing. The distinction being drawn was never about PNGs; it is
+  // "did the caller name a file or a directory", and an extension is how that is spelled.
+  mkdirSync(extname(root) === '' ? root : dirname(root), { recursive: true })
   activeDestination = { root, requested: requested != null }
   if (!quiet) {
     const where = relative(ROOT, root) || '.'
