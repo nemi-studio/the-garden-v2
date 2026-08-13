@@ -17,9 +17,25 @@
  * unplanted world, and **3 of 24 woke on ground carrying under 4,000 live ground marks**,
  * which is thin grass underfoot in a garden that is otherwise full.
  *
- * So the rule this file implements is a split rather than a reversal:
+ * So the rule this file implemented was a split rather than a reversal:
  *
  *     A FIXTURE'S SPAWN IS WRITTEN DOWN. A FRESH COUNTRY'S SPAWN IS PROBED.
+ *
+ * ── AND THEN THE ENTRY FRAME BECAME A COMPOSITION ────────────────────────────
+ * The ring walk is retired (DECISIONS, 2026-08-13). A visit now opens on an AUTHORED pose —
+ * `ENTRY_XZ` / `ENTRY_FACING`, a framing of the grand tree with the destination off its
+ * shoulder — and a pose that is a picture cannot be moved fifty-six metres to find grass
+ * without ceasing to be that picture.
+ *
+ * The floor is not given up; it is asked from the other end. `plantsAGarden` runs the same
+ * counting loop at the fixed waking place, and the boot path draws a seed until one says yes.
+ * The witness no longer walks to the garden — the garden is drawn to fit where the witness
+ * wakes. So the rule is now:
+ *
+ *     A FIXTURE'S SPAWN IS WRITTEN DOWN. A VISIT WAKES IN ONE COMPOSED PLACE.
+ *
+ * What stayed exactly as it was is everything below this paragraph: the counting loop, its
+ * fixed arity, and its binding to the engine through `tools/seeds.mjs`.
  *
  * ── IT COUNTS MARKS, BECAUSE THAT IS THE ONLY NUMBER THAT MEANT ANYTHING ─────
  * The floor's history is three attempts and two failures ([GARDENER §3.2](../../GARDENER.md)),
@@ -36,10 +52,10 @@
  * *being right about a value is not evidence of being wired to anything* ([LAWS §11](../../LAWS.md)).
  *
  * ── IT IS PURE IN `(schema, seed)`, WHICH IS WHY IT COSTS THE LINK NOTHING ────
- * The spawn is not in the schema and not in the share format (SCHEMA.md §6). It does not
- * need to be: a link carries `(schema, seed)`, this function is a pure function of exactly
- * those two, so a link re-probes on the other machine and gets the same answer. Nothing
- * about the codec changes and nothing about a Phase 3B link stops working.
+ * The spawn is not in the schema and not in the share format (SCHEMA.md §6), and neither is
+ * the facing. They do not need to be: a link carries `(schema, seed)` and the pose is now a
+ * constant, so a link opens on the other machine in the same place, looking the same way.
+ * Nothing about the codec changes and nothing about a Phase 3B link stops working.
  *
  * ── IT IMPORTS NO THREE ──────────────────────────────────────────────────────
  * Same discipline as `floor.ts` and `patch.ts`: `node --test` can exercise it without a
@@ -51,10 +67,11 @@ import { hashId, rngFor } from '../engine/rng.ts'
 import { fbm, smoothstep } from '../engine/noise.ts'
 import {
   DENSITY_WAVELENGTH,
+  ENTRY_FACING,
+  ENTRY_XZ,
   GMARK_PER_TILE,
   GMARK_TILE,
   GMARK_TILES,
-  SPAWN_XZ,
   WORLD_SEED,
   streamsFor,
 } from './config.ts'
@@ -87,43 +104,6 @@ export function densityWith(
   z: number,
 ): number {
   return smoothstep(lo, hi, fbm(x, z, seed, wavelength, 2, 0.45))
-}
-
-/**
- * THE RING WALK — the candidate spawns, in the order they are tried.
- *
- * A neighbourhood, not the world, and for `probe.mjs`'s reason rather than a new one: the
- * corridor grove is authored on the walk line from the authored spawn to the destination, so
- * a spawn three hundred metres away is a spawn with no grove on its walk line and silently
- * retires the charter's canopy test. Fifty-six metres is far enough to leave a bare lobe of
- * the region field and near enough that the corridor is still ahead of you.
- *
- * Eight bearings per ring, at a half-step offset on alternate rings so the pattern does not
- * lie along eight rays. Deterministic, closed-form, and the same on every machine — there is
- * no seeded randomness in the SEARCH, because the thing being searched is already seeded and
- * a random walk over it would only make the answer harder to reason about.
- */
-export const PROBE_RINGS = [0, 8, 16, 24, 32, 40, 48, 56] as const
-const PER_RING = 8
-
-/** How many candidates the probe will spend before it settles for the best it has seen. */
-export const PROBE_BUDGET = 24
-
-export function probeCandidates(): Array<readonly [number, number]> {
-  const out: Array<readonly [number, number]> = []
-  for (let r = 0; r < PROBE_RINGS.length && out.length < PROBE_BUDGET; r++) {
-    const radius = PROBE_RINGS[r]
-    if (radius === 0) {
-      out.push(SPAWN_XZ)
-      continue
-    }
-    const offset = r % 2 === 0 ? 0 : Math.PI / PER_RING
-    for (let i = 0; i < PER_RING && out.length < PROBE_BUDGET; i++) {
-      const a = (i / PER_RING) * Math.PI * 2 + offset
-      out.push([SPAWN_XZ[0] + Math.cos(a) * radius, SPAWN_XZ[1] + Math.sin(a) * radius])
-    }
-  }
-  return out
 }
 
 /**
@@ -188,58 +168,116 @@ export function liveGroundMarksAt(
   return live
 }
 
-export interface ProbeResult {
-  readonly spawn: readonly [number, number]
-  /** Live ground marks there. */
-  readonly marks: number
-  /** How many candidates were tried. 1 means the authored place was already good. */
-  readonly tried: number
-  /** True when the walk ran out of budget and settled for the best it had seen — i.e. NO
-   *  candidate in the neighbourhood cleared the gate. False on every ordinary success. */
-  readonly exhausted: boolean
+/**
+ * DOES THIS SEED PLANT A GARDEN WHERE THE WITNESS WILL BE STANDING?
+ *
+ * The acceptance test that replaced the ring walk, and it is the SAME question asked from the
+ * other end. `probeSpawn` held the seed fixed and moved the witness until the ground was
+ * good; this holds the WITNESS fixed and asks whether the ground is. Both use the counting
+ * loop above, which is the part that was ever load-bearing.
+ *
+ * ── WHY THE END IT IS ASKED FROM CHANGED ─────────────────────────────────────
+ * The entry frame is a composition (`ENTRY_XZ`), and a composition is a place you stand. A
+ * probe that moves the witness up to fifty-six metres to find grass moves the camera, and a
+ * camera that moves is a picture that is not the picture — the thing the entry pose exists to
+ * promise. So the promise and the floor were in direct conflict, and only one of them is
+ * about something a visitor can see from where they wake.
+ *
+ * The seed, though, is not a fact about anything until it is drawn. It is chosen in the boot
+ * path (`freshSeed`, TENDING.md §1.1) precisely so that world code never reads a random
+ * source, and choosing it *well* costs the same nothing that choosing it at all costs:
+ * measured over 400 visits, a mean of 1.15 draws and 1.44 ms.
+ *
+ * ── WHAT IT IS NOT ───────────────────────────────────────────────────────────
+ * It is not a guarantee about a SHARE LINK, and it was never going to be. A link carries a
+ * seed that is already chosen, and a hand-typed `?seed=` was outside the floor before this
+ * lane and is outside it now (BASELINE-V2 §7). What changed is that a link now also carries
+ * the pose, so the person you hand it to stands where you stood — which is a stronger claim
+ * about a link than re-probing ever made, and it is why the seeds a link can carry are seeds
+ * a visit already accepted.
+ */
+export function plantsAGarden(
+  schema: GardenSchema,
+  seed: string,
+  gate = FLOOR_LIVE_GROUND_MARKS,
+): boolean {
+  return liveGroundMarksAt(schema, seed, ENTRY_XZ[0], ENTRY_XZ[1], gate) >= gate
 }
 
 /**
- * Walk to the nearest ground that clears the gate. Pure in `(schema, seed)`.
+ * How many seeds a visit looks at before it settles for the best it drew.
  *
- * The FIRST candidate is the authored waking place, so a country that is already good is one
- * probe and stops — which is the common case, measured at 21 of 24 seeds before this existed.
- * Ties are broken by distance because the rings are walked outward, so the answer is always
- * *the nearest place that works* rather than *the best place within fifty metres*: the
- * corridor is ahead of you either way, and a spawn that wandered to the richest patch would
- * be a spawn that stopped meaning "here".
+ * A backstop, not a budget: measured over 400 visits the mean is 1.15 draws and the worst was
+ * 4, at 1.26 ms a draw. Reaching eight means something changed about the world rather than
+ * that this visit was unlucky (p ≈ 6e-8 at the measured rate).
  */
-export function probeSpawn(schema: GardenSchema, seed: string, gate = FLOOR_LIVE_GROUND_MARKS): ProbeResult {
-  const candidates = probeCandidates()
-  let best: ProbeResult = { spawn: SPAWN_XZ, marks: -1, tried: 0, exhausted: true }
-  for (let i = 0; i < candidates.length; i++) {
-    const [x, z] = candidates[i]
-    const marks = liveGroundMarksAt(schema, seed, x, z, gate)
-    if (marks > best.marks) best = { spawn: candidates[i], marks, tried: i + 1, exhausted: true }
-    if (marks >= gate) return { spawn: candidates[i], marks, tried: i + 1, exhausted: false }
+export const SEED_DRAWS = 8
+
+/**
+ * Draw a seed that plants a garden where the witness will be standing.
+ *
+ * `draw` is the caller's generator — `freshSeed()` in the boot path — so the randomness stays
+ * exactly where TENDING.md §1.1 put it and this file stays pure and testable. It is the
+ * counting loop that lives here, because deciding what counts as a planted garden is this
+ * file's job and not the boot path's.
+ *
+ * It keeps the BEST of what it drew rather than the last. On the rare run that never clears
+ * the gate, the last draw would be an arbitrary one of eight failures and the best is the
+ * least bad — the difference costs nothing and is the difference between settling and giving
+ * up.
+ */
+export function drawSeed(
+  schema: GardenSchema,
+  draw: () => string,
+  tries = SEED_DRAWS,
+  gate = FLOOR_LIVE_GROUND_MARKS,
+): string {
+  let best = ''
+  let bestMarks = -1
+  for (let i = 0; i < tries; i++) {
+    const seed = draw()
+    const marks = liveGroundMarksAt(schema, seed, ENTRY_XZ[0], ENTRY_XZ[1], gate)
+    if (marks > bestMarks) {
+      best = seed
+      bestMarks = marks
+    }
+    if (marks >= gate) return seed
   }
-  // Nothing in the neighbourhood clears it. The best seen is still a real answer and it is
-  // better than the authored place by construction — and `exhausted: true` says so out loud,
-  // because a probe that quietly returned its best would be a probe nobody could tell had
-  // failed.
   return best
 }
 
+/** Where the witness wakes, and which way they are facing. Neither is a garden fact and
+ *  neither is in the schema or the share format (SCHEMA.md §6). */
+export interface WakingPose {
+  readonly spawn: readonly [number, number]
+  /** Radians. Absent → the rig aims at the destination itself, which is what every fixture
+   *  did before there was an entry composition to hold. */
+  readonly facing?: number
+}
+
 /**
- * The spawn for a world about to be built.
+ * The pose for a world about to be built.
  *
  * A FIXTURE'S SPAWN IS WRITTEN DOWN — it is a recorded probe result on the shipped seed, and
- * every manifest, contact sheet and rim sweep in this project is derived from it. Re-probing
- * it would move fourteen poses to answer a question nobody asked.
+ * every manifest, contact sheet and rim sweep in this project is derived from it. Re-deriving
+ * it would move fourteen poses to answer a question nobody asked, so a recorded spawn on
+ * `WORLD_SEED` is returned untouched and with no facing: the rig then aims at the destination
+ * exactly as it always has, and nothing in `shots/` moves by a pixel.
  *
- * A garden on ANY OTHER SEED has no written-down spawn that means anything, because a spawn
- * is a fact about a country and the country has changed. So it is probed.
+ * EVERYTHING ELSE IS A VISIT. A fresh seed and a share link both arrive with no recorded
+ * spawn, and both get the authored entry pose — the same place, the same direction, the same
+ * composition, every time. That is the whole of what "deterministic entry" means here, and
+ * what makes it possible is that the two landmarks the frame is built on stand at
+ * seed-independent coordinates.
+ *
+ * It does not take the schema, and that absence is the claim: nothing a gardener can say
+ * moves where a visit opens or which way it looks. `spawnFor` took one because a probe had to
+ * count the grass a description had asked for; a composition counts nothing.
  */
-export function spawnFor(
-  schema: GardenSchema,
+export function wakingPose(
   seed: string,
   recorded: readonly [number, number] | undefined,
-): readonly [number, number] {
-  if (seed === WORLD_SEED && recorded) return recorded
-  return probeSpawn(schema, seed).spawn
+): WakingPose {
+  if (seed === WORLD_SEED && recorded) return { spawn: recorded }
+  return { spawn: ENTRY_XZ, facing: ENTRY_FACING }
 }

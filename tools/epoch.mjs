@@ -85,12 +85,26 @@ export async function currentEpoch() {
   return all[all.length - 1]
 }
 
-/** Absolute paths for an epoch's two sweeps and two sheets. */
+/**
+ * Absolute paths for an epoch's two sweeps and — WHERE IT HAS THEM — its two sheets.
+ *
+ * `sheets` is nullable in the index and `form2` is declared with `null`, which every reader
+ * here dereferenced anyway: `--list` and `identity.mjs` both died on
+ * `Cannot read properties of null (reading 'dusk')`, so the current epoch could not be listed
+ * or diffed against at all. Found while checking that this lane moved no sealed frame, which
+ * is the check the tool exists for.
+ *
+ * A sheet is a COMPOSITE of the frames beside it, so an epoch without one is an epoch with
+ * less evidence, not a broken one — the 24 frames are the claim and the sheets are how a
+ * person reads them. So it is optional here, and `identity.mjs` skips a comparison it has no
+ * file for rather than inventing one.
+ */
 export function epochPaths(e) {
   const base = e.name === PHASE_3A.name ? SHOTS : join(EPOCHS, e.name)
+  const sheet = (k) => (e.sheets?.[k] ? join(base, e.sheets[k]) : null)
   return {
-    dusk: { dir: join(base, e.dirs.dusk), sheet: join(base, e.sheets.dusk), t: 0 },
-    night: { dir: join(base, e.dirs.night), sheet: join(base, e.sheets.night), t: 780 },
+    dusk: { dir: join(base, e.dirs.dusk), sheet: sheet('dusk'), t: 0 },
+    night: { dir: join(base, e.dirs.night), sheet: sheet('night'), t: 780 },
   }
 }
 

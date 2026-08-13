@@ -115,7 +115,13 @@ export interface GardenDebugApi {
    * a CONSEQUENCE of 121 tubes leaning off each other, so reading `config.ts` would report the
    * recipe rather than the tree. Every number here is a bounding box of dabs that were written.
    */
-  grand(): Engine['world']['flora']['grand']['stats']
+  grand(): Engine['world']['flora']['grand']['stats'] & {
+    /** WHERE IT ACTUALLY STANDS. Added for the entry lane, which frames the composition on
+     *  this point and cannot ask `config.ts` for it: the x/z are authored but the y is the
+     *  terrain's answer, so the landmark's position is only knowable from the world that was
+     *  built. `tools/entry.mjs` projects the frame through it. */
+    readonly base: Engine['world']['flora']['grand']['base']
+  }
   /**
    * THE KEY'S SHADOW, AS THE RENDERER HAS IT — position, target, filter state and the shadow
    * camera's own matrix.
@@ -295,6 +301,10 @@ export function installDebugApi(engine: Engine, ready: Promise<void>, selection:
       return {
         seed: w.seed,
         spawn: w.spawn,
+        // Beside `spawn`, because the waking POSE is both of them and a readout that carried
+        // only half of it is how two doors were found booting the same garden facing
+        // different ways with nothing able to say so (DECISIONS, 2026-08-13).
+        facing: w.facing,
         field: w.field,
         species: w.species,
         grand: w.grand,
@@ -313,7 +323,7 @@ export function installDebugApi(engine: Engine, ready: Promise<void>, selection:
     bestCanopySpot: (x, z, r) => engine.world.flora.bestCanopySpot(x, z, r),
     trees: () => engine.world.flora.treeStats(),
     understory: () => engine.world.flora.understorySpots(),
-    grand: () => engine.world.flora.grand.stats,
+    grand: () => ({ ...engine.world.flora.grand.stats, base: engine.world.flora.grand.base }),
     shadow() {
       const k = engine.world.lights.key
       // READ AS LEFT BY THE LAST RENDER. An earlier version of this getter called

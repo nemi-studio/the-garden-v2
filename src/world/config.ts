@@ -138,8 +138,50 @@ export const DEFAULT_FOV = 46
  * PHASE 3A: this is now the DEFAULT rather than the spawn. It is a probe result, not a
  * garden fact, so it is not in the schema (SCHEMA.md §6) — each fixture records its own,
  * found by `tools/probe.mjs`, and a schema that arrives without one wakes here.
+ *
+ * PHASE 4 / ENTRY: it is now the FIXTURES' default and nothing else. A garden with no
+ * recorded spawn — which is every fresh visit and every share link — wakes at `ENTRY_XZ`
+ * below. Every fixture and every frame in `shots/` is on `WORLD_SEED` with a recorded spawn,
+ * so this constant still means exactly what it meant and no sealed evidence moves.
  */
 export const SPAWN_XZ: [number, number] = [-200, 148]
+
+/**
+ * ── THE ENTRY POSE · WHERE A VISIT OPENS, AND WHICH WAY IT LOOKS ─────────────
+ *
+ * Two numbers and one picture. The picture is the composition the entry frame is FOR: the
+ * grand tree small on the skyline with the destination just off its shoulder, the sort of
+ * frame you would stop and take. It was chosen from a reference frame rather than derived
+ * from taste, and these are that reference's measurements:
+ *
+ *   | measured off the reference frame        | value  | what it fixes            |
+ *   |-----------------------------------------|--------|--------------------------|
+ *   | the grand tree's height, of frame height| 12.9 % | the RANGE — 275 u        |
+ *   | the trunk, across the frame             | 0.435  | the YAW                  |
+ *   | the destination, across the frame       | 0.365  | the BEARING to stand on  |
+ *
+ * The last two are one constraint between them: the destination sits 5.80° to the LEFT of
+ * the trunk, and since the tree is at 275 u and the pole at ~1300 u, exactly one bearing
+ * around the tree opens that angle. So the position is solved, not chosen — `tools/entry.mjs`
+ * re-measures all three off a rendered frame and is how this table is checked.
+ *
+ * ── WHY IT IS AUTHORED RATHER THAN PROBED ────────────────────────────────────
+ * The composition is made of two landmarks whose x/z NO SEED CAN MOVE: `GRAND_TREE_XZ` is
+ * authored and `POLE_PLACEMENT` is a table. That is the whole reason a fixed pose can carry
+ * a promise about the picture — the angles between the camera and the two things the frame
+ * is about are the same on every country. What a seed still owns is the ground: the terrain
+ * under the eye, and therefore where the horizon and the tree's foot fall. That is a fact
+ * about the world and it is not something a camera can hold still.
+ *
+ * The floor that `probeSpawn` used to walk toward is kept, from the other end — see
+ * `plantsAGarden` in `spawn.ts`. The witness no longer walks to find grass; the seed is
+ * drawn until the grass is here.
+ */
+export const ENTRY_XZ: readonly [number, number] = [-238.66, 313.91]
+/** Radians, in the rig's own convention (`yaw = atan2(-dx, -dz)`, 0 looks down −z). −16.53°.
+ *  NOT re-derived from the pole at boot: aiming at the destination would centre it, and the
+ *  reference frame does not centre it — it puts it off the tree's shoulder. */
+export const ENTRY_FACING = -0.288498
 
 // ── The light poles ───────────────────────────────────────────────────────────
 

@@ -157,8 +157,18 @@ export interface ResolvedWorld {
    */
   readonly crossLight: { readonly position: readonly [number, number, number]; readonly hex: string }
   /** Where the witness wakes. NOT a garden fact and not in the schema — a probe result
-   *  (SCHEMA.md §6), supplied by the fixture or found by `probeSpawn`. */
+   *  (SCHEMA.md §6), supplied by the fixture or by the entry pose (`spawn.ts`). */
   readonly spawn: readonly [number, number]
+  /**
+   * Which way they are facing when they wake, in radians, or `undefined` for "aim at the
+   * destination" — which is what every fixture does and what the rig did before there was an
+   * entry composition to hold.
+   *
+   * It is beside `spawn` and it has `spawn`'s exact status: not a garden fact, not in the
+   * schema, not in the share format. A direction is not something prose can ask for, and a
+   * seed cannot move it.
+   */
+  readonly facing?: number
 }
 
 /**
@@ -216,8 +226,10 @@ function quarterTurn(c: Compass): Compass {
 }
 
 export interface WorldOptions {
-  /** The witness's waking place. Absent → probed. See `spawn.ts`. */
+  /** The witness's waking place. Absent → the shipped world's. See `spawn.ts`. */
   readonly spawn?: readonly [number, number]
+  /** Which way they face there, in radians. Absent → the rig aims at the destination. */
+  readonly facing?: number
 }
 
 /**
@@ -333,6 +345,7 @@ export function worldFor(
     // that arrives without one wakes where the shipped world wakes, which is a defensible
     // place to stand in any world grown on this seed.
     spawn: opts.spawn ?? SPAWN_XZ,
+    ...(opts.facing !== undefined ? { facing: opts.facing } : {}),
   }
 }
 

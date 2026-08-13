@@ -43,7 +43,7 @@ import { checkWebGPU, showGate } from './engine/gpu'
 import { GARDEN_VERSION, installDebugApi, type GardenDebugApi } from './debug'
 import { setWorld, world, worldFor } from './world/garden'
 import { validateSchema } from './world/validation'
-import { spawnFor } from './world/spawn'
+import { drawSeed, wakingPose } from './world/spawn'
 import { applyGardenFloor } from './world/floor'
 import { formatIssues, selectWorld, type Selection } from './world/fixtures'
 import { SWATCH_ID, swatchWorld } from './world/swatch'
@@ -121,12 +121,12 @@ function selectionFor(r: EntryResult, from: string): Selection {
     message: n.message,
   }))
   return {
-    // A fresh country has no written-down waking place, so it is probed — pure in
-    // `(schema, seed)`, which is why a link re-probes on the other machine and lands in the
-    // same grass (`src/world/spawn.ts`).
-    world: worldFor(r.garden.schema, r.garden.seed, {
-      spawn: spawnFor(r.garden.schema, r.garden.seed, undefined),
-    }),
+    // A garden that arrived by link or by sentence has no written-down waking place, so it
+    // gets the ENTRY POSE — one composed place, one direction, every time (`world/spawn.ts`).
+    // That is also what makes a link honest: the person you hand it to stands where you
+    // stood and looks the way you looked, rather than being re-probed into a different frame
+    // of the same world.
+    world: worldFor(r.garden.schema, r.garden.seed, wakingPose(r.garden.seed, undefined)),
     fixture: r.garden.schema.id || from,
     issues,
     ok: true,
@@ -283,11 +283,20 @@ function dismissEntry({ instant = false } = {}): void {
  * The default schema — the world as shipped — on a FRESH SEED. Yours from the first moment,
  * on a piece of country nobody else has walked, and in the address bar before the first
  * frame so it is shareable from its first instant (TENDING.md §1.1).
+ *
+ * ── THE SEED IS DRAWN UNTIL IT PLANTS SOMETHING WHERE YOU WAKE ───────────────
+ * Phase 4 answered "a fresh country might be bare underfoot" by moving the witness
+ * (`probeSpawn`). The entry pose retires that answer, because a pose that is a COMPOSITION
+ * cannot be moved to find grass and still be the composition. So the same floor is met from
+ * the other end: draw, ask `plantsAGarden`, and keep drawing if the answer is no.
+ *
+ * This stays inside LAWS §1 for the reason `freshSeed` already did. Nothing seeded reads a
+ * random source; world code reads *the seed*. Which seed the boot path hands it was always
+ * this layer's business, and it has simply stopped being the first one it thought of.
  */
 function firstGarden(): EntryResult {
-  const seed = freshSeed()
   const f = applyGardenFloor(validateSchema(ENTRY_SCHEMA).schema)
-  return { garden: { schema: f.schema, seed }, notes: [] }
+  return { garden: { schema: f.schema, seed: drawSeed(f.schema, freshSeed) }, notes: [] }
 }
 
 /**

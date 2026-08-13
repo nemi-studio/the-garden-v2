@@ -242,7 +242,15 @@ async function main() {
       // one. It is a derived artifact, so it should be redundant — and it is exactly the
       // kind of redundancy that catches a compositor, a sharp version bump or a changed
       // cell size, none of which the frame diffs can see.
+      //
+      // AN EPOCH MAY NOT HAVE ONE. `form2` is declared with `sheets: null`, and the honest
+      // response is to say so and compare one fewer thing — not to build a sheet and diff it
+      // against itself, which is rule 1's silent failure wearing a tick.
       const s = await sheet(rendered, { out: join(laneDir, `rimsweep-${r.label}-sheet.png`), cols: 3, cell: 560 })
+      if (!r.sheet) {
+        console.log(`    – ${`rimsweep-${r.label}-sheet.png`.padEnd(30)} epoch "${against.name}" recorded no sheet — NOT COMPARED\n`)
+        continue
+      }
       const ds = await imagediff(r.sheet, s.out, { tolerance: 0 })
       const cs = classify(ds)
       compared++
@@ -282,8 +290,14 @@ async function main() {
     process.exit(1)
   }
 
+  // WHAT WAS COMPARED, COUNTED — never a sentence that names artifacts the run did not
+  // reach. An epoch with no recorded sheets is compared on 24 frames, and saying "and both
+  // contact sheets" anyway would be the instrument reporting the protocol instead of the run.
+  const sheets = recorded.filter((r) => r.sheet).length
   console.log(`✓ ${compared}/${compared} byte-identical — the authored world is untouched.`)
-  console.log(`  24 adversarial frames and both contact sheets, at tolerance 0, against epoch`)
+  console.log(
+    `  24 adversarial frames${sheets === 2 ? ' and both contact sheets' : sheets === 1 ? ' and one contact sheet' : ' (this epoch recorded no contact sheets)'}, at tolerance 0, against epoch`,
+  )
   console.log(`  "${against.name}" — recorded before this lane and not written to by it (LAWS §13).`)
 }
 

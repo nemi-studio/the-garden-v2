@@ -1,5 +1,116 @@
 # DECISIONS — the v2 build
 
+## THE ENTRY POSE — a visit opens on a composition (2026-08-13)
+
+Calvin's brief: *first entry should frame the grand tree from the hill with the destination
+behind it*, matched to a reference frame, and **the same pose on every fresh visit**.
+
+### The framing is solved, not chosen
+
+The reference was measured rather than eyeballed into place, and three numbers off it fix the
+camera completely:
+
+| measured off the reference | value | what it fixes |
+|---|---|---|
+| the grand tree's height, of frame height | 12.9 % | the RANGE — 275 u |
+| the trunk, across the frame | 0.435 | the YAW |
+| the destination, across the frame | 0.365 | the BEARING to stand on |
+
+The last two are one constraint: the destination sits **5.80° left of the trunk**, and with
+the tree at 275 u and the pole at 1,300 u exactly one bearing around the tree opens that
+angle. So `ENTRY_XZ = [-238.66, 313.91]` and `ENTRY_FACING = −0.288498 rad` are a solution,
+and `tools/entry.mjs` re-measures all three off a rendered frame — measured 0.435 / 12.9 % /
+0.365 on every seed tried, which is the reference to three decimal places.
+
+**What makes a fixed pose able to promise a picture at all** is that the composition is built
+on two landmarks whose x/z NO SEED CAN MOVE: `GRAND_TREE_XZ` is authored and `POLE_PLACEMENT`
+is a table. What a seed still owns is the ground — over ten accepted seeds the eye's altitude
+ranged −4.4 to 8.5 and the tree's foot landed between v 0.470 and 0.552. That is a fact about
+the world and no camera can hold it still; it is reported by the tool rather than hidden.
+
+### The ring walk is retired, and the floor is met from the other end
+
+`probeSpawn` moved the witness up to fifty-six metres to find grass. A pose that is a
+COMPOSITION cannot be moved and still be that composition, so the two were in direct conflict
+and only one of them is about something a visitor sees from where they wake.
+
+Measured, 96 fresh seeds, live ground marks at a FIXED waking place:
+
+| | below the 4,000 gate | on literally bare ground |
+|---|---|---|
+| the old authored spawn | 17/96 (17.7 %) | 4/96 |
+| the entry pose | 12/96 (12.5 %) | 2/96 |
+
+So a fixed pose costs the floor on about one visit in eight, and that is not a cost worth
+paying. **The seed is drawn until it plants something where the witness wakes** (`drawSeed`),
+which is the same counting loop asking the same question from the other end. It stays inside
+LAWS §1 for `freshSeed`'s own reason: nothing seeded reads a random source, world code reads
+*the seed*, and which seed the boot path hands it was always this layer's business.
+
+It is free. Over 400 visits: **mean 1.15 draws, worst 4, 1.44 ms a visit.** `tools/seeds.mjs`
+now draws the way `firstGarden()` draws and reports the rejection rate beside the
+distribution — 24 visits, 28 seeds drawn, 4 rejected, 0 short, one waking place.
+
+### A named fixture has a recorded spawn; a description is a visit
+
+`?schema=` used to inherit the base fixture's recorded spawn. That was a convenience with no
+argument behind it — a hand-supplied description is the same thing a sentence or a share link
+hands over — and it is what let `tools/gardens.mjs` compare a garden against its own link
+while the two woke **facing different ways**. `raw ? undefined : base.spawn` draws the line
+where the URL already draws it.
+
+Every named fixture on `WORLD_SEED` still returns its recorded spawn with no facing.
+**`tools/identity.mjs`: 24/24 byte-identical against epoch `form2`.** Nothing in `shots/`
+moved.
+
+### HANDED OVER · the frame depends on the orientation the rig was CONSTRUCTED with
+
+Not on where the camera has been since — this is narrower than "a world with a history" and
+the narrowness is the useful part:
+
+| the experiment | the result |
+|---|---|
+| walk away and back, then pose | **byte-identical** |
+| turn in place, settle, then pose | **byte-identical** |
+| same world, same pose, rig CONSTRUCTED facing elsewhere | **126,318 px, 3.08 % of frame, meanΔ 1.9** |
+
+Read as a picture it is the near-field cosmic layer — motes and their glows — and every live
+count (`liveGroundMarks`, `liveFloraMarks`, `liveTrunks`, `liveUnion`) is identical across the
+pair. The size scales with the angle: gardens whose primary pole lies near the entry facing
+differ by zero, and the two that fail worst are the two whose pole 0 is *south* while the
+entry faces north.
+
+It is pre-existing and it is in `src/world/**`, so it is written down and left alone
+(CLAUDE.md, lane footprint). It is **not** BASELINE §7.4 — that one is a one-pixel horizon
+line at 0.17 %, survives `?cosmic=0`, and does not survive `?crown=form`. This is two orders
+larger and lives in the layer §7.4 rules out. The bisect above is the hour it would otherwise
+cost the owner.
+
+Nothing ships depending on it: the two doors that exposed it now construct alike, and
+`tools/gardens.mjs` is 91/91.
+
+### HANDED OVER · `identity.mjs` could not run at all
+
+`epochPaths` dereferenced `e.sheets.dusk`, and `form2` is declared with `sheets: null` — so
+the current epoch could not be listed *or* diffed against. `node tools/epoch.mjs --list` died
+the same way. Found while checking that this lane moved no sealed frame, which is the check
+that tool exists for.
+
+A sheet is a composite of the frames beside it, so an epoch without one has less evidence,
+not broken evidence. It is optional now, `identity.mjs` skips a comparison it has no file for
+rather than building a sheet and diffing it against itself, and the closing line counts what
+was actually compared instead of naming artifacts the run never reached.
+
+### The instrument, and why it is not `capture.mjs`
+
+`tools/entry.mjs` boots and shoots. Every other capture tool APPLIES a pose from a manifest;
+for this question that is the instrument supplying the value it is measuring (LAWS §7). With
+no `--probe` it photographs what the rig chose, which is what a visitor sees before they touch
+the mouse — and it measures the two landmarks' angles beside the frame, because a picture
+alone cannot be checked against a reference taken on another seed.
+
+---
+
 ## PRESENTATION LANE — the chrome, the prints, and the bill (2026-08-11)
 
 Four items, in the brief's order. All four moved; the fifth, video, was scoped out and is

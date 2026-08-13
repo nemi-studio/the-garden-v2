@@ -29,7 +29,7 @@
  */
 
 import { WORLD_SEED } from './config'
-import { spawnFor } from './spawn'
+import { wakingPose } from './spawn'
 import { worldFor, type ResolvedWorld } from './garden'
 import { AUTHORED_SCHEMA, type GardenSchema } from './schema'
 import { formatIssues, parseSchema, validateSchema, type Issue } from './validation'
@@ -257,11 +257,21 @@ export function selectWorld(search: string): Selection {
   issues.push(...result.issues)
 
   return {
-    // A FIXTURE'S SPAWN IS WRITTEN DOWN; A FRESH COUNTRY'S IS PROBED (`spawn.ts`). On the
-    // shipped seed this returns `base.spawn` unchanged, so every manifest, contact sheet and
-    // rim sweep derived from it is untouched — and `?seed=` finally wakes somewhere that
-    // means something on the country it names.
-    world: worldFor(result.schema, seed, { spawn: spawnFor(result.schema, seed, base.spawn) }),
+    /**
+     * A FIXTURE'S SPAWN IS WRITTEN DOWN; A VISIT WAKES IN ONE COMPOSED PLACE (`spawn.ts`).
+     *
+     * `raw` is what decides which of those this is, and the distinction is the one the URL
+     * already draws: `?fixture=` NAMES one of six recorded worlds, and `?schema=` HANDS OVER
+     * a description — the same thing a sentence or a share link hands over, typed by a person
+     * instead. A description has no recorded spawn to be entitled to; borrowing the base
+     * fixture's was only ever a convenience, and it is the reason `tools/gardens.mjs` could
+     * compare a garden against its own link while the two woke facing different ways.
+     *
+     * So a named fixture on the shipped seed returns `base.spawn` with no facing — every
+     * manifest, contact sheet and rim sweep derived from it is untouched to the pixel — and
+     * everything else is a visit and gets the entry pose.
+     */
+    world: worldFor(result.schema, seed, wakingPose(seed, raw ? undefined : base.spawn)),
     fixture: raw ? result.schema.id : (FIXTURES[wanted] ? wanted : DEFAULT_FIXTURE),
     issues,
     ok: result.ok,

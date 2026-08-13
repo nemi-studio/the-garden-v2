@@ -89,9 +89,17 @@ export class Rig {
 
   constructor(aspect: number) {
     this.camera = new PerspectiveCamera(DEFAULT_FOV, aspect, CAMERA_NEAR, CAMERA_FAR)
-    // Face the destination at spawn: the first thing the witness sees is where to go.
+    // ── WHICH WAY THE WITNESS IS FACING WHEN THEY OPEN THEIR EYES ─────────────
+    //
+    // A visit's world carries an authored `facing`, because the first frame is a COMPOSITION
+    // (`ENTRY_XZ` in config.ts) and a composition is an angle as much as a place. Aiming at
+    // the destination instead would put it dead centre, and the frame the entry pose exists
+    // to hold does not centre it — it sets it off the grand tree's shoulder.
+    //
+    // Without one — every fixture, on the shipped seed — this is unchanged: face the
+    // destination, so the first thing the witness sees is where to go.
     const dest = world().poles[0].position
-    this.yaw = Math.atan2(-(dest[0] - this.x), -(dest[2] - this.z))
+    this.yaw = world().facing ?? Math.atan2(-(dest[0] - this.x), -(dest[2] - this.z))
     this.eyeY = heightFor(this.x, this.z) + EYE_HEIGHT
     this.applyFirstPerson()
   }
