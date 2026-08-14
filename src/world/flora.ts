@@ -146,7 +146,6 @@ import {
   BLOOM_MARKS,
   BLOOM_MARK_SIZE,
   BLOOM_FEATHER,
-  BLOOM_FROM_COVER,
   BLOOM_MAX_PER_TILE,
   BLOOM_RADIUS,
   CANOPY_DUST_BRIGHT,
@@ -160,9 +159,6 @@ import {
   EMBER_GAIN_FOLIAGE,
   EMBER_LUMA_CAP,
   EMBER_LUMA_CAP_LUMINOUS,
-  LANTERN_CORE_DROP,
-  LANTERN_DROP,
-  LANTERN_FLARE,
   LUMEN_BLOOM_SHARE,
   LUMEN_CROWN_MARK_SHARE,
   LUMEN_CROWN_SHARE,
@@ -1034,18 +1030,6 @@ function grandArmature(s: () => number, gx: number, gy: number, gz: number, heig
 /** Is there a landmark in this world at all? The schema says whether; `?grand=0` remains
  *  as the Phase 2.6 A/B's control (LAWS §11), so it can still turn one off in a world that
  *  asked for one. */
-/**
- * HOW MUCH A PIECE OF GROUND WANTS FLOWERS, from what grows there and what it has a taste for.
- *
- * One function rather than the expression twice, because it is applied to BOTH worlds during a
- * transition and two copies of a threshold are two thresholds that can be tuned apart — the
- * same argument the tree gate makes one species up. See `BLOOM_FROM_COVER`.
- */
-function bloomWeight(cover: number, taste: number): number {
-  const fromCover = cover * BLOOM_FROM_COVER
-  return fromCover > taste ? fromCover : taste
-}
-
 function grandPresent(w: ResolvedWorld = world()): boolean {
   return w.grand.present && LOOKDEV.grand !== 'off'
 }
@@ -3359,12 +3343,8 @@ export class Flora {
        * as a light in the garden — which is the thing the near field did not have.
        */
       const lumenPatch = lumen() < LUMEN_BLOOM_SHARE
-      // MAX, not the product it was — see `BLOOM_FROM_COVER`. A bare region is allowed to be
-      // a flowering one.
-      const existsB = accept < bloomWeight(densityAt(x, z), bloomBiasAt(x, z)) * mBlooms
-      const existsA = diffFlora
-        ? accept < bloomWeight(densityFrom(x, z), bloomBiasFrom(x, z)) * fBlooms
-        : existsB
+      const existsB = accept < densityAt(x, z) * bloomBiasAt(x, z) * mBlooms
+      const existsA = diffFlora ? accept < densityFrom(x, z) * bloomBiasFrom(x, z) * fBlooms : existsB
       const exists = existsA || existsB
       const order = 0.85 + (i / BLOOM_MAX_PER_TILE) * 0.15
       const radius = lerp(BLOOM_RADIUS[0], BLOOM_RADIUS[1], radU)
@@ -3483,30 +3463,17 @@ export class Flora {
           } else if (isPetal) {
             const a = petalIdx * GOLDEN_ANGLE + spinU * Math.PI * 2
             const reach = headR * lerp(FLOWER_PETAL_REACH[0], FLOWER_PETAL_REACH[1], jU)
-            if (lumenPatch) {
-              // THE LANTERN. Petals ring the axis CLOSER IN and hang BELOW the tip, so the
-              // head closes under itself instead of opening to the sky. Same petal count,
-              // same marks, same draws — see LANTERN_FLARE.
-              mx = tipX + Math.cos(a) * reach * LANTERN_FLARE
-              my = tipY - reach * LANTERN_DROP
-              mz = tipZ + Math.sin(a) * reach * LANTERN_FLARE
-              size = headR * (0.46 + 0.2 * sU)
-              sy = size * 0.85
-            } else {
-              mx = tipX + Math.cos(a) * Math.sin(tilt) * reach
-              my = tipY + Math.cos(tilt) * reach * 0.55
-              mz = tipZ + Math.sin(a) * Math.sin(tilt) * reach
-              size = headR * (0.42 + 0.2 * sU)
-              sy = size * 0.5
-            }
+            mx = tipX + Math.cos(a) * Math.sin(tilt) * reach
+            my = tipY + Math.cos(tilt) * reach * 0.55
+            mz = tipZ + Math.sin(a) * Math.sin(tilt) * reach
+            size = headR * (0.42 + 0.2 * sU)
+            sy = size * 0.5
             hue = 0.845 + hueU * 0.155
           } else {
-            // THE CENTRE. In a lantern it sits INSIDE the hanging head, which is what makes
-            // the glow read as coming through the petals rather than sitting on top of them.
             mx = tipX
-            my = tipY + (lumenPatch ? -headR * LANTERN_CORE_DROP : headR * 0.28)
+            my = tipY + headR * 0.28
             mz = tipZ
-            size = headR * (lumenPatch ? 0.46 : 0.38)
+            size = headR * 0.38
             sy = size
             hue = 0.845 + hueU * 0.155
           }

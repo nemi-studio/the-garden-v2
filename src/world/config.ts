@@ -595,56 +595,24 @@ export const BUSH_HUE_COMPRESS = 0.84
  * rather than the same object at two densities.
  */
 /**
- * ── THE CANOPY LANE · THE FLOWERS WERE BUILT AND NEVER PLANTED ───────────────
+ * ── THE FLOWERS ARE HELD BACK, AND THIS IS THE PRE-LANE VALUE ────────────────
  *
- * The form lane built a real flower — a stem, 4–8 petals on the golden angle, a centre — and
- * the world grew almost none of it. Measured over a 1.69 ha window at three stations: **0, 5
- * and 11 patches**, i.e. 0–6.5 patches per hectare at 3–7 flowers each. Under 45 flowers per
- * hectare, each 13–34 cm tall, on ground carrying tens of thousands of grass marks. That is
- * not a sparse population, it is an invisible one, and "v2 grows only tree formations" was a
- * fair reading of the picture even though every line of the flower was there.
+ * The canopy lane raised this, decoupled the gate that feeds it, raised `FLOWER_HEIGHT` clear
+ * of the grass and gave a luminous patch a lantern head. Measured, that took the population
+ * from 0–6.5 patches per hectare to 8–32 and put the heads above the blades.
  *
- * Five candidates per 676 m² tile, through a gate that is the PRODUCT of two mostly-low
- * fields (see `BLOOM_FROM_COVER`), came to about 0.7 patches per tile in expectation.
+ * **It was rejected against v1** — *"not even remotely close"*. v1's flower is a sculptural
+ * bloom you read as an individual object from standing height; v2's is a coloured speck at any
+ * density and any height, because the fault is in the FLOWER, not in how many there are or how
+ * tall the stem is. A dial pass cannot close that, and the whole of it is held on the
+ * `canopy-lane` branch until it earns a yes.
  *
- * ── AND THE COUNT IS THE SMALL HALF OF THE FIX ──────────────────────────────
- *
- * Fourteen was the first answer and it was the wrong dial turned too far. What had actually
- * been starving the flowers was the GATE (see `BLOOM_FROM_COVER`), and once that was opened
- * the count multiplied an already-corrected number: measured, fourteen grew **25–112 patches
- * per hectare**, which is a carpet rather than a meadow.
- *
- * Four, measured: **8 /ha at the entry, 21 /ha at the median station, 32 /ha in the corridor
- * grove** — against 0–6.5 /ha before this lane. The spread matters more than the median and
- * is why this is not three: at three the entry pose drops to about 6 /ha, which is back
- * inside the range that was invisible, at the one station a visit actually opens on.
- *
- * It COSTS NOTHING, and less than nothing. The understory is its own cloud with its own wall
- * (`FLORA_PER_TILE`) and nothing to do with the crown budget's; at four the wall moves
- * 63,000 → **60,900 slots**, i.e. *below* where it stood before this lane, because a bloom
- * patch's worst case is dearer than the five slots it replaces are cheap.
- *
- * The bloom loop is the LAST species in the tile's stream, so moving this extends or trims
- * the tail and moves no tree and no bush (LAWS §3).
+ * So this ships at its pre-lane value, and the flowers stay exactly as invisible as they were.
+ * That is deliberate: the rest of the lane — the crown floor, the spacing lattice, the grand
+ * tree's clearing, the shorter dusk and the entry predicate — is approved and is not held
+ * hostage to a species that is not ready.
  */
-export const BLOOM_MAX_PER_TILE = 4
-/**
- * How much a region's plain COVER counts toward growing flowers, against its own taste for
- * them.
- *
- * The gate was `densityAt × bloomBiasAt` — a product, so a flowery region also had to be a
- * lush one, and since the two fields are both mostly low (`densityAt` measures p50 **0.29**
- * over the world) and correlate spatially, whole regions carried none at all.
- *
- * It is now `max(densityAt × BLOOM_FROM_COVER, bloomBiasAt)`, which lets a BARE region be a
- * flowering one. That is what `bloomBiasAt`'s own comment says it is for — *"the richest
- * meadow is not automatically the most flowered one, and the decoupling is what stops 'lush'
- * and 'luminous' from being the same axis"* — and the product quietly re-coupled them.
- *
- * 0.35 keeps cover as a floor under the flowers rather than a second opinion about them: rich
- * ground still flowers a little everywhere, and where the bloom field is high it decides alone.
- */
-export const BLOOM_FROM_COVER = 0.35
+export const BLOOM_MAX_PER_TILE = 5
 export const BLOOM_RADIUS: [number, number] = hasArmature() ? [0.45, 1.35] : [0.6, 1.7]
 /** Flowers per patch, and the marks each one costs. `BLOOM_MARKS` stays the name the stream
  *  and the capacity are written in terms of: it is the patch's whole budget. */
@@ -661,27 +629,10 @@ export const BLOOM_MARKS: [number, number] = hasArmature()
   : [10, 22]
 export const BLOOM_MARK_SIZE: [number, number] = hasArmature() ? [0.02, 0.05] : [0.028, 0.066]
 /** Flower height above the ground, and how far a head's petals reach from its axis. */
-/**
- * ── THE CANOPY LANE · A FLOWER STANDS IN THE GRASS, NOT UNDER IT ─────────────
- *
- * This was `[0.13, 0.34]`, and against the meadow it grows in that is submerged.
- *
- * A blade's height is `r × squash × GMARK_BLADE_H` with `r ∈ [0.01, 0.024]` and
- * `squash ∈ [6.0, 12.0]` — so the grass runs **0.09 m to 0.45 m, with p90 at about 0.36 m**.
- * The old flower topped out at 0.34: the tallest flower in the garden stood below the ninth
- * decile of the grass around it, and the median one was buried. Close up it read as a few
- * coloured cards tangled in blades, because that is what a flower head inside a meadow is.
- *
- * `[0.30, 0.66]` puts the SHORT flower above the median blade and the tall one clear of the
- * tallest — which is the arrangement that makes a head read against ground and sky instead of
- * against grass. It is also, incidentally, an ordinary meadow flower: an ox-eye daisy is
- * 0.3–0.7 m.
- *
- * The stem follows for free. Its three marks are each a quarter of the stem tall and placed at
- * fractions of it, so a taller stem is a longer stem rather than a floating head — the coverage
- * bug the form lane fixed stays fixed by construction.
- */
-export const FLOWER_HEIGHT: [number, number] = [0.3, 0.66]
+/** Stem height. HELD AT THE PRE-LANE VALUE — see `BLOOM_MAX_PER_TILE`. The lane measured the
+ *  meadow at 0.09–0.45 m (p90 0.36) and this whole range sits at or below it, which is one of
+ *  the reasons a v2 flower does not read; the fix is on the `canopy-lane` branch. */
+export const FLOWER_HEIGHT: [number, number] = [0.13, 0.34]
 /**
  * Head radius. The first pass shipped [0.04, 0.085], which put a petal at up to 12 cm across —
  * so a patch read as a hand of glowing playing cards laid over the grass rather than as
@@ -703,37 +654,6 @@ export const FLOWER_PETAL_TILT: [number, number] = [0.75, 1.45]
  */
 export const FLOWER_PETAL_REACH: [number, number] = [1.45, 1.9]
 
-/**
- * ── THE CANOPY LANE · THE LANTERN ────────────────────────────────────────────
- *
- * v1 has six flower species — daisy, coneflower, bell, dome, star, lantern (V1-FORM §Flower).
- * v2 has ONE grammar with per-flower draws, and the form lane's argument for that still holds:
- * the petal count and the tilt already span the daisy / coneflower / bell / dome range, and
- * six presets would be a taxonomy where variety was wanted.
- *
- * Two of v1's six are outside that span, and only one of them earns its way back. The STAR
- * needs a filament spray, which is botany. The LANTERN is a light in the near field, which is
- * [LOOK §3](../../LOOK.md), and this world already has somewhere to put it: about one bloom
- * patch in seven glows as a whole patch (`LUMEN_BLOOM_SHARE`), and 12% of a patch's dabs read
- * as glitter while a patch where every dab is lit reads as a light in the garden.
- *
- * So a LUMINOUS PATCH IS A LANTERN PATCH. Its flowers keep the same stem, the same petal
- * count and the same mark budget, and turn their petals DOWN and IN instead of out — a closed
- * hanging head with the lit centre inside it, rather than an open face that happens to be
- * bright. **The glow becomes a shape rather than a brightness**, which is the whole of what
- * the sixth species was for.
- *
- * It costs NO new stream and NO new draw: whether a patch is luminous is already decided, one
- * draw per patch, on `floraLumen`. Fixed arity is untouched (LAWS §12).
- *
- * `FLARE` is how far the petals sit off the axis as a multiple of their reach — under 1, so
- * the head closes rather than opens. `DROP` is how far below the stem's tip they hang.
- */
-export const LANTERN_FLARE = 0.62
-export const LANTERN_DROP = 0.78
-/** The lit centre sits INSIDE the hanging head rather than above it, so what a witness sees is
- *  a glow coming through the petals. A fraction of the head radius, below the tip. */
-export const LANTERN_CORE_DROP = 0.34
 
 /**
  * ── THE CANOPY LANE · A TREE IS FULL OR IT ISN'T PLANTED ─────────────────────
