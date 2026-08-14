@@ -339,6 +339,9 @@ export class World {
       crownClamped: this.flora.crownClamped,
       /** FORM II CLOSE-OUT · and by HOW MUCH. See `Flora.crownShare`. */
       crownShare: this.flora.crownShare,
+      /** THE CANOPY LANE · and how many candidates the budget refused to plant at all. See
+       *  `Flora.unaffordable`. */
+      unaffordable: this.flora.unaffordable,
       /** FORM II · marks the LANDMARK's recipe asked for and `GRAND_CROWN_MARKS` refused. Its
        *  own counter and not part of the tiles', because the landmark has its own budget and a
        *  single number would say a tile was crowded when the tree that was crowded is the one

@@ -45,6 +45,7 @@ import { fromWorld, grandLobes, world, type ResolvedWorld } from './garden'
 import { arrivalAt, tend, tending, tendTau } from './tend'
 import { LOOKDEV, hasArmature, hasNearField } from '../lookdev'
 import {
+  CROWN_COVER_FLOOR,
   CROWN_DAB_COVER,
   CROWN_DAB_JITTER,
   TEND_PRE_ROLL,
@@ -114,6 +115,9 @@ import {
   CROWN_LIMB_LOBE_R,
   CROWN_MARKS_FLOOR,
   CROWN_MARKS_PER_TILE,
+  LOBE_SLOTS_PER_TREE,
+  TREE_ROW,
+  TREE_TABLE_HEAD,
   CROWN_SATELLITE_SPREAD,
   CROWN_SPREAD,
   FLOWERS_PER_PATCH,
@@ -178,6 +182,9 @@ import {
   TREE_CROWN_RIM_SIZE,
   TREE_CROWN_R,
   TREE_HEIGHT,
+  TREE_CELL,
+  TREE_CELLS,
+  TREE_CELL_JITTER,
   TREE_MAX_PER_TILE,
   TREE_TRUNK_R,
   TRUNKS_PER_TILE,
@@ -269,6 +276,79 @@ function shareCrown(wants: Float64Array, count: number, budget: number): number 
   return total <= budget || total <= 0 ? 1 : budget / total
 }
 
+/**
+ * ── THE CANOPY LANE · A TREE IS FULL OR IT ISN'T PLANTED ─────────────────────
+ *
+ * Calvin's rule, and `shareCrown` above is what it replaces.
+ *
+ * Sharing was already the second answer. The first was first-come, which gave the last trees
+ * in a crowded tile a floor's worth of specks; sharing made them thin TOGETHER, which reads as
+ * density rather than damage and was the right fix for the failure in front of it. What it
+ * cannot do is stop. There is no share so small that sharing refuses it, so a tile that wanted
+ * five times its budget rendered five times its budget's worth of trees at a fifth of their
+ * coverage — **measured at 0.50 realised coverage against a target of 2.6, over 97.1% of the
+ * garden.** Every one of those trees was a tree the tile could not afford, and the picture said
+ * so in the only way it could: threadbare.
+ *
+ * So the tile plants what it can PAY for. `floor` is the smallest share a crown may render at
+ * and still read as a mass — 1.45 / 2.60, the bottom of the sweep `CROWN_DAB_COVER` was chosen
+ * from — and the rule is that no planted tree is ever below it. Candidates are dropped until
+ * the rest clear it, and then the survivors share what is left exactly as before, so a crowded
+ * tile still differs from an empty one in coverage; it just differs between 1.45 and 2.60
+ * instead of between 0.38 and 2.60.
+ *
+ * ── WHICH ONE GOES · THE MOST MARGINAL ──────────────────────────────────────
+ * `margin` is the candidate's own ACCEPTANCE draw — the number that was compared against the
+ * grove's weight to decide it was there at all. A tree deep in a grove cleared its threshold
+ * with room to spare; one on the grove's edge only just did. So the tile gives up its most
+ * marginal candidates first, which is the same rule that put them there, applied harder.
+ *
+ * Three orders were rejected, and each for a reason worth keeping:
+ *
+ *   · **Slot order.** A slot IS a lattice cell now, so dropping by slot drops the same corner
+ *     of every tile in the world and prints a 26 m grid across the garden.
+ *   · **Cheapest first.** Measured: it took the realised median height from 6.0 m to 8.8 m,
+ *     because the cheapest crown is the smallest tree. It plants the most trees per mark and it
+ *     does it by deleting the understory wherever the ground is crowded — which quietly
+ *     replaces the height distribution Phase 2.6 §3 designed with a different one.
+ *   · **A fresh seeded draw.** Correct, and it costs a new suffix stream (LAWS §3) to decide
+ *     something the stream already decided. `accept` is drawn, uniform, independent of size,
+ *     and independent of which cell the candidate stands in.
+ *
+ * Mutates `wants` — a dropped candidate is written to 0, which is how `buildTile` knows to
+ * retract it. Returns the share the survivors are filled at.
+ */
+function plantWhatFits(
+  wants: Float64Array,
+  margin: Float64Array,
+  count: number,
+  budget: number,
+  floor: number,
+): number {
+  let total = 0
+  let living = 0
+  for (let i = 0; i < count; i++) {
+    if (wants[i] <= 0) continue
+    total += wants[i]
+    living++
+  }
+  if (living === 0) return 1
+  // `living > 1` is not a special case for its own sake: one candidate can always be paid, because
+  // `TREE_CROWN_MARKS[1]` clamps a single crown below the tile budget. It is there so that no
+  // arithmetic anywhere in here can empty a tile that has a tree in it.
+  while (living > 1 && total * floor > budget) {
+    let worst = -1
+    for (let i = 0; i < count; i++) {
+      if (wants[i] <= 0) continue
+      if (worst < 0 || margin[i] > margin[worst]) worst = i
+    }
+    total -= wants[worst]
+    wants[worst] = 0
+    living--
+  }
+  return total <= budget ? 1 : budget / total
+}
+
 /** The count a tree actually gets: its share, floored where the tile can afford a floor for
  *  everyone, and never more than it asked for. */
 function shareOf(want: number, scale: number, living: number, budget: number): number {
@@ -351,11 +431,9 @@ const bellyAt = (a: number): number => Math.sin(a * Math.PI) + TRUNK_BOW_S_OCTAV
 
 /** Draws the `treeArm` stream makes per TREE SLOT, existing or not. FIXED ARITY (LAWS §12):
  *  1 fork + 6 per branch slot + 5 per lobe slot. */
-/** Lobe SLOTS a tree draws for, existing or not: the satellites, one per branch tip, and
- *  `CROWN_LIMB_LOBES` more per branch carried at mid-limb (form II). Fixed arity is over the
- *  slots, never over the lobes a particular tree turns out to have (LAWS §12). */
-export const LOBE_SLOTS_PER_TREE =
-  CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE * (1 + CROWN_LIMB_LOBES)
+/** Re-exported so `harvest.ts` and the crown-shadow arithmetic keep one import site. The
+ *  definition is in `config.ts`, beside the row width it has to agree with. */
+export { LOBE_SLOTS_PER_TREE }
 
 export const ARM_DRAWS_PER_TREE = 1 + 6 * BRANCH_MAX_PER_TREE + 5 * LOBE_SLOTS_PER_TREE
 
@@ -2269,7 +2347,6 @@ function floraSlotFor(tx: number, tz: number): number {
  * A flat `Float32Array` rather than objects because it is written on every tile rebuild and
  * this is the allocation-free path the whole tile system is built on.
  */
-const TREE_ROW = 12 + 1 + 4 * (CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE)
 const T_EXISTS = 0
 const T_X = 1
 const T_Z = 2
@@ -2283,7 +2360,43 @@ const T_CY = 9
 const T_CZ = 10
 const T_CH = 11
 const T_NLOBES = 12
-const T_LOBE0 = 13
+const T_LOBE0 = TREE_TABLE_HEAD
+
+/**
+ * ── THE ROW IS AS WIDE AS THE LOBE LIST, AND IT WAS NOT ──────────────────────
+ *
+ * This read `12 + 1 + 4 · (CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE)` — which was the lobe count
+ * exactly, until FORM II gave every branch a second lobe at mid-limb. `LOBE_SLOTS_PER_TREE`
+ * gained the `· (1 + CROWN_LIMB_LOBES)` factor and this expression did not, so from that day
+ * the row held eight lobes and a three-branch tree grew eleven.
+ *
+ * The three that did not fit were WRITTEN over the next tree's leading fields and READ BACK
+ * out of them one pass later, so lobe 8 of a tall tree was an ellipsoid at `(exists, x, z)`
+ * with a radius of the next tree's HEIGHT — up to 13.5 m where a real lobe is about 1.5 m.
+ * `fillCrown` divides a crown's dabs by lobe silhouette area, so those three phantoms took
+ * about 96% of the marks and dropped them a world away from the tree that paid for them.
+ * **That is a bare trunk with some foliage scattered near it, and it happened to the tallest
+ * 30% of the garden** — the trees with three branches, which are the ones an emergent crown
+ * was supposed to be.
+ *
+ * Measured before the fix, over five stations on the shipped seed: 24.0% of trees carried a
+ * lobe wider than their own crown, the worst by a factor of 3.7 million, and the population
+ * included trees reporting a NEGATIVE crown radius — a spilled world coordinate read back as
+ * a semi-width.
+ *
+ * ── WHY IT IS ONE EXPRESSION NOW ─────────────────────────────────────────────
+ * `FLORA_PER_TILE` carries the same lesson in its own comment, from the lane that shipped a
+ * stride and a capacity as two constants and silently lost the bushes in eighteen tiles of
+ * twenty-five: *a stride and a capacity are the same fact twice, and the moment they are two
+ * constants they can disagree.* This is that fact a third time. The row is now derived from
+ * the list it has to hold, and `tests/flora.test.ts` asserts the two agree — because the
+ * failure mode is silent, and a silent overflow that costs a tree its crown is exactly the
+ * thing no gate in this project was watching.
+ */
+export { TREE_ROW }
+
+/** Columns of `Flora.crownScratch` — PASS 1's answers about a candidate, read by PASS 2. */
+const CROWN_SCRATCH = 7
 
 export class Flora {
   /**
@@ -2304,12 +2417,14 @@ export class Flora {
   /** The fine near-field crowns. Owned here because it reads the tree table this class
    *  writes, and because `update` has to run the two grids in order. */
   readonly near: NearCrowns
-  /** PASS 1's answers, stride 6: want, presenceA, presenceB, order, coreSize, rimSize.
+  /** PASS 1's answers, stride 7: want, presenceA, presenceB, order, coreSize, rimSize, margin.
    *  Static and reused — `buildTile` is on the allocation-free path and is never re-entered. */
-  private static readonly crownScratch = new Float64Array(TREE_MAX_PER_TILE * 6)
-  /** A stride-1 view of the `want` column, for `shareCrown`. Filled from `crownScratch` rather
-   *  than kept in step by hand, because two arrays that must agree are two sources of truth. */
+  private static readonly crownScratch = new Float64Array(TREE_MAX_PER_TILE * CROWN_SCRATCH)
+  /** Stride-1 views of the `want` and `margin` columns, for `plantWhatFits`. Filled from
+   *  `crownScratch` rather than kept in step by hand, because two arrays that must agree are
+   *  two sources of truth. `wantView` is MUTATED — it is how the drop decision comes back. */
   private static readonly wantView = new Float64Array(TREE_MAX_PER_TILE)
+  private static readonly marginView = new Float64Array(TREE_MAX_PER_TILE)
 
   /** Per tree slot, what `buildTile` decided — see `TREE_ROW`. */
   readonly treeTable = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE * TREE_ROW)
@@ -2381,6 +2496,34 @@ export class Flora {
    * losing 70%, and those are a budget working and a budget failing (LAWS §7).
    */
   crownShare = 1
+  /**
+   * HOW MANY CANDIDATES THE CROWN BUDGET REFUSED TO PLANT — the canopy lane's meter.
+   *
+   * The sibling of `crownClamped`, and the two now say different things. `crownClamped` counts
+   * crowns that got less than they asked for, which under the floor rule means a crown between
+   * 1.45 and 2.60 coverage — a working budget. This counts trees that were not planted at all,
+   * which is the budget saying the ground is at capacity. A garden where this is large and
+   * `crownShare` is near 1 is a garden growing exactly as many full trees as it can afford,
+   * which is the state this lane is aiming at.
+   */
+  unaffordable = 0
+  /**
+   * WHAT EACH CROWN ACTUALLY GOT, one slot per tree slot.
+   *
+   * A SEPARATE ARRAY rather than a column in `treeTable`, and that is the point of it: the tree
+   * table's stride is what the render path reads through, and an instrument that widened the
+   * stride to measure a build would be measuring a different build (LAWS §7). This is written
+   * in PASS 2 beside the `fillCrown` call that spends the marks, so it is the grant and not a
+   * re-derivation of the want.
+   *
+   * It exists because `treeStats().marks` was the WANT — `crownMarkCount` recomputed at the
+   * median jitter — and the want is exactly the number that cannot see a tile running out of
+   * budget. A garden whose crowns are being thinned to a seventh reported full crowns.
+   */
+  readonly treeGranted = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE)
+  /** What each crown ASKED FOR, same indexing. The pair is the measurement: a share is a
+   *  ratio and a ratio needs both of its terms recorded at the same moment. */
+  readonly treeWanted = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE)
   /**
    * Crown centres and radii, one slot per tree slot. Not used for rendering — this is a
    * QUERY surface. "Is there a canopy overhead here?" is a question the charter's Phase 2
@@ -2530,6 +2673,13 @@ export class Flora {
     x: number
     z: number
     height: number
+    /** The REALISED crown envelope's centre — what the lobes actually occupy, and the same
+     *  three numbers `canopyOver` answers from. Reported because an occlusion test needs to
+     *  know where the foliage IS, and a crown does not sit over its own trunk: `TREE_LEAN`
+     *  and the branch spread move it, by up to a crown radius on a leaning emergent. */
+    cx: number
+    cy: number
+    cz: number
     crownR: number
     crownH: number
     branches: number
@@ -2538,6 +2688,14 @@ export class Flora {
     markR: number
     nearMarks: number
     nearMarkR: number
+    /** What this crown ASKED the tile for, and what it GOT. See `Flora.treeGranted`. */
+    wanted: number
+    granted: number
+    /** The lobes AS THE FILL PASS READ THEM BACK OUT OF THE TABLE — radius and centre, not
+     *  the armature's own list. The two are the same list only if the row is wide enough to
+     *  hold it, which is the thing this read-out exists to be able to say. */
+    lobeR: number[]
+    lobeY: number[]
   }> {
     const out = []
     for (let slot = 0; slot < FLORA_TILES * FLORA_TILES; slot++) {
@@ -2549,10 +2707,21 @@ export class Flora {
         const ch = this.treeTable[r + T_CH]
         const far = meanDabRadius(TREE_CROWN_CORE_SIZE * dab, TREE_CROWN_RIM_SIZE * dab)
         const nearR = meanDabRadius(NEAR_CROWN_CORE_SIZE * dab, NEAR_CROWN_RIM_SIZE * dab)
+        const nLobes = this.treeTable[r + T_NLOBES]
+        const lobeR: number[] = []
+        const lobeY: number[] = []
+        for (let k = 0; k < nLobes; k++) {
+          lobeR.push(this.treeTable[r + T_LOBE0 + k * 4 + 3])
+          lobeY.push(this.treeTable[r + T_LOBE0 + k * 4 + 1])
+        }
+        const meter = slot * TREE_MAX_PER_TILE + i
         out.push({
           x: this.treeTable[r + T_X],
           z: this.treeTable[r + T_Z],
           height: this.treeTable[r + T_HEIGHT],
+          cx: this.treeTable[r + T_CX],
+          cy: this.treeTable[r + T_CY],
+          cz: this.treeTable[r + T_CZ],
           crownR: cr,
           crownH: ch,
           // Lobes above the satellite floor are a TIP lobe plus `CROWN_LIMB_LOBES` mid-limb
@@ -2564,10 +2733,45 @@ export class Flora {
           markR: far,
           nearMarks: hasNearField() ? crownMarkCount(cr, ch, nearR, 0.5, NEAR_CROWN_MARKS) : 0,
           nearMarkR: hasNearField() ? nearR : 0,
+          wanted: this.treeWanted[meter],
+          granted: this.treeGranted[meter],
+          lobeR,
+          lobeY,
         })
       }
     }
     return out
+  }
+
+  /**
+   * THERE IS NO TREE IN THIS SLOT — every surface that could say otherwise, told.
+   *
+   * One method rather than the eight lines twice, because there are now TWO ways for a slot to
+   * be empty and they have to leave the world in the same state. A candidate the grove field
+   * refused never had anything written for it; a candidate the tile's crown budget could not
+   * pay for (`plantWhatFits`) had its trunk, its shade, its query entry and its canopy dust
+   * written in PASS 1 and has to have them taken back. A retraction that missed one of them
+   * would leave a bare trunk standing under no crown, or a shadow with nothing casting it —
+   * which is the picture this lane exists to remove, arrived at from the other side.
+   *
+   * It does NOT touch a stream. Draws are owed by the SLOT and are made whether or not anything
+   * is planted in it (LAWS §12), so this is called after they have been made.
+   */
+  private unplant(slot: number, i: number): void {
+    const tree = slot * TREE_MAX_PER_TILE + i
+    this.treeTable[this.rowAt(slot, i) + T_EXISTS] = 0
+    this.crownShadow.clear(tree * LOBE_SLOTS_PER_TREE)
+    const treeSlot = slot * TRUNKS_PER_TILE + i * LIMBS_PER_TREE
+    for (let k = 0; k < LIMBS_PER_TREE; k++) {
+      this.trunks.hide(treeSlot + k)
+      this.limbShadow.clear(treeSlot + k)
+    }
+    this.crowns[tree * 4 + 3] = 0
+    const dustBase = tree * CANOPY_DUST_PER_TREE
+    for (let k = 0; k < CANOPY_DUST_PER_TREE; k++) {
+      this.canopyDust.brightness[dustBase + k] = 0
+      this.canopyDust.sizes[dustBase + k] = 0
+    }
   }
 
   private buildTile(slot: number, tx: number, tz: number): void {
@@ -2649,8 +2853,25 @@ export class Flora {
     Flora.crownScratch.fill(0)
     let living = 0
     for (let i = 0; i < TREE_MAX_PER_TILE; i++) {
-      const x = ox + place() * FLORA_TILE
-      const z = oz + place() * FLORA_TILE
+      // ── WHERE THE CANDIDATE STANDS ──
+      // Two draws, exactly as before. In `scatter` they are the tile; in `stand` they are the
+      // wander inside this candidate's own lattice cell, which is what makes a minimum
+      // separation a fact about the placement rather than a hope about the noise. The lattice
+      // is world-space and divides the tile exactly, so a cell does not care which tile built
+      // it — see `TREE_CELLS` in config.ts.
+      const ux = place()
+      const uz = place()
+      let x: number
+      let z: number
+      if (TREE_CELLS > 0) {
+        const cxi = i % TREE_CELLS
+        const czi = (i / TREE_CELLS) | 0
+        x = ox + (cxi + 0.5 + (ux - 0.5) * TREE_CELL_JITTER) * TREE_CELL
+        z = oz + (czi + 0.5 + (uz - 0.5) * TREE_CELL_JITTER) * TREE_CELL
+      } else {
+        x = ox + ux * FLORA_TILE
+        z = oz + uz * FLORA_TILE
+      }
       const accept = place()
       const heightU = place()
       const trunkU = place()
@@ -2663,9 +2884,15 @@ export class Flora {
       const bowU = bow()
       const bowAzU = bow()
 
-      const grove = groveAt(x, z)
       // Squared: grove edges thin out, centres pack. The second clause is the grand tree's
       // clearing — see GRAND_CLEARING_R. It gates EXISTENCE only, so arity is untouched.
+      //
+      // THERE IS NO DENSITY CEILING HERE, and there was one for about an hour. A cap on the
+      // grove's weight took the thin fraction from 97.1% to 21.9% and then stopped: the tail
+      // is emergents, and a tile holding one is over budget however few trees it holds. What
+      // decides the population is `plantWhatFits` in PASS 2 — the tile's own crown budget,
+      // which is the thing that was limiting the picture all along. See its note.
+      const grove = groveAt(x, z)
       const existsB = accept < grove * grove * mTrees && !inGrandClearing(x, z, w)
       const existsA = diffFlora
         ? accept < groveFrom(x, z) ** 2 * fTrees && !inGrandClearing(x, z, wFrom)
@@ -2696,25 +2923,17 @@ export class Flora {
        *   dab:    u, v, w, size, rotation        dabCol: hue, sat, light, anchor
        */
       if (!exists) {
-        this.treeTable[row + T_EXISTS] = 0
-        this.crownShadow.clear((slot * TREE_MAX_PER_TILE + i) * LOBE_SLOTS_PER_TREE)
-        for (let k = 0; k < LIMBS_PER_TREE; k++) {
-          this.trunks.hide(treeSlot + k)
-          this.limbShadow.clear(treeSlot + k)
-        }
-        this.crowns[(slot * TREE_MAX_PER_TILE + i) * 4 + 3] = 0
         for (let k = 0; k < CANOPY_DUST_PER_TREE; k++) {
           cdust()
           cdust()
           cdust()
           cdust()
           cdust()
-          this.canopyDust.brightness[dustBase + k] = 0
-          this.canopyDust.sizes[dustBase + k] = 0
         }
         // The armature stream is keyed per TILE, so its arity is still owed even by a tree
         // that is not there.
         for (let k = 0; k < ARM_DRAWS_PER_TREE; k++) arm()
+        this.unplant(slot, i)
         continue
       }
 
@@ -2862,13 +3081,14 @@ export class Flora {
           : Math.round(lerp(TREE_CROWN_MARKS[0], TREE_CROWN_MARKS[1], crownNU))
       // PASS 1 records what this crown WANTS. Nothing is filled yet — the tile's budget is
       // shared, and a share cannot be decided one tree at a time (see `shareCrown`).
-      const sc = i * 6
+      const sc = i * CROWN_SCRATCH
       Flora.crownScratch[sc] = wantCrown
       Flora.crownScratch[sc + 1] = existsA ? 1 : 0
       Flora.crownScratch[sc + 2] = existsB ? 1 : 0
       Flora.crownScratch[sc + 3] = order
       Flora.crownScratch[sc + 4] = coreSize
       Flora.crownScratch[sc + 5] = rimSize
+      Flora.crownScratch[sc + 6] = accept
       living++
 
       // ── canopy dust: ONE SUBSTANCE inside the vault (brief §2c) ──
@@ -2895,19 +3115,47 @@ export class Flora {
       }
     }
     /**
-     * PASS 2 · FILL, AT THE SHARE PASS 1 DECIDED.
+     * PASS 2 · PLANT WHAT FITS, AND FILL IT.
      *
-     * One scale factor for the whole tile, so a crowded tile's crowns all thin together rather
-     * than the first two taking everything and the rest getting a floor's worth of specks.
-     * Runs in slot order, so the crown range is packed in exactly the order it was before.
+     * `plantWhatFits` drops candidates until the survivors all clear the coverage floor, then
+     * returns the share they are filled at — one factor for the whole tile, so a crowded tile's
+     * crowns thin TOGETHER between 1.45 and 2.60 rather than the first two taking everything.
+     * A candidate it dropped is retracted here, not left standing: PASS 1 already wrote its
+     * trunk and its shade. Runs in slot order, so the crown range is packed in exactly the
+     * order it was before.
      */
-    for (let i = 0; i < TREE_MAX_PER_TILE; i++) Flora.wantView[i] = Flora.crownScratch[i * 6]
-    const scale = shareCrown(Flora.wantView, TREE_MAX_PER_TILE, CROWN_MARKS_PER_TILE)
+    for (let i = 0; i < TREE_MAX_PER_TILE; i++) {
+      Flora.wantView[i] = Flora.crownScratch[i * CROWN_SCRATCH]
+      Flora.marginView[i] = Flora.crownScratch[i * CROWN_SCRATCH + 6]
+    }
+    const scale = plantWhatFits(
+      Flora.wantView,
+      Flora.marginView,
+      TREE_MAX_PER_TILE,
+      CROWN_MARKS_PER_TILE,
+      CROWN_COVER_FLOOR / CROWN_DAB_COVER,
+    )
     if (scale < this.crownShare) this.crownShare = scale
     for (let i = 0; i < TREE_MAX_PER_TILE; i++) {
-      const sc = i * 6
+      const sc = i * CROWN_SCRATCH
       const wantCrown = Flora.crownScratch[sc]
+      // The meter is written for EVERY slot, including the empty ones — a stale grant left
+      // behind by the tree that used to stand in this slot would read as a full crown in a
+      // tile that has since emptied.
+      const meter = slot * TREE_MAX_PER_TILE + i
+      this.treeWanted[meter] = wantCrown
+      this.treeGranted[meter] = 0
       if (wantCrown <= 0) continue
+      // DROPPED FOR BUDGET. PASS 1 planted it; the tile turned out not to be able to pay for
+      // it at a coverage that reads as a mass, so it is taken back out — trunk, shade, query
+      // entry and canopy dust — and counted.
+      if (Flora.wantView[i] <= 0) {
+        this.unplant(slot, i)
+        this.treeWanted[meter] = 0
+        this.unaffordable++
+        living--
+        continue
+      }
       const row = this.rowAt(slot, i)
       const nLobes = this.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
@@ -2920,6 +3168,7 @@ export class Flora {
       }
       if (!lobes.length) continue
       const nCrown = shareOf(wantCrown, scale, living, CROWN_MARKS_PER_TILE)
+      this.treeGranted[meter] = nCrown
       if (nCrown < wantCrown) this.crownClamped++
       const dab = rngFor(w.stream.treeCrown(tx, tz, i))
       const dabCol = rngFor(w.stream.treeCrownColor(tx, tz, i))

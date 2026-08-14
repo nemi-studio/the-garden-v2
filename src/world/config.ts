@@ -3,7 +3,7 @@
  * lives here or in palette.ts — the two files a taste pass edits.
  */
 
-import { LOOKDEV, hasArmature, hasFormII, hasNearField } from '../lookdev.ts'
+import { LOOKDEV, hasArmature, hasFormII, hasNearField, hasStand } from '../lookdev.ts'
 
 /**
  * THE DEFAULT SEED. Everything seeded in this world descends from ONE string (LAWS.md §1)
@@ -211,8 +211,42 @@ export const ENTRY_FACING = -0.288498
 
 // ── The long dusk ─────────────────────────────────────────────────────────────
 
-/** Virtual seconds from entry (t = 0, dusk) to the deep-night endpoint. ~13 minutes. */
-export const T_SETTLE = 780
+/**
+ * Virtual seconds from entry (t = 0, dusk) to the deep-night endpoint. **Eight minutes.**
+ *
+ * ── IT WAS THIRTEEN, AND MOST VISITORS NEVER SAW THE END OF IT ───────────────
+ *
+ * A typical visit is five to ten minutes. Measured against the shipped easing — which is
+ * perceptual, so elapsed time and traversed evening are NOT the same number and this had to
+ * be sampled rather than divided:
+ *
+ *   | at     | phase | of the whole evening |
+ *   |--------|-------|----------------------|
+ *   | 5 min  | 0.454 | **45%**              |
+ *   | 8 min  | 0.676 | 68%                  |
+ *   | 10 min | 0.812 | **81%**              |
+ *   | 13 min | 1.000 | 100%                 |
+ *
+ * A five-minute visitor left in the middle of the evening. At 480 the same visitor sees 69%
+ * and anybody past eight minutes sees all of it — the endpoint now sits INSIDE the visit
+ * rather than past the end of it.
+ *
+ * 420 s was the alternative and buys eight more points at the short end for a 14% faster
+ * drift; 600 s barely moves the short end, which is the end that was broken.
+ *
+ * ── THE EASING SURVIVES UNCHANGED, AND THAT IS NOT LUCK ──────────────────────
+ *
+ * `DUSK_SENSITIVITY_A/B` fit the sensitivity model in units of **phase**, not seconds, and
+ * `time.ts` integrates `1/S` over normalised `u`. So the curve's SHAPE is untouched and the
+ * fit does not need re-running: what changes is the wall-clock rate, uniformly, by 1.63×.
+ * Had the model been fitted in seconds this would have been a re-measurement rather than a
+ * constant.
+ *
+ * What it DOES move is every frame in `shots/` pinned at the night endpoint, which is why
+ * this is epoch work (LAWS §17) and why the endpoint is imported rather than transcribed
+ * everywhere it is read — see `WALK_T` in `src/export/film.ts`, which had it as a literal.
+ */
+export const T_SETTLE = 480
 
 // ── Atmosphere ────────────────────────────────────────────────────────────────
 
@@ -560,6 +594,24 @@ export const BUSH_HUE_COMPRESS = 0.84
  * itself, so a five-petal head and an eight-petal head are recognisably different objects
  * rather than the same object at two densities.
  */
+/**
+ * ── THE FLOWERS ARE HELD BACK, AND THIS IS THE PRE-LANE VALUE ────────────────
+ *
+ * The canopy lane raised this, decoupled the gate that feeds it, raised `FLOWER_HEIGHT` clear
+ * of the grass and gave a luminous patch a lantern head. Measured, that took the population
+ * from 0–6.5 patches per hectare to 8–32 and put the heads above the blades.
+ *
+ * **It was rejected against v1** — *"not even remotely close"*. v1's flower is a sculptural
+ * bloom you read as an individual object from standing height; v2's is a coloured speck at any
+ * density and any height, because the fault is in the FLOWER, not in how many there are or how
+ * tall the stem is. A dial pass cannot close that, and the whole of it is held on the
+ * `canopy-lane` branch until it earns a yes.
+ *
+ * So this ships at its pre-lane value, and the flowers stay exactly as invisible as they were.
+ * That is deliberate: the rest of the lane — the crown floor, the spacing lattice, the grand
+ * tree's clearing, the shorter dusk and the entry predicate — is approved and is not held
+ * hostage to a species that is not ready.
+ */
 export const BLOOM_MAX_PER_TILE = 5
 export const BLOOM_RADIUS: [number, number] = hasArmature() ? [0.45, 1.35] : [0.6, 1.7]
 /** Flowers per patch, and the marks each one costs. `BLOOM_MARKS` stays the name the stream
@@ -577,6 +629,9 @@ export const BLOOM_MARKS: [number, number] = hasArmature()
   : [10, 22]
 export const BLOOM_MARK_SIZE: [number, number] = hasArmature() ? [0.02, 0.05] : [0.028, 0.066]
 /** Flower height above the ground, and how far a head's petals reach from its axis. */
+/** Stem height. HELD AT THE PRE-LANE VALUE — see `BLOOM_MAX_PER_TILE`. The lane measured the
+ *  meadow at 0.09–0.45 m (p90 0.36) and this whole range sits at or below it, which is one of
+ *  the reasons a v2 flower does not read; the fix is on the `canopy-lane` branch. */
 export const FLOWER_HEIGHT: [number, number] = [0.13, 0.34]
 /**
  * Head radius. The first pass shipped [0.04, 0.085], which put a petal at up to 12 cm across —
@@ -599,8 +654,65 @@ export const FLOWER_PETAL_TILT: [number, number] = [0.75, 1.45]
  */
 export const FLOWER_PETAL_REACH: [number, number] = [1.45, 1.9]
 
-/** Species: the slender tree with a stipple crown. */
-export const TREE_MAX_PER_TILE = 18
+
+/**
+ * ── THE CANOPY LANE · A TREE IS FULL OR IT ISN'T PLANTED ─────────────────────
+ *
+ * Calvin's rule, and the whole of this block is arithmetic on it.
+ *
+ * A crown's read is COVERAGE, and `CROWN_DAB_COVER` (2.6) is the ratio of summed dab area to
+ * crown silhouette the shipped tree is built at. But the marks come out of
+ * `CROWN_MARKS_PER_TILE` — 34,000 per 26 m tile, SHARED — so what a crown actually renders at
+ * is `2.6 × granted / wanted`, and `wanted` at the median crown is 8,411. Divide:
+ *
+ *     34,000 / 8,411 = 4.04 median crowns per tile, at full coverage.
+ *
+ * That is the population the shipped budget can pay for, and it is not a taste. Measured
+ * before this lane, on the shipped seed at five stations, the world was growing **18 of 18
+ * candidates in the median occupied tile** — 260 trees per hectare at the entry pose — for a
+ * tile total want of 42,736 at the median and 171,746 at p90 against that 34,000. So every
+ * crown in a grove rendered at a share of 0.19: **realised coverage 0.50 against a target of
+ * 2.6, and 97.1% of the garden below the 1.45 that the coverage sweep itself named as the
+ * line between a stipple and a mass.**
+ *
+ * The brief's own tiebreak said which way to resolve it — *fewer or more-spread trees before
+ * thinner crowns* — and `CROWN_MARKS_PER_TILE`'s note said taking it means moving the
+ * POPULATION. This is that move.
+ *
+ * ── AND SPACING IS A FLOOR, NOT AN AVERAGE ───────────────────────────────────
+ *
+ * The old placement threw candidates uniformly into the tile with no separation rule at all,
+ * so the measured nearest-neighbour distance ran 0.17 m at the minimum and 1.0 m at p10 —
+ * against crowns 8 m across. Trees were standing inside each other.
+ *
+ * A dart-throwing rejection against the tile's own accepted trees does not fix it: at these
+ * densities 57% of a tile's area is within a separation of an edge, and a tile cannot see its
+ * neighbour's trees without becoming a second reader of its stream (LAWS §4's corollary). So
+ * the separation is built into the PLACEMENT instead. One candidate per cell of a lattice
+ * that is defined in WORLD space and divides the tile exactly, jittered inside its cell:
+ * two candidates in adjacent cells are at least `cell × (1 − jitter)` apart whether or not
+ * they belong to the same tile, and nothing has to be looked up to know it.
+ *
+ * The two draws per candidate are the same two draws — `place()` twice, for x and z. Only
+ * what they MEAN changed, so the arity is untouched (LAWS §12).
+ */
+export const TREE_CELLS = hasStand() ? 4 : 0
+/** Candidate slots per tile. One per cell on the lattice; eighteen thrown loose in `scatter`. */
+export const TREE_MAX_PER_TILE = hasStand() ? TREE_CELLS * TREE_CELLS : 18
+/** The lattice pitch, in metres — `FLORA_TILE / TREE_CELLS`, so the cells tile the world and
+ *  not just the tile. At three cells this is 8.67 m. */
+export const TREE_CELL = hasStand() ? FLORA_TILE / TREE_CELLS : FLORA_TILE
+/**
+ * How much of its cell a candidate may wander, as a fraction of the pitch.
+ *
+ * It buys the guarantee and it spends the regularity, and both ends matter. At 0 every tree
+ * stands on a lattice point and the grove is an orchard; at 1 the guarantee is zero and this
+ * is the old scatter with extra steps. 0.62 leaves a minimum separation of
+ * `8.67 × 0.38 = 3.29 m` — about a crown radius, so two trees may touch and may not stand in
+ * each other — while letting a candidate move 5.4 m, which is more than half the pitch and is
+ * what keeps a stand from reading as rows.
+ */
+export const TREE_CELL_JITTER = 0.55
 
 /**
  * ── THE FORM LANE · §1 · THE BRANCH ARMATURE ─────────────────────────────────
@@ -725,6 +837,34 @@ export const CROWN_LIMB_LOBE_AT = 0.52
  *  thickens toward the crown, and a mid-limb clump the size of the tip clump reads as two
  *  trees end to end. */
 export const CROWN_LIMB_LOBE_R = 0.66
+/**
+ * ── THE TREE TABLE'S LAYOUT ──────────────────────────────────────────────────
+ *
+ * Lobe SLOTS a tree draws for, existing or not — the satellites, one per branch tip, and
+ * `CROWN_LIMB_LOBES` more per branch carried at mid-limb (form II) — and the width of the
+ * `Flora.treeTable` row that has to hold them.
+ *
+ * **They live together, in one expression, because they are one fact.** They were two, in two
+ * files, and they disagreed: `TREE_ROW` read `12 + 1 + 4 · (CROWN_LOBES_MIN +
+ * BRANCH_MAX_PER_TREE)`, which equalled the lobe count exactly until form II multiplied the
+ * branch term by `(1 + CROWN_LIMB_LOBES)` here and not there. The row then held eight lobes
+ * while a three-branch tree grew eleven, and the three that did not fit were written over the
+ * next tree's leading fields and read back out of them as ellipsoids with a radius of the
+ * neighbour's HEIGHT — which took most of the crown's dabs and dropped them a world away.
+ * 24.0% of the garden, and the tallest 30% of it. See `flora.ts`'s note on `TREE_ROW` and
+ * `tests/canopy.test.ts`, which is the gate that would have caught it.
+ *
+ * It is here rather than in `flora.ts` for the reason that matters more than tidiness: this
+ * file is importable by `node --test` and `flora.ts` is not (it reaches `three`). A constant
+ * whose failure mode is silent has to live where a test can read it.
+ */
+export const LOBE_SLOTS_PER_TREE = CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE * (1 + CROWN_LIMB_LOBES)
+/** Scalar columns before the lobe block — see the `T_*` indices in `flora.ts`, which are the
+ *  names for them and are asserted against this in `tests/canopy.test.ts`. */
+export const TREE_TABLE_HEAD = 13
+/** One row of `Flora.treeTable`: the scalars, then four floats per lobe slot. */
+export const TREE_ROW = TREE_TABLE_HEAD + 4 * LOBE_SLOTS_PER_TREE
+
 /** Satellite lobe centres sit this fraction of the crown radius off the leader's axis. */
 export const CROWN_SATELLITE_SPREAD: [number, number] = hasFormII() ? [0.5, 1.05] : [0.35, 0.9]
 /** Lobe radius as a fraction of the whole crown's, before the ±jitter. Below 1 by
@@ -1101,6 +1241,27 @@ export const CROWN_COVER_SHIPPED = 2.6
 export const CROWN_DAB_COVER =
   LOOKDEV.cover ?? (hasArmature() ? (hasFormII() ? CROWN_COVER_SHIPPED : 1.6) : 2.0)
 /**
+ * ── THE CANOPY LANE · WHAT "FULL" MEANS, AS A NUMBER ─────────────────────────
+ *
+ * *A TREE IS FULL OR IT ISN'T PLANTED.* This is the left-hand side of that.
+ *
+ * A crown does not render at `CROWN_DAB_COVER`; it renders at `CROWN_DAB_COVER × granted /
+ * wanted`, because the marks come out of a budget its tile shares. So "full" has to be stated
+ * in REALISED coverage or it is not stated at all — and this is the value below which a crown
+ * stops being a mass and becomes a scatter of dabs near a trunk.
+ *
+ * **It is not a taste, and it is not new evidence.** It is the bottom of the sweep this file
+ * already ran to pick `CROWN_COVER_SHIPPED`, read in the other direction: *"swept live at
+ * grove-walk — 1.45 · 2.00 · 2.60 · 3.40 — the gain from 1.45 to 2.60 is the difference between
+ * a stipple and a mass"*. 1.45 was looked at, once, by a person, and named as the thing that is
+ * not a mass. That makes it the only number in this file that has already been judged as a
+ * floor rather than argued into one, which is what LAWS §7 asks of a threshold.
+ *
+ * `plantWhatFits` in `flora.ts` is where it binds, and `tools/canopy.mjs` is what measures
+ * against it. Before this lane, 97.1% of the garden was below it.
+ */
+export const CROWN_COVER_FLOOR = 1.45
+/**
  * ── FORM II · AND THEN THERE WAS ONE FIELD ───────────────────────────────────
  *
  * There is no far-tier coverage constant, because there is no far tier.
@@ -1306,10 +1467,29 @@ export const TRUNK_BOW_HEIGHT_GAIN: [number, number] = [0.55, 1.35]
 export const GRAND_TREE_XZ: [number, number] = [-186, 44]
 export const GRAND_TREE_HEIGHT = 26
 export const GRAND_TREE_TRUNK_R = 0.92
-/** Ordinary trees are suppressed inside this radius of the grand trunk. Not for realism —
- *  a landmark needs the room around it that makes it read as one, and 18-per-tile grove
- *  density will otherwise stand a 6 m tree in the middle of the shot. */
-export const GRAND_CLEARING_R = 5.0
+/**
+ * Ordinary trees are suppressed inside this radius of the grand trunk. Not for realism — a
+ * landmark needs the room around it that makes it read as one, and grove density will
+ * otherwise stand a 6 m tree in the middle of the shot.
+ *
+ * ── THE CANOPY LANE · 5 m WAS INSIDE THE CROWN ───────────────────────────────
+ *
+ * `__garden.grand()` measures this landmark's crown off the dabs it actually placed:
+ * **31.3 m wide by 33.7 m deep**, i.e. a radius of about 16 m. The clearing was 5 m. So the
+ * "clearing" ended 11 m short of the foliage it was supposed to clear, and the measurement
+ * agreed: the nearest ordinary tree stood **5.2 m** from the trunk, with **5 inside 10 m and
+ * 12 inside 15 m** — a dozen six-metre trees standing under the crown of the thing they are
+ * supposed to make look enormous.
+ *
+ * 19 m is the measured crown radius plus a 3 m margin, so the clearing ends where the vault
+ * ends. It is scaled by `grandScale` in `garden.ts`, which is the existing rule and the right
+ * one: a bigger landmark carries a bigger crown and needs the room to match.
+ *
+ * What it costs is trees, and the cost is bounded: at the shipped population a 19 m disc holds
+ * about 3.4 candidates. What it buys is the one composition in this world that a visit opens
+ * on.
+ */
+export const GRAND_CLEARING_R = 19.0
 /**
  * ── FORM II · THE CROWN IS THE ARMATURE ──────────────────────────────────────
  *

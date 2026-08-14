@@ -39,6 +39,7 @@
 
 import type { Engine } from '../engine'
 import { heightFor } from '../world/terrain'
+import { T_SETTLE } from '../world/config'
 import { filenameFor, type Provenance } from './sheet.ts'
 import type { FilmOptions, Radius, Shot } from './options.ts'
 import type { Print } from './print.ts'
@@ -52,7 +53,16 @@ const TICKS_PER_FRAME = 60 / FPS
  *  the dusk cannot: a loop with `t` running has a seam in the sky however perfect the path
  *  is. A walk is a journey rather than a loop, so it runs the whole thing. */
 const ORBIT_T = 90
-const WALK_T: readonly [number, number] = [0, 780]
+/**
+ * IMPORTED, NOT TRANSCRIBED — and it was transcribed, as `[0, 780]`, in the shipped export.
+ *
+ * A walk films the whole evening, so its endpoint IS `T_SETTLE`. Written as a literal, the
+ * two were one fact in two files, and the moment the long dusk moved this preset would have
+ * gone on filming past the end of it — quietly, in the one artefact a visitor takes away.
+ * That is `FLORA_PER_TILE`'s lesson (a stride and a capacity are the same fact twice) in the
+ * export lane, and it was live when the canopy lane found it.
+ */
+const WALK_T: readonly [number, number] = [0, T_SETTLE]
 
 /** The three named radii, as multiples of the subject's own size — so "Close" means the same
  *  thing about a grand tree and about a place you are standing, which a number cannot. */

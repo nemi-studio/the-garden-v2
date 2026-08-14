@@ -213,6 +213,37 @@ function pickGrand(): GrandCrown {
   return v === '0' ? 'off' : v === 'shell' ? 'shell' : GRAND_SHIPPED
 }
 
+/**
+ * ── THE POPULATION · HOW MANY TREES, AND HOW FAR APART ───────────────────────
+ *
+ * `scatter` — eighteen candidates thrown uniformly into every 26 m tile, each accepted on
+ *             `grove²`. What the world grew until the canopy lane. There is no separation
+ *             rule in it at all, so two trees may stand 0.17 m apart, and a tile deep in a
+ *             grove accepts all eighteen — 260 trees per hectare, whose crowns then share
+ *             one tile's mark budget nine ways and render at a fifth of their coverage.
+ * `stand`    — one candidate per cell of a jittered lattice, and an acceptance CEILING. What
+ *             ships. The cell is what makes a minimum separation a guarantee rather than an
+ *             average, and it works across a tile boundary because the lattice is in world
+ *             space: two candidates in different tiles are two candidates in adjacent cells.
+ *
+ * It is a knob rather than an edit for LAWS §11's corollary and §17's sake together: this
+ * lane changes every tree position in the world, so the epoch it declares has to be judgeable
+ * against a build that still grows the old garden. `?pop=scatter` is that build.
+ */
+export type Population = 'scatter' | 'stand'
+const POPULATION_SHIPPED: Population = 'stand'
+
+function pickPop(): Population {
+  const v = params.get('pop')
+  return v === 'scatter' || v === 'stand' ? v : POPULATION_SHIPPED
+}
+
+/** True when the tree population is planted on the canopy lane's lattice with its acceptance
+ *  ceiling. Read from `config.ts`'s module body, so it may not touch `config.ts` itself. */
+export function hasStand(): boolean {
+  return LOOKDEV.pop === 'stand'
+}
+
 function pickShadowFilter(): ShadowFilter {
   const v = params.get('shadowfilter')
   return v === 'basic' || v === 'pcf' || v === 'pcfsoft' ? v : SHADOW_FILTER_SHIPPED
@@ -237,6 +268,9 @@ export const LOOKDEV = {
   crown: pickCrown(),
   /** The tree size distribution (Phase 2.6 §3). `?trees=uniform` is the control. */
   trees: pickTrees(),
+  /** The tree POPULATION — how many and how far apart (canopy lane). `?pop=scatter` is the
+   *  control, and it is the build this lane's epoch is judged against. */
+  pop: pickPop(),
   /**
    * The ground-mark direction (Phase 2.6 §4). `?grass=phase25` is the control the A/B was
    * judged against; `?grass=fine` is the direction that lost.
@@ -326,6 +360,7 @@ export function isShippedLook(): boolean {
     LOOKDEV.bloom === 1 &&
     LOOKDEV.crown === CROWN_SHIPPED &&
     LOOKDEV.trees === TREES_SHIPPED &&
+    LOOKDEV.pop === POPULATION_SHIPPED &&
     LOOKDEV.grass === GRASS_SHIPPED &&
     LOOKDEV.grand === GRAND_SHIPPED &&
     LOOKDEV.trunk === 'bowed' &&

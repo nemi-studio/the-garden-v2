@@ -29,9 +29,13 @@ import { chromium } from 'playwright'
 import { readFile, writeFile } from 'node:fs/promises'
 import { guardWrite } from './evidence.mjs'
 import { fileURLToPath } from 'node:url'
-import { dirname, resolve } from 'node:path'
+import { dirname, resolve, join } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
+
+const { T_SETTLE } = await import(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'world', 'config.ts')
+)
 
 export const BASE_URL = process.env.GARDEN_BASE_URL || 'http://localhost:5173'
 
@@ -431,7 +435,9 @@ export async function applyGrain(page, preset) {
 
 /** The two authored endpoints of the long dusk, from the manifest. */
 export function timesOf(manifest) {
-  const t = manifest.meta?.times ?? { dusk: 0, night: 780 }
+  // The fallback is for a manifest written before `meta.times` existed. It imports the
+  // endpoint rather than transcribing it — see `T_SETTLE`'s note in `src/world/config.ts`.
+  const t = manifest.meta?.times ?? { dusk: 0, night: T_SETTLE }
   return [
     { label: 'dusk', t: t.dusk },
     { label: 'night', t: t.night },

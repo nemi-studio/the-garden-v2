@@ -33,6 +33,15 @@ import { mkdir, writeFile, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { destination, strictArgs, reportAndExit, LANES } from './evidence.mjs'
 import { launch, openWorldPage, bootWorld, ensureServer } from './boot.mjs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+// THE LONG DUSK'S ENDPOINT, IMPORTED. It was `780` here and `780` again in
+// `src/export/film.ts`, so the walk preset's clock and the world's drift were one fact in
+// three files. See the note on `WALK_T` there.
+const { T_SETTLE } = await import(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'world', 'config.ts')
+)
 
 const PRESETS = ['orbit', 'grand', 'walk']
 
@@ -55,7 +64,7 @@ const SIZES = { 1080: [1920, 1080], 2160: [3840, 2160] }
  * that is a journey gets the journey's light. `--t0`/`--t1` overrides either, and passing a
  * range to an orbit prints what it costs rather than refusing.
  */
-const DEFAULT_T = { orbit: [90, 90], grand: [90, 90], walk: [0, 780] }
+const DEFAULT_T = { orbit: [90, 90], grand: [90, 90], walk: [0, T_SETTLE] }
 
 const num = (v, fallback) => (v === undefined ? fallback : Number(v))
 const pair = (v, fallback) => (v === undefined ? fallback : v.split(',').map(Number))
