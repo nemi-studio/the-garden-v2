@@ -164,6 +164,30 @@ const PERTURBATIONS = [
     shot: 'ground-detail',
   },
   { field: 'palette.blooms', patch: (s) => ({ ...s, palette: { ...s.palette, blooms: 'abundant' } }), shot: 'ground-detail' },
+  /**
+   * `palette.bloomColour` NEEDS FLOWERS IN THE FRAME, which is a stronger requirement than
+   * `palette.accent`'s.
+   *
+   * The accent colours every bloom-anchored MARK, so raising the bloom frequency is enough to
+   * give it something to work on. This field colours the FLOWER — its petals and its head — and
+   * a flower is a patch that has to exist, in frame, near enough to resolve. So the `from` side
+   * raises `species.blooms` as well, on both sides, and the shot is the one aimed at the ground
+   * a witness is standing on.
+   *
+   * If this ever reports INERT, read it before believing it: the first question is whether the
+   * frame contains a flower at all (LAWS §7 — a test that cannot pass), and only the second is
+   * whether the field is wired.
+   */
+  {
+    field: 'palette.bloomColour',
+    from: (s) => ({ ...s, species: { ...s.species, blooms: 1.5 }, palette: { ...s.palette, blooms: 'abundant' } }),
+    patch: (s) => ({
+      ...s,
+      species: { ...s.species, blooms: 1.5 },
+      palette: { ...s.palette, blooms: 'abundant', bloomColour: 'dusty-pink' },
+    }),
+    shot: 'kneel-marks',
+  },
   { field: 'mood.air', patch: (s) => ({ ...s, mood: { ...s.mood, air: 'misted' } }) },
   { field: 'mood.sky', patch: (s) => ({ ...s, mood: { ...s.mood, sky: 'ember' } }), shot: 'dusk-band' },
   { field: 'poles[].bearing', patch: (s) => ({ ...s, poles: [{ ...s.poles[0], bearing: 'sw' }, ...s.poles.slice(1)] }) },

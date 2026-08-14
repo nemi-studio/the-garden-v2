@@ -173,6 +173,7 @@ export const PATCHABLE: readonly string[] = [
   'grandTree.stature',
   'palette.register',
   'palette.accent',
+  'palette.bloomColour',
   'palette.blooms',
   'mood.air',
   'mood.sky',
@@ -253,6 +254,7 @@ export function diffFields(a: GardenSchema, b: GardenSchema): string[] {
   cmp('grandTree.stature', a.grandTree.stature, b.grandTree.stature)
   cmp('palette.register', a.palette.register, b.palette.register)
   cmp('palette.accent', a.palette.accent, b.palette.accent)
+  cmp('palette.bloomColour', a.palette.bloomColour, b.palette.bloomColour)
   cmp('palette.blooms', a.palette.blooms, b.palette.blooms)
   cmp('mood.air', a.mood.air, b.mood.air)
   cmp('mood.sky', a.mood.sky, b.mood.sky)
@@ -312,6 +314,7 @@ export function revisionReach(a: GardenSchema, b: GardenSchema): RevisionReach {
   const colour =
     a.palette.register !== b.palette.register ||
     a.palette.accent !== b.palette.accent ||
+    a.palette.bloomColour !== b.palette.bloomColour ||
     a.palette.blooms !== b.palette.blooms
   const air =
     a.mood.air !== b.mood.air ||

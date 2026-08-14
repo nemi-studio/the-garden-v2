@@ -43,6 +43,44 @@ export const FOLIAGE_REGISTER: readonly FoliageRegister[] = ['deep-green', 'sage
 export type BloomAccent = 'gold-rose' | 'gold' | 'rose' | 'pale'
 export const BLOOM_ACCENT: readonly BloomAccent[] = ['gold-rose', 'gold', 'rose', 'pale']
 
+/**
+ * ── WHAT COLOUR THE FLOWERS ARE ──────────────────────────────────────────────
+ *
+ * `palette.accent` already chooses a bloom hue SET, and the gardener can already reach it. It
+ * cannot answer *"white flowers"* or *"dusty pink flowers"*, and the reason is structural
+ * rather than a missing stop: an accent is a TRIPLE. `rose` is `[108, 348, 322]` — pale green
+ * and two roses — so asking for pink gets pink AND pale green, and there is no white in the
+ * table at all.
+ *
+ * This field says what colour the flowers ARE. Every stop but `mixed` is three CLOSE hues
+ * rather than one, because that is this world's own rule stated one level down: the mark
+ * language is a few colours seen many times, and a bloom that is exactly one number is a
+ * bloom that reads as printed. Variety still lives between blooms — it is just variety within
+ * a family now.
+ *
+ * `mixed` IS `BLOOM_HUES[accent]`, the array `garden.ts` already builds, so the authored
+ * schema resolves to the identical anchor table and stays byte-identical (SCHEMA.md §5).
+ *
+ * `white` is the honest name for what this palette can reach at the pale end: near-neutral
+ * hues carried at foliage saturation, which render as cream rather than as paper. There is no
+ * true white in a clamp whose whole purpose is that nothing in this garden is unpigmented.
+ */
+export type BloomColour = 'mixed' | 'white' | 'dusty-pink' | 'gold' | 'sage'
+export const BLOOM_COLOUR: readonly BloomColour[] = ['mixed', 'white', 'dusty-pink', 'gold', 'sage']
+
+/** The three bloom anchors each stop resolves to. `mixed` is a sentinel — `garden.ts` uses the
+ *  accent's own triple for it, which is what keeps the authored world identical. */
+export const BLOOM_COLOUR_HUES: Readonly<Record<Exclude<BloomColour, 'mixed'>, readonly [number, number, number]>> = {
+  /** Near-neutral, off the yellow-green end — cream at this clamp's saturation. */
+  white: [96, 88, 104],
+  /** v1's `bloomRose` 350 and its neighbours. */
+  'dusty-pink': [348, 340, 356],
+  /** v1's `bloomGold` 45 and its neighbours. */
+  gold: [42, 36, 48],
+  /** v1's `paleGreen` 120 pulled to this world's own pale-green anchor and its neighbours. */
+  sage: [108, 116, 100],
+}
+
 /** How much of the anchor table the bloom hues own. */
 export type BloomFrequency = 'none' | 'rare' | 'occasional' | 'frequent' | 'abundant'
 export const BLOOM_FREQUENCY: readonly BloomFrequency[] = ['none', 'rare', 'occasional', 'frequent', 'abundant']
@@ -125,6 +163,8 @@ export interface GardenSchema {
     readonly register: FoliageRegister
     readonly accent: BloomAccent
     readonly blooms: BloomFrequency
+    /** What colour the flowers are. `mixed` is the accent's own triple — see `BLOOM_COLOUR`. */
+    readonly bloomColour: BloomColour
   }
 
   readonly mood: {
@@ -365,7 +405,7 @@ export const AUTHORED_SCHEMA: GardenSchema = {
   species: { grass: 1, tufts: 1, trees: 1, blooms: 1 },
   groves: { character: 'scattered', scale: 1, corridor: true },
   grandTree: { present: true, stature: 'towering' },
-  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'occasional' },
+  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'occasional', bloomColour: 'mixed' },
   mood: { air: 'settled', sky: 'dusk-teal' },
   poles: [
     { bearing: 'n', temperature: 'warm-gold' },

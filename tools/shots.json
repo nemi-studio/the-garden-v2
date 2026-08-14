@@ -30,7 +30,8 @@
       "palette": {
         "register": "deep-green",
         "accent": "gold-rose",
-        "blooms": "occasional"
+        "blooms": "occasional",
+        "bloomColour": "mixed"
       },
       "mood": {
         "air": "settled",

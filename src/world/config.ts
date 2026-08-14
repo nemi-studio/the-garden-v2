@@ -595,65 +595,384 @@ export const BUSH_HUE_COMPRESS = 0.84
  * rather than the same object at two densities.
  */
 /**
- * ── THE FLOWERS ARE HELD BACK, AND THIS IS THE PRE-LANE VALUE ────────────────
+ * ── THE CANOPY LANE · THE FLOWERS WERE BUILT AND NEVER PLANTED ───────────────
  *
- * The canopy lane raised this, decoupled the gate that feeds it, raised `FLOWER_HEIGHT` clear
- * of the grass and gave a luminous patch a lantern head. Measured, that took the population
- * from 0–6.5 patches per hectare to 8–32 and put the heads above the blades.
+ * The form lane built a real flower — a stem, 4–8 petals on the golden angle, a centre — and
+ * the world grew almost none of it. Measured over a 1.69 ha window at three stations: **0, 5
+ * and 11 patches**, i.e. 0–6.5 patches per hectare at 3–7 flowers each. Under 45 flowers per
+ * hectare, each 13–34 cm tall, on ground carrying tens of thousands of grass marks. That is
+ * not a sparse population, it is an invisible one, and "v2 grows only tree formations" was a
+ * fair reading of the picture even though every line of the flower was there.
  *
- * **It was rejected against v1** — *"not even remotely close"*. v1's flower is a sculptural
- * bloom you read as an individual object from standing height; v2's is a coloured speck at any
- * density and any height, because the fault is in the FLOWER, not in how many there are or how
- * tall the stem is. A dial pass cannot close that, and the whole of it is held on the
- * `canopy-lane` branch until it earns a yes.
+ * Five candidates per 676 m² tile, through a gate that is the PRODUCT of two mostly-low
+ * fields (see `BLOOM_FROM_COVER`), came to about 0.7 patches per tile in expectation.
  *
- * So this ships at its pre-lane value, and the flowers stay exactly as invisible as they were.
- * That is deliberate: the rest of the lane — the crown floor, the spacing lattice, the grand
- * tree's clearing, the shorter dusk and the entry predicate — is approved and is not held
- * hostage to a species that is not ready.
+ * ── AND THE COUNT IS THE SMALL HALF OF THE FIX ──────────────────────────────
+ *
+ * Fourteen was the first answer and it was the wrong dial turned too far. What had actually
+ * been starving the flowers was the GATE (see `BLOOM_FROM_COVER`), and once that was opened
+ * the count multiplied an already-corrected number: measured, fourteen grew **25–112 patches
+ * per hectare**, which is a carpet rather than a meadow.
+ *
+ * Four, measured: **8 /ha at the entry, 21 /ha at the median station, 32 /ha in the corridor
+ * grove** — against 0–6.5 /ha before this lane. The spread matters more than the median and
+ * is why this is not three: at three the entry pose drops to about 6 /ha, which is back
+ * inside the range that was invisible, at the one station a visit actually opens on.
+ *
+ * It COSTS NOTHING, and less than nothing. The understory is its own cloud with its own wall
+ * (`FLORA_PER_TILE`) and nothing to do with the crown budget's; at four the wall moves
+ * 63,000 → **60,900 slots**, i.e. *below* where it stood before this lane, because a bloom
+ * patch's worst case is dearer than the five slots it replaces are cheap.
+ *
+ * The bloom loop is the LAST species in the tile's stream, so moving this extends or trims
+ * the tail and moves no tree and no bush (LAWS §3).
  */
-export const BLOOM_MAX_PER_TILE = 5
-export const BLOOM_RADIUS: [number, number] = hasArmature() ? [0.45, 1.35] : [0.6, 1.7]
+export const BLOOM_MAX_PER_TILE = 4
+/**
+ * How much a region's plain COVER counts toward growing flowers, against its own taste for
+ * them.
+ *
+ * The gate was `densityAt × bloomBiasAt` — a product, so a flowery region also had to be a
+ * lush one, and since the two fields are both mostly low (`densityAt` measures p50 **0.29**
+ * over the world) and correlate spatially, whole regions carried none at all.
+ *
+ * It is now `max(densityAt × BLOOM_FROM_COVER, bloomBiasAt)`, which lets a BARE region be a
+ * flowering one. That is what `bloomBiasAt`'s own comment says it is for — *"the richest
+ * meadow is not automatically the most flowered one, and the decoupling is what stops 'lush'
+ * and 'luminous' from being the same axis"* — and the product quietly re-coupled them.
+ *
+ * 0.35 keeps cover as a floor under the flowers rather than a second opinion about them: rich
+ * ground still flowers a little everywhere, and where the bloom field is high it decides alone.
+ */
+export const BLOOM_FROM_COVER = 0.35
+/**
+ * A PATCH'S FOOTPRINT, and it has to clear the blooms standing in it.
+ *
+ * It was [0.45, 1.35] when a flower was a 5 cm smudge. A v1-scale bloom is about 0.6 m across,
+ * so three to six of them inside a 0.45 m patch is one starburst rather than a group of
+ * flowers — which is what the first v1-scale render showed. Scaled so the smallest patch still
+ * holds its flowers apart.
+ */
+export const BLOOM_RADIUS: [number, number] = hasArmature() ? [1.3, 3.0] : [0.6, 1.7]
 /** Flowers per patch, and the marks each one costs. `BLOOM_MARKS` stays the name the stream
  *  and the capacity are written in terms of: it is the patch's whole budget. */
-export const FLOWERS_PER_PATCH: [number, number] = [3, 7]
-export const FLOWER_PETALS: [number, number] = [4, 8]
-/** Stem marks, petal marks per petal, centre marks. The arity of one flower is
- *  `STEM + PETALS_MAX × PETAL + CENTRE`, and the patch's is that times `FLOWERS_PER_PATCH`. */
-export const FLOWER_STEM_MARKS = 3
-export const FLOWER_CENTRE_MARKS = 1
+/**
+ * ── THE FLOWER, MINED FROM v1 ────────────────────────────────────────────────
+ *
+ * Calvin's verdict on the first v2 flower was *"not even remotely close"*, against v1 running
+ * beside it. So this is v1's `buildFlower` measured the way `v1form.mjs --grand` measured the
+ * landmark — `lib/assemblies.ts`, `FLOWER` and `FLOWER_SPECIES` — rather than re-invented.
+ *
+ * **Every part of the v2 flower was an order of magnitude too small, and one part was missing.**
+ *
+ *   | part            | v1                       | v2 before        | ratio |
+ *   |-----------------|--------------------------|------------------|-------|
+ *   | stem height     | 0.8–1.4 m (species→1.6)  | 0.13–0.34 m      | ~4×   |
+ *   | head radius     | 0.10–0.15 m (species→0.26)| 0.025–0.055 m   | ~4×   |
+ *   | petal length    | 0.36–0.51 m              | 0.010–0.034 m    | >10×  |
+ *   | petal count     | 10–18 (species 4–24)     | 4–8              | ~2×   |
+ *   | the HEAD itself | a squashed sphere        | **absent**       | —     |
+ *
+ * A v1 flower is 0.8–1.4 m tall with a bloom 20–30 cm across, standing in grass that reaches
+ * 0.45 m — it is an object at eye height. v2's was 0.13–0.34 m with a 5 cm head, under the
+ * grass. No density and no stem height could have fixed that, which is why the dial pass failed.
+ *
+ * ── AND FOUR THINGS ABOUT ITS SHAPE, NOT ITS SIZE ────────────────────────────
+ *
+ *   1. **THE STEM IS A CURVE.** v1 sweeps a tube along a Catmull-Rom through four control
+ *      points carrying a single-arch bow (`amp · sin(πf)`) toward a seeded azimuth, then leans
+ *      the whole path. v2 put three marks on a straight line. The bend is most of the character.
+ *   2. **THE HEAD SITS ON THE CURVED TIP**, offset up the tip TANGENT by its own Y-half, so the
+ *      stem enters the bloom. v1 calls this crown-follows-tip and it is why the bloom never
+ *      detaches from a bent stem.
+ *   3. **PETALS HINGE BY THEIR INNER END**, on a ring FLOATED past the head's surface
+ *      (`petalFloat`) at the head's upper shoulder (`PETAL_SHOULDER` — 0.15 of the head's
+ *      Y-radius above centre), pitched UP so the corolla opens as a cup. v2 placed petal
+ *      CENTRES on a ring, which is why they read as loose cards rather than as a bloom.
+ *   4. **THE JITTER IS PER PETAL** — ±20% length, ±5° pitch, ±8° spacing — so one bloom is
+ *      ragged rather than a stamped rosette.
+ *
+ * What is NOT ported is v1's mesh vocabulary: v1 sweeps tubes and instances leaf planes, and
+ * this world has one mark. A petal here is a mark scaled long-thin-wide, which is the same
+ * spatulate silhouette by other means (LOOK §5 — one substance).
+ */
+export const FLOWERS_PER_PATCH: [number, number] = [3, 6]
+
+/**
+ * THE SPECIES SET. v1 has six; four of them are one grammar at different dials and are folded
+ * into the bands below. The two that are NOT reachable by dials are the ones v1 built specially
+ * and the ones Calvin named:
+ *
+ *   · **THISTLE** (v1's `dome`) — an orb-dome head: a micro-cloud of stippled orbs over a
+ *     squashed shell instead of a single head, with a short wide cup of petals under it.
+ *   · **LANTERN** — v1's invented form. An orb-dome head plus a sparse spray of orb-tipped
+ *     filaments arcing out and up, and petals floated far out. *Orbs on floating strings.*
+ *
+ * `SPECIES_WEIGHTS` is cumulative on one draw. The plain bloom is the plurality and the lantern
+ * is the rarest, exactly as v1 weights them — it is an apparition, not a species you meet.
+ */
+export const FLOWER_SPECIES = ['bloom', 'cone', 'bell', 'thistle', 'star', 'lantern'] as const
+export type FlowerSpecies = (typeof FLOWER_SPECIES)[number]
+export const FLOWER_SPECIES_WEIGHTS: readonly number[] = [0.42, 0.6, 0.74, 0.87, 0.96, 1.0]
+
+/** Petal count per species — v1's `petalCount` bands. */
+export const FLOWER_PETALS_BY_SPECIES: Readonly<Record<FlowerSpecies, [number, number]>> = {
+  bloom: [10, 18],
+  cone: [12, 18],
+  bell: [5, 7],
+  thistle: [14, 20],
+  star: [5, 8],
+  lantern: [4, 6],
+}
+/** Head radius per species, metres — v1's `headRadius`. */
+export const FLOWER_HEAD_R_BY_SPECIES: Readonly<Record<FlowerSpecies, [number, number]>> = {
+  bloom: [0.1, 0.15],
+  cone: [0.12, 0.17],
+  bell: [0.08, 0.12],
+  thistle: [0.18, 0.26],
+  star: [0.08, 0.11],
+  lantern: [0.13, 0.18],
+}
+/** Stem height per species, metres — v1's `stemHeight`. */
+export const FLOWER_STEM_H_BY_SPECIES: Readonly<Record<FlowerSpecies, [number, number]>> = {
+  bloom: [0.8, 1.4],
+  cone: [0.9, 1.5],
+  bell: [0.8, 1.3],
+  thistle: [0.7, 1.2],
+  star: [0.9, 1.5],
+  lantern: [1.0, 1.6],
+}
+/** Base petal pitch in DEGREES, tip up. Negative droops (v1's coneflower). v1's `pitchDeg`. */
+export const FLOWER_PITCH_BY_SPECIES: Readonly<Record<FlowerSpecies, number>> = {
+  bloom: 30,
+  cone: -18,
+  bell: 65,
+  thistle: 18,
+  star: 35,
+  lantern: 40,
+}
+/** Petal length and width multipliers — v1's `lengthScale` / `widthScale`. */
+export const FLOWER_PETAL_SHAPE: Readonly<Record<FlowerSpecies, [number, number]>> = {
+  bloom: [1.15, 0.9],
+  cone: [1.6, 0.7],
+  bell: [1.2, 0.7],
+  thistle: [0.7, 0.9],
+  star: [1.7, 0.5],
+  lantern: [1.1, 0.6],
+}
+/** Head Y-squash — v1's `headSquash`. */
+export const FLOWER_HEAD_SQUASH: Readonly<Record<FlowerSpecies, number>> = {
+  bloom: 0.85,
+  cone: 0.85,
+  bell: 0.85,
+  thistle: 0.7,
+  star: 0.85,
+  lantern: 0.6,
+}
+/** The air gap between the head's surface and a petal's inner anchor, metres — v1's
+ *  `petalFloat`. The lantern floats far, for the constellation read. */
+export const FLOWER_PETAL_FLOAT: Readonly<Record<FlowerSpecies, number>> = {
+  bloom: 0.06,
+  cone: 0.06,
+  bell: 0.06,
+  thistle: 0.06,
+  star: 0.06,
+  lantern: 0.15,
+}
+/** Which species wear an ORB-DOME head instead of one squashed head, and how many orbs. */
+export const FLOWER_ORB_DOME: Readonly<Record<FlowerSpecies, number>> = {
+  bloom: 0,
+  cone: 0,
+  bell: 0,
+  thistle: 9,
+  star: 0,
+  lantern: 7,
+}
+/** v1's `ORBDOME_SQUASH` / `ORBDOME_ORB_FRAC`: the dome's Y-squash and each orb's radius as a
+ *  fraction of the head radius. */
+export const FLOWER_ORB_SQUASH = 0.55
+export const FLOWER_ORB_FRAC = 0.32
+/** Orb-tipped filaments — the lantern only. v1's `filaments` / `FILAMENT_RISE` /
+ *  `FILAMENT_TIP_FRAC`: how many, how far they rise as a multiple of the head radius, and the
+ *  tip orb's radius as a fraction of it. */
+export const FLOWER_FILAMENTS: Readonly<Record<FlowerSpecies, number>> = {
+  bloom: 0,
+  cone: 0,
+  bell: 0,
+  thistle: 0,
+  star: 0,
+  lantern: 4,
+}
+export const FLOWER_FILAMENT_RISE: [number, number] = [2.2, 3.4]
+export const FLOWER_FILAMENT_TIP_FRAC = 0.28
+
+/**
+ * ── THE SPECIMEN SCALE, AND IT IS WHY THE FIRST REBUILD GREW A TREE ─────────
+ *
+ * v1 lays a flower out in BASE coordinates and instances it through
+ * `KIND_SCALE[kind] × specimenScale(id, kind)` — **0.5 for a flower** (`seed`), times a
+ * per-specimen 0.9–1.15. So none of the numbers above are world metres, and porting them as
+ * metres put a single bloom shoulder to shoulder with the trees behind it.
+ *
+ * The per-specimen band is NOT ported: this world already draws every dimension of every
+ * flower from its own bands, so a second outer variance would be the same variety twice.
+ * What is ported is the 0.5, applied once, to every LINEAR dimension a v1 base number gives.
+ */
+export const FLOWER_SCALE = 0.5
+
+/**
+ * Petal LENGTH — ABSOLUTE, in v1 base units, before `lengthScale`, `FLOWER_SCALE` and the
+ * per-petal jitter.
+ *
+ * The second thing the first rebuild got wrong. v1's petal is a leaf plane of half-extent
+ * `LEAF_HALF[0] = 0.3` scaled by `petalScale` 0.6–0.85 — and that is **independent of the head
+ * radius**. Making it a multiple of the head, as the first pass did, gave the thistle (head
+ * 0.26) a petal nearly a metre long while v1's thistle wears the same 0.3 m petal every other
+ * species does, on a bigger head.
+ *
+ * The band below is `0.3 × [0.6, 0.85] × 2` — half-extent to full length — so a daisy petal is
+ * 0.36–0.51 in base units and 0.18–0.26 m in the world. Against a head radius of 0.05–0.075 m
+ * that is v1's own note: *the corolla IS the flower*.
+ */
+export const FLOWER_PETAL_LEN: [number, number] = [0.36, 0.51]
+/**
+ * The petal's CROSS-SECTION, from v1's leaf plane `LEAF_HALF = [0.3, 0.05, 0.2]` — 0.6 long by
+ * 0.1 thick by 0.4 wide. Both are ratios to the petal's own LENGTH, so a species' `lengthScale`
+ * and `widthScale` compose onto them exactly as they do in v1.
+ *
+ * The first rebuild had the petal twice as thick and nearly twice as wide as this, which is
+ * why a corolla of fourteen of them fused into one slab instead of reading as layered petals.
+ */
+export const FLOWER_PETAL_THICK = 0.05 / 0.3
+export const FLOWER_PETAL_WIDTH = 0.2 / 0.3
+/** Per-PETAL jitter — v1's `petalScaleJitter` / `petalDroopJitterDeg` / `petalSpacingJitterDeg`.
+ *  This is what makes one bloom ragged instead of a stamped rosette. */
+export const FLOWER_PETAL_JITTER = 0.2
+export const FLOWER_PITCH_JITTER_DEG = 5
+export const FLOWER_SPACING_JITTER_DEG = 8
+/** Attach height as a fraction of the head's Y-radius, above its centre — v1's `PETAL_SHOULDER`.
+ *  Petals hinge on the head's upper shoulder, not on its equator. */
+export const FLOWER_PETAL_SHOULDER = 0.15
+
+/**
+ * ── ONE HUE PER BLOOM, AND WHY v1'S PETALS LOOK MUTED ───────────────────────
+ *
+ * Calvin's verdict on the first colour pass: *"the within-bloom mix is what still reads as
+ * origami."* v2 drew a hue seed PER PETAL, and `anchoredMarkColor` picks an anchor from that
+ * seed — so one bloom could hold a gold petal, a rose petal and a pale-green one. A flower is
+ * one colour; a MEADOW is many.
+ *
+ * v1 is unambiguous about this in its own code. `petalColor` is computed once per flower and
+ * handed to the whole corolla as a single `colorOf('petal')`, and in a patch the variety comes
+ * from `patchFlowerColor(base, f.valueJit, f.hueJit)` — **jitter per FLOWER, never per petal.**
+ *
+ * ── AND THE PETAL IS NOT THE ACCENT ─────────────────────────────────────────
+ *
+ * The second half, and the reason v1's blooms read dusty where v2's read like poster paint:
+ * v1's petal is `mixHex(stemColor, accent, petalMix)` with `petalMix` drawn 0.3–0.7. **A petal
+ * is the STEM's colour pulled part-way toward the bloom accent** — never the pure accent. So a
+ * v1 corolla always carries some of its own foliage in it, which is exactly what "pale, muted,
+ * dusty" is made of.
+ *
+ * v2 cannot mix two anchored colours without leaving the authored-colour clamp (LAWS §9), so
+ * the same end is reached inside the clamp: the bloom keeps its anchor and its saturation seed
+ * is pulled DOWN and its lightness seed UP, which is where a dusty tint lives in this palette's
+ * own space. The hue is untouched, so nothing here can invent a colour the register does not
+ * already contain.
+ */
+export const FLOWER_PETAL_MIX: [number, number] = [0.3, 0.7]
+/** How far a petal's saturation seed is pulled toward the pale end, and its lightness toward
+ *  the light end, at full `FLOWER_PETAL_MIX`. */
+export const FLOWER_PETAL_MUTE = 0.55
+export const FLOWER_PETAL_LIFT = 0.45
+/** How much a single petal may differ from its bloom's own value — v1's per-flower `valueJit`
+ *  applied one level down, small on purpose. Variety lives BETWEEN blooms. */
+export const FLOWER_PETAL_VALUE_JITTER = 0.12
+
+/** The stem's single-arch bow, as a fraction of stem height — v1's `STEM_CURVE_AMP`. */
+export const FLOWER_STEM_BOW: [number, number] = [0.05, 0.15]
+/** Per-axis lean cap, radians — v1's `leanMaxDeg` 5.6°. */
+export const FLOWER_LEAN_MAX = (5.6 * Math.PI) / 180
+/** How far a stem's lightness seed is lifted toward the light end. A stem has to be legible
+ *  against grass of its own register or the bloom above it looks unsupported — which is what
+ *  the last round's sheet showed. Value only; the hue and the clamp are untouched. */
+export const FLOWER_STEM_LIFT = 0.55
+/** Stem radius, metres — v1's `stemRadius`: a drawn line, not a stalk. */
+export const FLOWER_STEM_R: [number, number] = [0.024, 0.032]
+
+/** Marks per flower: the stem's arc, the head (or its dome of orbs), every petal slot, and the
+ *  lantern's filaments with their tip orbs. FIXED ARITY is over the SLOTS — the maxima — never
+ *  over what a particular species turns out to use. */
+export const FLOWER_STEM_MARKS = 6
+export const FLOWER_HEAD_MARKS = 9
+/**
+ * ── A PETAL IS TWO MARKS, BECAUSE ONE DIAMOND CANNOT BE A SPATULA ───────────
+ *
+ * v1's petal is a leaf PLANE — 0.6 by 0.4 with a saddle wave — narrow where it hinges and
+ * broad and rounded at the tip. v2 has one primitive, `OctahedronGeometry(1, 0)`, which is
+ * pointed at BOTH ends: a dart. Feathering does not help, because `BLOOM_FEATHER` is already
+ * 1.0 and the rim is as soft as this mark language makes rims; the sharpness is the silhouette
+ * itself.
+ *
+ * So a petal is drawn as two overlapping marks along its own axis — a narrow one at the hinge
+ * and a broader one out toward the tip. The overlap reads as a blade that WIDENS as it goes
+ * and ends round, which is the spatulate shape, and it costs the one thing this world has
+ * plenty of: marks. It is the same move the stem already makes (an arc drawn by overlapping
+ * marks because there are no tubes here) and the same move the flower's head makes for a
+ * thistle (a dome of orbs because there is no shell).
+ */
+export const FLOWER_PETAL_MARKS = 2
+/** Where each of a petal's marks sits along its length, and how wide each is as a fraction of
+ *  the petal's own width — narrow at the hinge, broad at the tip. */
+export const FLOWER_PETAL_AT: readonly number[] = [0.3, 0.72]
+export const FLOWER_PETAL_SPREAD: readonly number[] = [0.62, 1.0]
+export const FLOWER_PETAL_SLOTS = 20
+export const FLOWER_FILAMENT_SLOTS = 4
+export const FLOWER_FILAMENT_MARKS = 3
 export const FLOWER_MARKS_MAX =
-  FLOWER_STEM_MARKS + FLOWER_PETALS[1] + FLOWER_CENTRE_MARKS
+  FLOWER_STEM_MARKS +
+  FLOWER_HEAD_MARKS +
+  FLOWER_PETAL_SLOTS * FLOWER_PETAL_MARKS +
+  FLOWER_FILAMENT_SLOTS * FLOWER_FILAMENT_MARKS
+
+/** A patch's whole mark budget — the name the stream and the capacity are written in terms of. */
 export const BLOOM_MARKS: [number, number] = hasArmature()
   ? [FLOWERS_PER_PATCH[0] * 6, FLOWERS_PER_PATCH[1] * FLOWER_MARKS_MAX]
   : [10, 22]
+/** Mark size for the pre-armature bloom patch, which is still a disc of dabs. */
 export const BLOOM_MARK_SIZE: [number, number] = hasArmature() ? [0.02, 0.05] : [0.028, 0.066]
-/** Flower height above the ground, and how far a head's petals reach from its axis. */
-/** Stem height. HELD AT THE PRE-LANE VALUE — see `BLOOM_MAX_PER_TILE`. The lane measured the
- *  meadow at 0.09–0.45 m (p90 0.36) and this whole range sits at or below it, which is one of
- *  the reasons a v2 flower does not read; the fix is on the `canopy-lane` branch. */
-export const FLOWER_HEIGHT: [number, number] = [0.13, 0.34]
-/**
- * Head radius. The first pass shipped [0.04, 0.085], which put a petal at up to 12 cm across —
- * so a patch read as a hand of glowing playing cards laid over the grass rather than as
- * flowers, and the luminous-patch gate (LAWS §9) made that worse rather than better because
- * every card was lit. A real flower head is a few centimetres, and at that size the same lit
- * patch reads as the thing §9 is actually for.
- */
-export const FLOWER_HEAD_R: [number, number] = [0.025, 0.055]
-/** How far a petal tips away from the flower's own axis, radians. 0 is a pompom and π/2 is a
- *  daisy flat to the sky; the band is what makes bell / cone / open heads one grammar. */
-export const FLOWER_PETAL_TILT: [number, number] = [0.75, 1.45]
-/**
- * How far a petal's CENTRE sits from the head's axis, as a multiple of the head radius.
- *
- * This is the constant the first pass did not have, and its absence is why a five-petal head
- * rendered as two cards: the offset was `sin(tilt) × headR`, which at the old shallow tilt
- * band came to 1.7 cm while each petal was 5 cm across — every petal stacked on top of every
- * other one. A ring is only a ring if the reach exceeds the petal.
- */
-export const FLOWER_PETAL_REACH: [number, number] = [1.45, 1.9]
 
+/**
+ * ── THE CANOPY LANE · THE LANTERN ────────────────────────────────────────────
+ *
+ * v1 has six flower species — daisy, coneflower, bell, dome, star, lantern (V1-FORM §Flower).
+ * v2 has ONE grammar with per-flower draws, and the form lane's argument for that still holds:
+ * the petal count and the tilt already span the daisy / coneflower / bell / dome range, and
+ * six presets would be a taxonomy where variety was wanted.
+ *
+ * Two of v1's six are outside that span, and only one of them earns its way back. The STAR
+ * needs a filament spray, which is botany. The LANTERN is a light in the near field, which is
+ * [LOOK §3](../../LOOK.md), and this world already has somewhere to put it: about one bloom
+ * patch in seven glows as a whole patch (`LUMEN_BLOOM_SHARE`), and 12% of a patch's dabs read
+ * as glitter while a patch where every dab is lit reads as a light in the garden.
+ *
+ * So a LUMINOUS PATCH IS A LANTERN PATCH. Its flowers keep the same stem, the same petal
+ * count and the same mark budget, and turn their petals DOWN and IN instead of out — a closed
+ * hanging head with the lit centre inside it, rather than an open face that happens to be
+ * bright. **The glow becomes a shape rather than a brightness**, which is the whole of what
+ * the sixth species was for.
+ *
+ * It costs NO new stream and NO new draw: whether a patch is luminous is already decided, one
+ * draw per patch, on `floraLumen`. Fixed arity is untouched (LAWS §12).
+ *
+ * `FLARE` is how far the petals sit off the axis as a multiple of their reach — under 1, so
+ * the head closes rather than opens. `DROP` is how far below the stem's tip they hang.
+ */
+export const LANTERN_FLARE = 0.62
+export const LANTERN_DROP = 0.78
+/** The lit centre sits INSIDE the hanging head rather than above it, so what a witness sees is
+ *  a glow coming through the petals. A fraction of the head radius, below the tip. */
+export const LANTERN_CORE_DROP = 0.34
 
 /**
  * ── THE CANOPY LANE · A TREE IS FULL OR IT ISN'T PLANTED ─────────────────────

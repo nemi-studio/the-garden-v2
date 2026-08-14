@@ -600,6 +600,7 @@ export const PATCH_SCHEMA = {
               'grandTree.stature',
               'palette.register',
               'palette.accent',
+              'palette.bloomColour',
               'palette.blooms',
               'mood.air',
               'mood.sky',

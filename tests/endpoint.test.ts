@@ -145,6 +145,10 @@ test('a floored garden reports what the floor took, and still opens', async () =
     ground: { cover: 'bare', regionScale: 2.5 },
     species: { grass: 0, tufts: 0, trees: 0, blooms: 0 },
     groves: { character: 'none', scale: 1, corridor: false },
+    // The recording this is built from predates `palette.bloomColour` — it is a verbatim model
+    // response and cannot gain a field it never contained. Supplied here so the endpoint's notes
+    // are about the FLOOR, which is what this test is about, rather than about a field's age.
+    palette: { register: 'blue-green', accent: 'pale', blooms: 'none', bloomColour: 'mixed' },
   }
   const res = await post({ prose: 'nothing at all' }, { fetch: documentGardener(emptiest) })
   assert.equal(res.status, 200)
