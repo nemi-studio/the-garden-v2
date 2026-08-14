@@ -63,7 +63,7 @@ const SPARSE_MEADOW: GardenSchema = {
   species: { grass: 0.55, tufts: 0.5, trees: 0.25, blooms: 0.4 },
   groves: { character: 'rare', scale: 1.2, corridor: true },
   grandTree: { present: false, stature: 'tall' },
-  palette: { register: 'teal-cool', accent: 'pale', blooms: 'rare' },
+  palette: { register: 'teal-cool', accent: 'pale', blooms: 'rare', bloomColour: 'mixed' },
   mood: { air: 'clear', sky: 'moonlit-blue' },
   poles: [
     { bearing: 'n', temperature: 'moon-white' },
@@ -87,7 +87,7 @@ const DENSE_WOODED: GardenSchema = {
   species: { grass: 1.2, tufts: 1.2, trees: 1.5, blooms: 0.7 },
   groves: { character: 'dense', scale: 1.4, corridor: true },
   grandTree: { present: true, stature: 'immense' },
-  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'rare' },
+  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'rare', bloomColour: 'mixed' },
   mood: { air: 'hazy', sky: 'dusk-teal' },
   poles: [
     { bearing: 'n', temperature: 'warm-gold' },
@@ -112,7 +112,7 @@ const BLOOM_HEAVY: GardenSchema = {
   species: { grass: 1.0, tufts: 0.9, trees: 0.8, blooms: 1.5 },
   groves: { character: 'scattered', scale: 1.0, corridor: true },
   grandTree: { present: true, stature: 'towering' },
-  palette: { register: 'sage-warm', accent: 'gold-rose', blooms: 'abundant' },
+  palette: { register: 'sage-warm', accent: 'gold-rose', blooms: 'abundant', bloomColour: 'mixed' },
   mood: { air: 'settled', sky: 'ember' },
   poles: [
     { bearing: 'n', temperature: 'warm-gold' },
@@ -141,7 +141,7 @@ const MINIMAL: GardenSchema = {
   species: { grass: 0.15, tufts: 0.05, trees: 0, blooms: 0.05 },
   groves: { character: 'none', scale: 1.0, corridor: false },
   grandTree: { present: false, stature: 'tall' },
-  palette: { register: 'blue-green', accent: 'pale', blooms: 'none' },
+  palette: { register: 'blue-green', accent: 'pale', blooms: 'none', bloomColour: 'mixed' },
   mood: { air: 'clear', sky: 'moonlit-blue' },
   poles: [{ bearing: 'n', temperature: 'warm-gold' }],
 }
@@ -167,7 +167,7 @@ const MAXIMAL: GardenSchema = {
   species: { grass: 1.5, tufts: 1.5, trees: 1.5, blooms: 1.5 },
   groves: { character: 'dense', scale: 2.0, corridor: true },
   grandTree: { present: true, stature: 'immense' },
-  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'abundant' },
+  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'abundant', bloomColour: 'mixed' },
   mood: { air: 'misted', sky: 'dusk-teal' },
   poles: [
     { bearing: 'n', temperature: 'warm-gold' },

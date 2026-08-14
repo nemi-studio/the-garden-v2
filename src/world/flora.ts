@@ -143,7 +143,10 @@ import {
   FLOWER_PETAL_VALUE_JITTER,
   FLOWER_PETAL_SHAPE,
   FLOWER_PETAL_SHOULDER,
+  FLOWER_PETAL_AT,
+  FLOWER_PETAL_MARKS,
   FLOWER_PETAL_SLOTS,
+  FLOWER_PETAL_SPREAD,
   FLOWER_PETAL_THICK,
   FLOWER_PETAL_WIDTH,
   FLOWER_PITCH_BY_SPECIES,
@@ -3613,11 +3616,6 @@ export class Flora {
           const jLen = place()
           const jPitch = place()
           const jSpace = place()
-          const hueU = col()
-          const satU = col()
-          const lightU = col()
-          const anchorU = col()
-          if (!alive || k >= petals || m >= markEnd) continue
 
           // ABSOLUTE, not a multiple of the head — see `FLOWER_PETAL_LEN`.
           const len =
@@ -3625,8 +3623,7 @@ export class Flora {
             lenScale *
             FLOWER_SCALE *
             (1 - FLOWER_PETAL_JITTER + 2 * FLOWER_PETAL_JITTER * jLen)
-          const pitch =
-            pitch0 + ((jPitch - 0.5) * 2 * FLOWER_PITCH_JITTER_DEG * Math.PI) / 180
+          const pitch = pitch0 + ((jPitch - 0.5) * 2 * FLOWER_PITCH_JITTER_DEG * Math.PI) / 180
           const psi =
             (k / petals) * Math.PI * 2 +
             ((jSpace - 0.5) * 2 * FLOWER_SPACING_JITTER_DEG * Math.PI) / 180
@@ -3634,36 +3631,53 @@ export class Flora {
           const spsi = Math.sin(psi)
           const cp = Math.cos(pitch)
           const sp = Math.sin(pitch)
-          // Inner anchor on the floated ring at the shoulder, then out by half the petal.
+          // Inner anchor on the floated ring at the head's shoulder.
           const ax = hx + ringR * cpsi
           const ay = hy + headYhalf * FLOWER_PETAL_SHOULDER
           const az = hz + ringR * spsi
-          const half = len / 2
-          const mx = ax + half * cpsi * cp
-          const my = ay + half * sp
-          const mz = az + half * spsi * cp
-          // ONE HUE PER BLOOM. The petal reuses its flower's anchor and its muted saturation
-          // exactly, and varies ONLY in value — v1's per-flower `valueJit`, one level down and
-          // deliberately small. `hueU` and `satU` are still DRAWN, because arity is owed by the
-          // slot (LAWS §12); they are simply not what decides a petal's colour any more.
-          const pl = clamp(petalLight + (lightU - 0.5) * FLOWER_PETAL_VALUE_JITTER, 0, 0.999)
-          const cc = mutedBloomColor(petalHue, petalSat, pl)
-          const cFrom = diffColour ? mutedBloomColorFrom(petalHue, petalSat, pl) : cc
-          const lit = anchorU < ANCHOR_SHARE_BLOOM
-          const ember = lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
-          void hueU
-          void satU
-          const sl = m++
-          // Long along its own axis, thin in Y, and `widthScale` across — the spatulate
-          // silhouette of v1's leaf plane, in this world's one mark.
-          this.understory.set(
-            sl, mx, my, mz,
-            half, half * FLOWER_PETAL_THICK, half * FLOWER_PETAL_WIDTH * (widScale / lenScale),
-            0, -psi, pitch,
-            cFrom.linear, ember, BLOOM_FEATHER,
-            lumenPatch ? EMBER_LUMA_CAP_LUMINOUS : EMBER_LUMA_CAP,
-          )
-          if (pair) this.understory.setPair(sl, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+          const wide = (len / 2) * FLOWER_PETAL_WIDTH * (widScale / lenScale)
+
+          // TWO MARKS ALONG THE AXIS — narrow at the hinge, broad at the tip. See
+          // `FLOWER_PETAL_MARKS`: one diamond cannot be a spatula.
+          for (let q = 0; q < FLOWER_PETAL_MARKS; q++) {
+            const hueU = col()
+            const satU = col()
+            const lightU = col()
+            const anchorU = col()
+            if (!alive || k >= petals || m >= markEnd) continue
+
+            const t = FLOWER_PETAL_AT[q]
+            const along = len * t
+            const mx = ax + along * cpsi * cp
+            const my = ay + along * sp
+            const mz = az + along * spsi * cp
+            // Each mark spans its share of the petal's length, so the two overlap rather than
+            // butt — a gap between them would read as two petals, which is the failure the
+            // stem's own mark spacing already taught this file.
+            const half = (len / FLOWER_PETAL_MARKS) * 0.78
+            const w = wide * FLOWER_PETAL_SPREAD[q]
+
+            // ONE HUE PER BLOOM. The petal reuses its flower's anchor and its muted saturation
+            // exactly, and varies ONLY in value — v1's per-flower `valueJit`, one level down and
+            // deliberately small. `hueU` and `satU` are still DRAWN, because arity is owed by the
+            // slot (LAWS §12); they are simply not what decides a petal's colour any more.
+            const pl = clamp(petalLight + (lightU - 0.5) * FLOWER_PETAL_VALUE_JITTER, 0, 0.999)
+            const cc = mutedBloomColor(petalHue, petalSat, pl)
+            const cFrom = diffColour ? mutedBloomColorFrom(petalHue, petalSat, pl) : cc
+            const lit = anchorU < ANCHOR_SHARE_BLOOM
+            const ember = lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
+            void hueU
+            void satU
+            const sl = m++
+            this.understory.set(
+              sl, mx, my, mz,
+              half, half * FLOWER_PETAL_THICK, w,
+              0, -psi, pitch,
+              cFrom.linear, ember, BLOOM_FEATHER,
+              lumenPatch ? EMBER_LUMA_CAP_LUMINOUS : EMBER_LUMA_CAP,
+            )
+            if (pair) this.understory.setPair(sl, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+          }
         }
 
         // ── THE LANTERN'S FILAMENTS ── orb-tipped strings arcing out and up from the dome.

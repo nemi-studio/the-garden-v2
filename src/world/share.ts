@@ -46,6 +46,7 @@
 import {
   AIR_REGISTER,
   BLOOM_ACCENT,
+  BLOOM_COLOUR,
   BLOOM_FREQUENCY,
   COMPASS,
   COVER,
@@ -341,6 +342,7 @@ export function encodeGarden(g: Garden): string {
   w.put(idx(FOLIAGE_REGISTER, s.palette.register, 'palette.register'), 2)
   w.put(idx(BLOOM_ACCENT, s.palette.accent, 'palette.accent'), 2)
   w.put(idx(BLOOM_FREQUENCY, s.palette.blooms, 'palette.blooms'), 3)
+  w.put(idx(BLOOM_COLOUR, s.palette.bloomColour, 'palette.bloomColour'), 3)
 
   w.put(idx(AIR_REGISTER, s.mood.air, 'mood.air'), 2)
   w.put(idx(SKY_REGISTER, s.mood.sky, 'mood.sky'), 2)
@@ -408,6 +410,7 @@ export function decodeGarden(text: string): DecodeResult {
     const register = at(FOLIAGE_REGISTER, r.get(2), 'palette.register')
     const accent = at(BLOOM_ACCENT, r.get(2), 'palette.accent')
     const bloomFreq = at(BLOOM_FREQUENCY, r.get(3), 'palette.blooms')
+    const bloomColour = at(BLOOM_COLOUR, r.get(3), 'palette.bloomColour')
     const air = at(AIR_REGISTER, r.get(2), 'mood.air')
     const sky = at(SKY_REGISTER, r.get(2), 'mood.sky')
 
@@ -436,7 +439,7 @@ export function decodeGarden(text: string): DecodeResult {
       species: { grass, tufts, trees, blooms },
       groves: { character, scale, corridor },
       grandTree: { present, stature },
-      palette: { register, accent, blooms: bloomFreq },
+      palette: { register, accent, blooms: bloomFreq, bloomColour },
       mood: { air, sky },
       poles,
     }

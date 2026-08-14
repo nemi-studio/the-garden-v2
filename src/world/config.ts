@@ -905,13 +905,34 @@ export const FLOWER_STEM_R: [number, number] = [0.024, 0.032]
  *  over what a particular species turns out to use. */
 export const FLOWER_STEM_MARKS = 6
 export const FLOWER_HEAD_MARKS = 9
+/**
+ * ── A PETAL IS TWO MARKS, BECAUSE ONE DIAMOND CANNOT BE A SPATULA ───────────
+ *
+ * v1's petal is a leaf PLANE — 0.6 by 0.4 with a saddle wave — narrow where it hinges and
+ * broad and rounded at the tip. v2 has one primitive, `OctahedronGeometry(1, 0)`, which is
+ * pointed at BOTH ends: a dart. Feathering does not help, because `BLOOM_FEATHER` is already
+ * 1.0 and the rim is as soft as this mark language makes rims; the sharpness is the silhouette
+ * itself.
+ *
+ * So a petal is drawn as two overlapping marks along its own axis — a narrow one at the hinge
+ * and a broader one out toward the tip. The overlap reads as a blade that WIDENS as it goes
+ * and ends round, which is the spatulate shape, and it costs the one thing this world has
+ * plenty of: marks. It is the same move the stem already makes (an arc drawn by overlapping
+ * marks because there are no tubes here) and the same move the flower's head makes for a
+ * thistle (a dome of orbs because there is no shell).
+ */
+export const FLOWER_PETAL_MARKS = 2
+/** Where each of a petal's marks sits along its length, and how wide each is as a fraction of
+ *  the petal's own width — narrow at the hinge, broad at the tip. */
+export const FLOWER_PETAL_AT: readonly number[] = [0.3, 0.72]
+export const FLOWER_PETAL_SPREAD: readonly number[] = [0.62, 1.0]
 export const FLOWER_PETAL_SLOTS = 20
 export const FLOWER_FILAMENT_SLOTS = 4
 export const FLOWER_FILAMENT_MARKS = 3
 export const FLOWER_MARKS_MAX =
   FLOWER_STEM_MARKS +
   FLOWER_HEAD_MARKS +
-  FLOWER_PETAL_SLOTS +
+  FLOWER_PETAL_SLOTS * FLOWER_PETAL_MARKS +
   FLOWER_FILAMENT_SLOTS * FLOWER_FILAMENT_MARKS
 
 /** A patch's whole mark budget — the name the stream and the capacity are written in terms of. */

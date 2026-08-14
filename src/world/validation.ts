@@ -35,6 +35,7 @@ import {
   AIR_REGISTER,
   AUTHORED_SCHEMA,
   BLOOM_ACCENT,
+  BLOOM_COLOUR,
   BLOOM_FREQUENCY,
   COMPASS,
   COVER,
@@ -48,6 +49,7 @@ import {
   cloneSchema,
   type AirRegister,
   type BloomAccent,
+  type BloomColour,
   type BloomFrequency,
   type Compass,
   type Cover,
@@ -386,7 +388,7 @@ export function validateSchema(input: unknown, defaults: GardenSchema = AUTHORED
   const grandTree = section(c, 'grandTree', input.grandTree)
   c.unknownKeys('grandTree', grandTree, ['present', 'stature'])
   const palette = section(c, 'palette', input.palette)
-  c.unknownKeys('palette', palette, ['register', 'accent', 'blooms'])
+  c.unknownKeys('palette', palette, ['register', 'accent', 'blooms', 'bloomColour'])
   const mood = section(c, 'mood', input.mood)
   c.unknownKeys('mood', mood, ['air', 'sky'])
 
@@ -433,6 +435,7 @@ export function validateSchema(input: unknown, defaults: GardenSchema = AUTHORED
       ),
       accent: pickEnum<BloomAccent>(c, 'palette.accent', palette.accent, BLOOM_ACCENT, d.palette.accent),
       blooms: pickEnum<BloomFrequency>(c, 'palette.blooms', palette.blooms, BLOOM_FREQUENCY, d.palette.blooms),
+      bloomColour: pickEnum<BloomColour>(c, 'palette.bloomColour', palette.bloomColour, BLOOM_COLOUR, d.palette.bloomColour),
     },
     mood: {
       air: pickEnum<AirRegister>(c, 'mood.air', mood.air, AIR_REGISTER, d.mood.air),
@@ -465,7 +468,7 @@ export function serializeSchema(s: GardenSchema): string {
   }
   ordered.groves = { character: s.groves.character, scale: s.groves.scale, corridor: s.groves.corridor }
   ordered.grandTree = { present: s.grandTree.present, stature: s.grandTree.stature }
-  ordered.palette = { register: s.palette.register, accent: s.palette.accent, blooms: s.palette.blooms }
+  ordered.palette = { register: s.palette.register, accent: s.palette.accent, blooms: s.palette.blooms, bloomColour: s.palette.bloomColour }
   ordered.mood = { air: s.mood.air, sky: s.mood.sky }
   ordered.poles = s.poles.map((p) => ({ bearing: p.bearing, temperature: p.temperature }))
   return JSON.stringify(ordered)

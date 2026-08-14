@@ -11,6 +11,7 @@ import { rngFor } from '../src/engine/rng.ts'
 import {
   AIR_REGISTER,
   BLOOM_ACCENT,
+  BLOOM_COLOUR,
   BLOOM_FREQUENCY,
   COMPASS,
   COVER,
@@ -61,6 +62,7 @@ export function validSchema(seed: string): GardenSchema {
       register: pick(r, FOLIAGE_REGISTER),
       accent: pick(r, BLOOM_ACCENT),
       blooms: pick(r, BLOOM_FREQUENCY),
+      bloomColour: pick(r, BLOOM_COLOUR),
     },
     mood: { air: pick(r, AIR_REGISTER), sky: pick(r, SKY_REGISTER) },
     poles: Array.from({ length: poleCount }, () => ({

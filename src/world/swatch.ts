@@ -93,7 +93,7 @@ export const SWATCH_SCHEMA: GardenSchema = {
   species: { grass: 1, tufts: 0, trees: 0.4, blooms: 0.25 },
   groves: { character: 'none', scale: 1, corridor: true },
   grandTree: { present: false, stature: 'towering' },
-  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'occasional' },
+  palette: { register: 'deep-green', accent: 'gold-rose', blooms: 'occasional', bloomColour: 'mixed' },
   mood: { air: 'settled', sky: 'dusk-teal' },
   poles: [
     { bearing: 'n', temperature: 'warm-gold' },

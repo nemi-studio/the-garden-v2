@@ -57,6 +57,7 @@ import { initTend } from './tend'
 import {
   AIR_SCALE,
   AUTHORED_SCHEMA,
+  BLOOM_COLOUR_HUES,
   BLOOM_HUES,
   BLOOM_WEIGHTS,
   COVER_BIAS,
@@ -279,7 +280,12 @@ export function worldFor(
 
   // ── the anchor table ──
   const foliage = FOLIAGE_HUES[schema.palette.register]
-  const blooms = BLOOM_HUES[schema.palette.accent]
+  // WHAT COLOUR THE FLOWERS ARE. `mixed` is the accent's own triple, so the authored schema
+  // resolves to the identical array and stays byte-identical (SCHEMA.md §5).
+  const blooms =
+    schema.palette.bloomColour === 'mixed'
+      ? BLOOM_HUES[schema.palette.accent]
+      : BLOOM_COLOUR_HUES[schema.palette.bloomColour]
 
   const densityWavelength = DENSITY_WAVELENGTH * schema.ground.regionScale
 
