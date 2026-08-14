@@ -121,13 +121,35 @@ import {
   CROWN_SATELLITE_SPREAD,
   CROWN_SPREAD,
   FLOWERS_PER_PATCH,
-  FLOWER_HEAD_R,
-  FLOWER_HEIGHT,
-  FLOWER_MARKS_MAX,
-  FLOWER_PETALS,
-  FLOWER_PETAL_REACH,
-  FLOWER_PETAL_TILT,
+  FLOWER_FILAMENTS,
+  FLOWER_FILAMENT_MARKS,
+  FLOWER_FILAMENT_RISE,
+  FLOWER_FILAMENT_SLOTS,
+  FLOWER_FILAMENT_TIP_FRAC,
+  FLOWER_HEAD_MARKS,
+  FLOWER_HEAD_R_BY_SPECIES,
+  FLOWER_HEAD_SQUASH,
+  FLOWER_LEAN_MAX,
+  FLOWER_ORB_DOME,
+  FLOWER_ORB_FRAC,
+  FLOWER_ORB_SQUASH,
+  FLOWER_PETALS_BY_SPECIES,
+  FLOWER_PETAL_FLOAT,
+  FLOWER_PETAL_JITTER,
+  FLOWER_PETAL_LEN,
+  FLOWER_PETAL_SHAPE,
+  FLOWER_PETAL_SHOULDER,
+  FLOWER_PETAL_SLOTS,
+  FLOWER_PETAL_THICK,
+  FLOWER_PITCH_BY_SPECIES,
+  FLOWER_PITCH_JITTER_DEG,
+  FLOWER_SPACING_JITTER_DEG,
+  FLOWER_SPECIES,
+  FLOWER_SPECIES_WEIGHTS,
+  FLOWER_STEM_BOW,
+  FLOWER_STEM_H_BY_SPECIES,
   FLOWER_STEM_MARKS,
+  FLOWER_STEM_R,
   NEAR_CROWN_BAND,
   NEAR_CROWN_CORE_SIZE,
   NEAR_CROWN_MARKS,
@@ -160,9 +182,6 @@ import {
   EMBER_GAIN_FOLIAGE,
   EMBER_LUMA_CAP,
   EMBER_LUMA_CAP_LUMINOUS,
-  LANTERN_CORE_DROP,
-  LANTERN_DROP,
-  LANTERN_FLARE,
   LUMEN_BLOOM_SHARE,
   LUMEN_CROWN_MARK_SHARE,
   LUMEN_CROWN_SHARE,
@@ -3414,124 +3433,229 @@ export class Flora {
 
       // FIXED ARITY over the patch's whole budget: `FLOWERS_PER_PATCH[1]` flowers, each of
       // `FLOWER_MARKS_MAX` marks, drawn for whether or not this patch has that many.
+      /**
+       * ── ONE FLOWER, TO v1'S RECIPE ─────────────────────────────────────────
+       *
+       * Mined from v1's `buildFlower` rather than re-invented — see the note on
+       * `FLOWERS_PER_PATCH` in config.ts for the measured table and for what the first attempt
+       * got wrong (every part an order of magnitude small, and no head at all).
+       *
+       * FIXED ARITY (LAWS §12): every draw below is made for every flower slot in the patch,
+       * whatever species it turns out to be and whether or not it exists.
+       *   place: species, u, v, stemH, headR, petals, bow, bowAz, leanX, leanZ
+       *   then per petal slot: length jitter, pitch jitter, spacing jitter
+       */
       for (let f = 0; f < FLOWERS_PER_PATCH[1]; f++) {
+        const speciesU = place()
         const fu = place()
         const fv = place()
-        const petalU = place()
-        const tiltU = place()
-        const hgtU = place()
+        const stemU = place()
         const headU = place()
-        const leanU = place()
-        const spinU = place()
+        const petalU = place()
+        const bowU = place()
+        const bowAzU = place()
+        const leanXU = place()
+        const leanZU = place()
+
+        let si = 0
+        while (si < FLOWER_SPECIES_WEIGHTS.length - 1 && speciesU >= FLOWER_SPECIES_WEIGHTS[si]) si++
+        const species = FLOWER_SPECIES[si]
         const alive = exists && f < nFlowers
+
         const rad = Math.sqrt(fu)
         const theta = fv * Math.PI * 2
         const fx = x + radius * rad * Math.cos(theta)
         const fz = z + radius * rad * Math.sin(theta)
         const fgy = heightFor(fx, fz)
-        const stemH = lerp(FLOWER_HEIGHT[0], FLOWER_HEIGHT[1], hgtU)
-        const headR = lerp(FLOWER_HEAD_R[0], FLOWER_HEAD_R[1], headU)
-        const petals = FLOWER_PETALS[0] + Math.floor(petalU * (FLOWER_PETALS[1] - FLOWER_PETALS[0] + 1))
-        const tilt = lerp(FLOWER_PETAL_TILT[0], FLOWER_PETAL_TILT[1], tiltU)
-        // A seeded lean, so a patch is not a set of parallel sticks.
-        const leanAz = spinU * Math.PI * 2
-        const leanAmt = (leanU - 0.5) * 0.5
-        const tipX = fx + Math.cos(leanAz) * leanAmt * stemH
-        const tipY = fgy + stemH
-        const tipZ = fz + Math.sin(leanAz) * leanAmt * stemH
 
-        for (let k = 0; k < FLOWER_MARKS_MAX; k++) {
-          const sU = place()
-          const jU = place()
+        const sh = FLOWER_STEM_H_BY_SPECIES[species]
+        const stemH = lerp(sh[0], sh[1], stemU)
+        const hr = FLOWER_HEAD_R_BY_SPECIES[species]
+        const headR = lerp(hr[0], hr[1], headU)
+        const pc = FLOWER_PETALS_BY_SPECIES[species]
+        const petals = pc[0] + Math.floor(petalU * (pc[1] - pc[0] + 1))
+        const squash = FLOWER_HEAD_SQUASH[species]
+        const headYhalf = headR * squash
+        const [lenScale, widScale] = FLOWER_PETAL_SHAPE[species]
+        const pitch0 = (FLOWER_PITCH_BY_SPECIES[species] * Math.PI) / 180
+
+        // ── THE STEM IS A CURVE (v1 §1) ──
+        // A single-arch bow toward a seeded azimuth, plus a whole-path lean. Sampled rather
+        // than swept: this world has marks, not tubes, so the arc is drawn by overlapping
+        // marks along it — which is the same trick the form lane's stem already used, at a
+        // length where it now shows.
+        const bowAz = bowAzU * Math.PI * 2
+        const bowAmp = lerp(FLOWER_STEM_BOW[0], FLOWER_STEM_BOW[1], bowU) * stemH
+        const leanX = (leanXU - 0.5) * 2 * FLOWER_LEAN_MAX
+        const leanZ = (leanZU - 0.5) * 2 * FLOWER_LEAN_MAX
+        const at = (t: number): [number, number, number] => {
+          const bow = bowAmp * Math.sin(t * Math.PI)
+          const px = bow * Math.cos(bowAz) + leanX * t * stemH
+          const py = t * stemH
+          const pz = bow * Math.sin(bowAz) + leanZ * t * stemH
+          return [fx + px, fgy + py, fz + pz]
+        }
+        const tip = at(1)
+        const near = at(1 - 1 / (FLOWER_STEM_MARKS * 2))
+        const tdx = tip[0] - near[0]
+        const tdy = tip[1] - near[1]
+        const tdz = tip[2] - near[2]
+        const tl = Math.max(1e-5, Math.hypot(tdx, tdy, tdz))
+        // ── THE HEAD SITS ON THE CURVED TIP (v1 §2) ──
+        // Offset up the tip TANGENT by its own Y-half, so the stem enters the bloom and a bent
+        // stem cannot detach it.
+        const hx = tip[0] + (tdx / tl) * headYhalf
+        const hy = tip[1] + (tdy / tl) * headYhalf
+        const hz = tip[2] + (tdz / tl) * headYhalf
+        const stemR = lerp(FLOWER_STEM_R[0], FLOWER_STEM_R[1], headU)
+
+        // ── the stem's marks ──
+        for (let k = 0; k < FLOWER_STEM_MARKS; k++) {
+          const hueU = col()
+          const satU = col()
+          const lightU = col()
+          col()
+          if (!alive || m >= markEnd) continue
+          const t = (k + 0.5) / FLOWER_STEM_MARKS
+          const [mx, my, mz] = at(t)
+          // A stem is FOLIAGE. Biasing it into the bloom tail would give every flower in the
+          // garden a pink stalk.
+          const cc = anchoredMarkColor(0.22 + hueU * 0.3, satU, lightU)
+          const cFrom = diffColour ? anchoredMarkColorFrom(0.22 + hueU * 0.3, satU, lightU) : cc
+          const sl = m++
+          this.understory.set(
+            sl, mx, my, mz,
+            stemR, (stemH / FLOWER_STEM_MARKS) * 0.62, stemR,
+            0, bowAz, 0,
+            cFrom.linear, 0, BLOOM_FEATHER,
+          )
+          if (pair) this.understory.setPair(sl, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+        }
+
+        // ── the head ── one squashed mark, or an orb dome (v1's thistle / lantern)
+        const orbs = FLOWER_ORB_DOME[species]
+        for (let k = 0; k < FLOWER_HEAD_MARKS; k++) {
           const hueU = col()
           const satU = col()
           const lightU = col()
           const anchorU = col()
           if (!alive || m >= markEnd) continue
-          // THE THREE PARTS. Stem marks climb the lean; petal marks ring the head on the
-          // golden angle, tipped out by `tilt`; the last mark is the centre boss.
-          const isStem = k < FLOWER_STEM_MARKS
-          const petalIdx = k - FLOWER_STEM_MARKS
-          const isPetal = !isStem && petalIdx < petals
-          const isCentre = !isStem && petalIdx === FLOWER_PETALS[1]
-          if (!isStem && !isPetal && !isCentre) continue
-
-          let mx: number
-          let my: number
-          let mz: number
-          let size: number
-          let hue: number
-          let sy: number
-          if (isStem) {
-            // THE STEM HAS TO BE CONTINUOUS OR THE HEAD FLOATS.
-            //
-            // The first version put three marks at t = 1/6, 1/2, 5/6 with a half-height of
-            // 0.057 m on a 0.35 m stem — 17 cm of mark over 35 cm of stem, in a foliage
-            // colour, against dark ground. Every flower in the garden read as a bloom hovering
-            // in mid-air, which looked like a placement bug and was a COVERAGE bug: the marks
-            // were exactly where they were supposed to be and there was nothing between them.
-            // Three overlapping marks, each a quarter of the stem tall, close it.
-            const t = 0.18 + (k / (FLOWER_STEM_MARKS - 1)) * 0.64
-            mx = fx + (tipX - fx) * t
-            my = fgy + stemH * t
-            mz = fz + (tipZ - fz) * t
-            size = headR * 0.26
-            sy = stemH * 0.24
-            // A stem is FOLIAGE, not bloom: biasing its hue into the bloom tail would give
-            // every flower in the garden a pink stalk.
-            hue = 0.22 + hueU * 0.3
-          } else if (isPetal) {
-            const a = petalIdx * GOLDEN_ANGLE + spinU * Math.PI * 2
-            const reach = headR * lerp(FLOWER_PETAL_REACH[0], FLOWER_PETAL_REACH[1], jU)
-            if (lumenPatch) {
-              // THE LANTERN. Petals ring the axis CLOSER IN and hang BELOW the tip, so the
-              // head closes under itself instead of opening to the sky. Same petal count,
-              // same marks, same draws — see LANTERN_FLARE.
-              mx = tipX + Math.cos(a) * reach * LANTERN_FLARE
-              my = tipY - reach * LANTERN_DROP
-              mz = tipZ + Math.sin(a) * reach * LANTERN_FLARE
-              size = headR * (0.46 + 0.2 * sU)
-              sy = size * 0.85
-            } else {
-              mx = tipX + Math.cos(a) * Math.sin(tilt) * reach
-              my = tipY + Math.cos(tilt) * reach * 0.55
-              mz = tipZ + Math.sin(a) * Math.sin(tilt) * reach
-              size = headR * (0.42 + 0.2 * sU)
-              sy = size * 0.5
-            }
-            hue = 0.845 + hueU * 0.155
-          } else {
-            // THE CENTRE. In a lantern it sits INSIDE the hanging head, which is what makes
-            // the glow read as coming through the petals rather than sitting on top of them.
-            mx = tipX
-            my = tipY + (lumenPatch ? -headR * LANTERN_CORE_DROP : headR * 0.28)
-            mz = tipZ
-            size = headR * (lumenPatch ? 0.46 : 0.38)
-            sy = size
-            hue = 0.845 + hueU * 0.155
+          if (orbs === 0 && k > 0) continue
+          if (orbs > 0 && k >= orbs) continue
+          let mx = hx
+          let my = hy
+          let mz = hz
+          let r = headR
+          let ry = headYhalf
+          if (orbs > 0) {
+            // A small fibonacci shell of stippled orbs over a squashed dome — v1's orbDome.
+            const t = (k + 0.5) / orbs
+            const phi = Math.acos(1 - 2 * t)
+            const az = k * GOLDEN_ANGLE
+            const sp = Math.sin(phi)
+            mx += headR * sp * Math.cos(az)
+            my += headR * FLOWER_ORB_SQUASH * Math.cos(phi)
+            mz += headR * sp * Math.sin(az)
+            r = headR * FLOWER_ORB_FRAC
+            ry = r
           }
-          const cc = anchoredMarkColor(hue, satU, lightU)
-          const cFrom = diffColour ? anchoredMarkColorFrom(hue, satU, lightU) : cc
+          const cc = anchoredMarkColor(0.845 + hueU * 0.155, satU, lightU)
+          const cFrom = diffColour ? anchoredMarkColorFrom(0.845 + hueU * 0.155, satU, lightU) : cc
           const lit = anchorU < ANCHOR_SHARE_BLOOM
-          const ember = isStem ? 0 : lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
-          const bloomSlot = m++
+          const ember = lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
+          const sl = m++
           this.understory.set(
-            bloomSlot,
-            mx,
-            my,
-            mz,
-            size,
-            sy,
-            size,
-            isPetal ? tilt : 0,
-            jU * Math.PI * 2,
-            0,
-            cFrom.linear,
-            ember,
-            BLOOM_FEATHER,
+            sl, mx, my, mz, r, ry, r, 0, k * GOLDEN_ANGLE, 0,
+            cFrom.linear, ember, BLOOM_FEATHER,
             lumenPatch ? EMBER_LUMA_CAP_LUMINOUS : EMBER_LUMA_CAP,
           )
-          if (pair) this.understory.setPair(bloomSlot, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+          if (pair) this.understory.setPair(sl, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+        }
+
+        // ── THE PETALS HINGE BY THEIR INNER END (v1 §3) ──
+        // On a ring FLOATED past the head's surface, at the head's upper SHOULDER, pitched up
+        // so the corolla opens as a cup. The mark's centre is then half a petal further out
+        // along its own axis — which is what makes a ring of petals a bloom rather than a
+        // scatter of cards on a circle.
+        const ringR = headR + FLOWER_PETAL_FLOAT[species]
+        for (let k = 0; k < FLOWER_PETAL_SLOTS; k++) {
+          const jLen = place()
+          const jPitch = place()
+          const jSpace = place()
+          const hueU = col()
+          const satU = col()
+          const lightU = col()
+          const anchorU = col()
+          if (!alive || k >= petals || m >= markEnd) continue
+
+          const len =
+            headR * lerp(FLOWER_PETAL_LEN[0], FLOWER_PETAL_LEN[1], jLen) * lenScale *
+            (1 - FLOWER_PETAL_JITTER + 2 * FLOWER_PETAL_JITTER * jLen)
+          const pitch =
+            pitch0 + ((jPitch - 0.5) * 2 * FLOWER_PITCH_JITTER_DEG * Math.PI) / 180
+          const psi =
+            (k / petals) * Math.PI * 2 +
+            ((jSpace - 0.5) * 2 * FLOWER_SPACING_JITTER_DEG * Math.PI) / 180
+          const cpsi = Math.cos(psi)
+          const spsi = Math.sin(psi)
+          const cp = Math.cos(pitch)
+          const sp = Math.sin(pitch)
+          // Inner anchor on the floated ring at the shoulder, then out by half the petal.
+          const ax = hx + ringR * cpsi
+          const ay = hy + headYhalf * FLOWER_PETAL_SHOULDER
+          const az = hz + ringR * spsi
+          const half = len / 2
+          const mx = ax + half * cpsi * cp
+          const my = ay + half * sp
+          const mz = az + half * spsi * cp
+          const cc = anchoredMarkColor(0.845 + hueU * 0.155, satU, lightU)
+          const cFrom = diffColour ? anchoredMarkColorFrom(0.845 + hueU * 0.155, satU, lightU) : cc
+          const lit = anchorU < ANCHOR_SHARE_BLOOM
+          const ember = lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
+          const sl = m++
+          // Long along its own axis, thin in Y, and `widthScale` across — the spatulate
+          // silhouette of v1's leaf plane, in this world's one mark.
+          this.understory.set(
+            sl, mx, my, mz,
+            half, len * FLOWER_PETAL_THICK, half * widScale,
+            0, -psi, pitch,
+            cFrom.linear, ember, BLOOM_FEATHER,
+            lumenPatch ? EMBER_LUMA_CAP_LUMINOUS : EMBER_LUMA_CAP,
+          )
+          if (pair) this.understory.setPair(sl, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+        }
+
+        // ── THE LANTERN'S FILAMENTS ── orb-tipped strings arcing out and up from the dome.
+        const filaments = FLOWER_FILAMENTS[species]
+        for (let k = 0; k < FLOWER_FILAMENT_SLOTS; k++) {
+          const jAz = place()
+          const jRise = place()
+          for (let q = 0; q < FLOWER_FILAMENT_MARKS; q++) {
+            const hueU = col()
+            const satU = col()
+            const lightU = col()
+            col()
+            if (!alive || k >= filaments || m >= markEnd) continue
+            const az = (k / Math.max(1, filaments)) * Math.PI * 2 + (jAz - 0.5) * 0.8
+            const rise = headR * lerp(FLOWER_FILAMENT_RISE[0], FLOWER_FILAMENT_RISE[1], jRise)
+            // Two string marks then the tip orb, so the orb reads as floating off the end.
+            const isTip = q === FLOWER_FILAMENT_MARKS - 1
+            const t = isTip ? 1.08 : (q + 0.6) / FLOWER_FILAMENT_MARKS
+            const out = headR * (0.5 + 1.1 * t)
+            const mx = hx + Math.cos(az) * out
+            const my = hy + headR * FLOWER_ORB_SQUASH * 0.5 + rise * t
+            const mz = hz + Math.sin(az) * out
+            const r = isTip ? headR * FLOWER_FILAMENT_TIP_FRAC : headR * 0.05
+            const cc = anchoredMarkColor(0.845 + hueU * 0.155, satU, lightU)
+            const cFrom = diffColour ? anchoredMarkColorFrom(0.845 + hueU * 0.155, satU, lightU) : cc
+            const sl = m++
+            this.understory.set(
+              sl, mx, my, mz, r, isTip ? r : rise * 0.4, r, 0, az, 0,
+              cFrom.linear, isTip ? LUMEN_EMBER_GAIN : 0, BLOOM_FEATHER,
+              EMBER_LUMA_CAP_LUMINOUS,
+            )
+            if (pair) this.understory.setPair(sl, existsA ? 1 : 0, existsB ? 1 : 0, order, cc.linear)
+          }
         }
       }
     }

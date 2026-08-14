@@ -45,6 +45,30 @@ import {
   DEFAULTS,
 } from './boot.mjs'
 import { project } from './entry.mjs'
+import { BASE_URL } from './boot.mjs'
+
+/**
+ * A REAL VISIT, at the visitor's own URL.
+ *
+ * `bootWorld` always passes `?harness=1`, and in this engine that IS a world name: *"failing
+ * both, the harness asks for the shipped one and everybody else gets the field"* (`main.ts`).
+ * So every harness boot is the authored fixture on `WORLD_SEED` — which is exactly right for a
+ * gate measuring a fixed world, and exactly wrong for measuring what a stranger arrives on.
+ * The first live run of this census reported 0/30 breaks and **one distinct seed in thirty**,
+ * which is the shape a measurement takes when it is not measuring what it says.
+ *
+ * So a live visit is navigated to bare, with no harness and no seed, and the build under test
+ * draws its own. The engine is not paused here and its clock runs — which costs nothing,
+ * because everything this census reads is geometry.
+ */
+async function visitLive(page) {
+  await page.goto(`${BASE_URL}/?dpr=2`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
+  await page.waitForFunction(() => typeof window.__garden !== 'undefined', null, { timeout: 40_000 })
+  await page.evaluate(() => window.__garden.ready)
+  const info = await page.evaluate(() => window.__garden.info())
+  if (!info.stats || info.stats.terrainTris < 1000) throw new Error('the world did not build')
+  return info
+}
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
@@ -234,7 +258,7 @@ async function run() {
   const args = strictArgs(process.argv.slice(2), {
     tool: 'entrycensus',
     flags: ['n', 'lane', 'label', 'shots', 'look'],
-    booleans: [],
+    booleans: ['live'],
     allowPositional: false,
   })
   const n = args.n != null ? Number(args.n) : 48
@@ -242,12 +266,17 @@ async function run() {
   const label = args.label ?? 'now'
   const shots = args.shots != null ? Number(args.shots) : 0
   const look = args.look ?? undefined
+  const live = Boolean(args.live)
   args.done()
   const dir = resolve(LANES, lane)
 
   // SEEDS A VISIT CAN ACTUALLY DRAW, exactly as `seeds.mjs` does it — through `drawSeed`, so
   // the population measured is the population that arrives. A raw seed sweep would measure
   // gardens the boot path already refuses.
+  // LIVE MODE: let the DEPLOYED build draw its own seeds. Without this the census draws with
+  // the local `drawSeed`, so the seeds have already passed the local predicate and the remote
+  // build merely renders them — which measures that the predicate TRANSFERS, not that the
+  // shipped build has one. `--live` boots with no `?seed=`, so the site's own boot path draws.
   const seeds = []
   let draws = 0
   const counted = () => {
@@ -257,9 +286,14 @@ async function run() {
     const k = seeds.length * 1000 + draws
     return `census-${k.toString(36)}`
   }
-  for (let i = 0; i < n; i++) seeds.push(drawSeed(ENTRY_SCHEMA, counted))
+  if (!live) for (let i = 0; i < n; i++) seeds.push(drawSeed(ENTRY_SCHEMA, counted))
+  else for (let i = 0; i < n; i++) seeds.push(null)
 
-  console.log(`census: ${n} fresh visits · ${draws} seed draws · booting each, ~${(n * 1.6).toFixed(0)}s`)
+  console.log(
+    live
+      ? `census: ${n} fresh visits, each drawn BY THE BUILD UNDER TEST at ${process.env.GARDEN_BASE_URL ?? 'localhost'}`
+      : `census: ${n} fresh visits · ${draws} seed draws · booting each, ~${(n * 1.6).toFixed(0)}s`,
+  )
 
   await ensureServer()
   const browser = await launch()
@@ -267,11 +301,14 @@ async function run() {
   try {
     const { page } = await openWorldPage(browser, { dpr: 2, viewport: { width: 1728, height: 994 } })
     for (const seed of seeds) {
-      await bootWorld(page, { dpr: 2, seed, look })
-      await applyTime(page, 0)
-      await warmup(page, DEFAULTS.warmupFrames)
-      const row = await censusOne(page)
-      rows.push(row)
+      if (live) {
+        await visitLive(page)
+      } else {
+        await bootWorld(page, { dpr: 2, seed, look })
+        await applyTime(page, 0)
+        await warmup(page, DEFAULTS.warmupFrames)
+      }
+      rows.push(await censusOne(page))
     }
 
     const broken = rows.filter((r) => !r.ok)
