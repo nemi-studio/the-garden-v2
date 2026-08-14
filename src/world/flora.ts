@@ -141,9 +141,11 @@ import {
   FLOWER_PETAL_SHOULDER,
   FLOWER_PETAL_SLOTS,
   FLOWER_PETAL_THICK,
+  FLOWER_PETAL_WIDTH,
   FLOWER_PITCH_BY_SPECIES,
   FLOWER_PITCH_JITTER_DEG,
   FLOWER_SPACING_JITTER_DEG,
+  FLOWER_SCALE,
   FLOWER_SPECIES,
   FLOWER_SPECIES_WEIGHTS,
   FLOWER_STEM_BOW,
@@ -3469,9 +3471,9 @@ export class Flora {
         const fgy = heightFor(fx, fz)
 
         const sh = FLOWER_STEM_H_BY_SPECIES[species]
-        const stemH = lerp(sh[0], sh[1], stemU)
+        const stemH = lerp(sh[0], sh[1], stemU) * FLOWER_SCALE
         const hr = FLOWER_HEAD_R_BY_SPECIES[species]
-        const headR = lerp(hr[0], hr[1], headU)
+        const headR = lerp(hr[0], hr[1], headU) * FLOWER_SCALE
         const pc = FLOWER_PETALS_BY_SPECIES[species]
         const petals = pc[0] + Math.floor(petalU * (pc[1] - pc[0] + 1))
         const squash = FLOWER_HEAD_SQUASH[species]
@@ -3507,7 +3509,7 @@ export class Flora {
         const hx = tip[0] + (tdx / tl) * headYhalf
         const hy = tip[1] + (tdy / tl) * headYhalf
         const hz = tip[2] + (tdz / tl) * headYhalf
-        const stemR = lerp(FLOWER_STEM_R[0], FLOWER_STEM_R[1], headU)
+        const stemR = lerp(FLOWER_STEM_R[0], FLOWER_STEM_R[1], headU) * FLOWER_SCALE
 
         // ── the stem's marks ──
         for (let k = 0; k < FLOWER_STEM_MARKS; k++) {
@@ -3577,7 +3579,7 @@ export class Flora {
         // so the corolla opens as a cup. The mark's centre is then half a petal further out
         // along its own axis — which is what makes a ring of petals a bloom rather than a
         // scatter of cards on a circle.
-        const ringR = headR + FLOWER_PETAL_FLOAT[species]
+        const ringR = headR + FLOWER_PETAL_FLOAT[species] * FLOWER_SCALE
         for (let k = 0; k < FLOWER_PETAL_SLOTS; k++) {
           const jLen = place()
           const jPitch = place()
@@ -3588,8 +3590,11 @@ export class Flora {
           const anchorU = col()
           if (!alive || k >= petals || m >= markEnd) continue
 
+          // ABSOLUTE, not a multiple of the head — see `FLOWER_PETAL_LEN`.
           const len =
-            headR * lerp(FLOWER_PETAL_LEN[0], FLOWER_PETAL_LEN[1], jLen) * lenScale *
+            lerp(FLOWER_PETAL_LEN[0], FLOWER_PETAL_LEN[1], jLen) *
+            lenScale *
+            FLOWER_SCALE *
             (1 - FLOWER_PETAL_JITTER + 2 * FLOWER_PETAL_JITTER * jLen)
           const pitch =
             pitch0 + ((jPitch - 0.5) * 2 * FLOWER_PITCH_JITTER_DEG * Math.PI) / 180
@@ -3617,7 +3622,7 @@ export class Flora {
           // silhouette of v1's leaf plane, in this world's one mark.
           this.understory.set(
             sl, mx, my, mz,
-            half, len * FLOWER_PETAL_THICK, half * widScale,
+            half, half * FLOWER_PETAL_THICK, half * FLOWER_PETAL_WIDTH * (widScale / lenScale),
             0, -psi, pitch,
             cFrom.linear, ember, BLOOM_FEATHER,
             lumenPatch ? EMBER_LUMA_CAP_LUMINOUS : EMBER_LUMA_CAP,

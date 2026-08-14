@@ -645,7 +645,15 @@ export const BLOOM_MAX_PER_TILE = 4
  * ground still flowers a little everywhere, and where the bloom field is high it decides alone.
  */
 export const BLOOM_FROM_COVER = 0.35
-export const BLOOM_RADIUS: [number, number] = hasArmature() ? [0.45, 1.35] : [0.6, 1.7]
+/**
+ * A PATCH'S FOOTPRINT, and it has to clear the blooms standing in it.
+ *
+ * It was [0.45, 1.35] when a flower was a 5 cm smudge. A v1-scale bloom is about 0.6 m across,
+ * so three to six of them inside a 0.45 m patch is one starburst rather than a group of
+ * flowers — which is what the first v1-scale render showed. Scaled so the smallest patch still
+ * holds its flowers apart.
+ */
+export const BLOOM_RADIUS: [number, number] = hasArmature() ? [1.3, 3.0] : [0.6, 1.7]
 /** Flowers per patch, and the marks each one costs. `BLOOM_MARKS` stays the name the stream
  *  and the capacity are written in terms of: it is the patch's whole budget. */
 /**
@@ -798,12 +806,45 @@ export const FLOWER_FILAMENTS: Readonly<Record<FlowerSpecies, number>> = {
 export const FLOWER_FILAMENT_RISE: [number, number] = [2.2, 3.4]
 export const FLOWER_FILAMENT_TIP_FRAC = 0.28
 
-/** Petal LENGTH as a multiple of the head radius, before the species' `lengthScale` and the
- *  per-petal jitter. v1's petal is a 0.6×0.4 leaf plane at `petalScale` 0.6–0.85, i.e. 0.36–0.51 m
- *  long against a 0.10–0.15 m head — so a petal is about three times its head's radius. */
-export const FLOWER_PETAL_LEN: [number, number] = [2.6, 3.4]
-/** Petal thickness as a fraction of its own length — v1's leaf plane is 0.6 long by 0.1 thick. */
-export const FLOWER_PETAL_THICK = 0.17
+/**
+ * ── THE SPECIMEN SCALE, AND IT IS WHY THE FIRST REBUILD GREW A TREE ─────────
+ *
+ * v1 lays a flower out in BASE coordinates and instances it through
+ * `KIND_SCALE[kind] × specimenScale(id, kind)` — **0.5 for a flower** (`seed`), times a
+ * per-specimen 0.9–1.15. So none of the numbers above are world metres, and porting them as
+ * metres put a single bloom shoulder to shoulder with the trees behind it.
+ *
+ * The per-specimen band is NOT ported: this world already draws every dimension of every
+ * flower from its own bands, so a second outer variance would be the same variety twice.
+ * What is ported is the 0.5, applied once, to every LINEAR dimension a v1 base number gives.
+ */
+export const FLOWER_SCALE = 0.5
+
+/**
+ * Petal LENGTH — ABSOLUTE, in v1 base units, before `lengthScale`, `FLOWER_SCALE` and the
+ * per-petal jitter.
+ *
+ * The second thing the first rebuild got wrong. v1's petal is a leaf plane of half-extent
+ * `LEAF_HALF[0] = 0.3` scaled by `petalScale` 0.6–0.85 — and that is **independent of the head
+ * radius**. Making it a multiple of the head, as the first pass did, gave the thistle (head
+ * 0.26) a petal nearly a metre long while v1's thistle wears the same 0.3 m petal every other
+ * species does, on a bigger head.
+ *
+ * The band below is `0.3 × [0.6, 0.85] × 2` — half-extent to full length — so a daisy petal is
+ * 0.36–0.51 in base units and 0.18–0.26 m in the world. Against a head radius of 0.05–0.075 m
+ * that is v1's own note: *the corolla IS the flower*.
+ */
+export const FLOWER_PETAL_LEN: [number, number] = [0.36, 0.51]
+/**
+ * The petal's CROSS-SECTION, from v1's leaf plane `LEAF_HALF = [0.3, 0.05, 0.2]` — 0.6 long by
+ * 0.1 thick by 0.4 wide. Both are ratios to the petal's own LENGTH, so a species' `lengthScale`
+ * and `widthScale` compose onto them exactly as they do in v1.
+ *
+ * The first rebuild had the petal twice as thick and nearly twice as wide as this, which is
+ * why a corolla of fourteen of them fused into one slab instead of reading as layered petals.
+ */
+export const FLOWER_PETAL_THICK = 0.05 / 0.3
+export const FLOWER_PETAL_WIDTH = 0.2 / 0.3
 /** Per-PETAL jitter — v1's `petalScaleJitter` / `petalDroopJitterDeg` / `petalSpacingJitterDeg`.
  *  This is what makes one bloom ragged instead of a stamped rosette. */
 export const FLOWER_PETAL_JITTER = 0.2
