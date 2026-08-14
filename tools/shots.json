@@ -134,13 +134,13 @@
         "trunkR": 0.92,
         "lobeScale": 1,
         "dabScale": 1,
-        "clearingR": 5
+        "clearingR": 19
       },
       "air": {
         "hazeDensity": 0.00578
       }
     },
-    "world": "Spawn -200, 148 (ground -2.056, region density 0.829). Corridor grove authored at -193, 44 on the spawn→primary walk line; densest canopy at -190.5, 37.5 (cover 1.43). Corridor crest -218, -20 (y 4.454); valley floor -294, 160 (y -6.729). Poles: primary [-120,34,-980] #e79a4e, rumour-near [820,26,-240] #7fb6d8, rumour-far [-260,40,1420] #c8748a.",
+    "world": "Spawn -200, 148 (ground -2.056, region density 0.829). Corridor grove authored at -193, 44 on the spawn→primary walk line; densest canopy at -195, 51 (cover 1.23). Corridor crest -218, -20 (y 4.454); valley floor -294, 160 (y -6.729). Poles: primary [-120,34,-980] #e79a4e, rumour-near [820,26,-240] #7fb6d8, rumour-far [-260,40,1420] #c8748a.",
     "defaults": {
       "dpr": 2,
       "fov": 46,
@@ -148,7 +148,7 @@
     },
     "times": {
       "dusk": 0,
-      "night": 780
+      "night": 480
     },
     "targets": {
       "dusk (t=0)": "midtone >= 30% in wides, p50 >= 55, bright-spread >= 120 pole-facing, clip-blk <= 0.5%",
@@ -232,17 +232,17 @@
     {
       "name": "under-canopy",
       "group": "the vault",
-      "description": "THE VAULT TEST. Standing under the densest canopy in the corridor grove (found by bestCanopySpot, cover 1.43), looking up INTO the crown that is actually overhead (found by canopyOver, r 3.54 at y 11.06). Canopy must close against sky.",
+      "description": "THE VAULT TEST. Standing under the densest canopy in the corridor grove (found by bestCanopySpot, cover 1.23), looking up INTO the crown that is actually overhead (found by canopyOver, r 7.24 at y 23.4). Canopy must close against sky.",
       "camera": {
         "position": [
-          -190.5,
-          2.561,
-          37.5
+          -195,
+          1.611,
+          51
         ],
         "target": [
-          -191.5,
-          16.06,
-          37.54
+          -198.76,
+          28.4,
+          49.89
         ],
         "fov": 82
       }

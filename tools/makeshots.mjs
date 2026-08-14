@@ -28,6 +28,11 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { launch, openWorldPage, bootWorld, applyPose, ensureServer, shotsPathFor, FIXTURES, DEFAULTS } from './boot.mjs'
 import { reportAndExit } from './evidence.mjs'
+import { join } from 'node:path'
+
+const { T_SETTLE } = await import(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'world', 'config.ts')
+)
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -264,7 +269,11 @@ async function makeshots(fixture, browser) {
       resolved: { spawn: resolved.spawn, poles: resolved.poles, species: resolved.species, field: resolved.field, grand: resolved.grand, air: resolved.air },
       world: `Spawn ${SPAWN[0]}, ${SPAWN[1]} (ground ${probe.spawnY}, region density ${probe.spawnDensity}). Corridor grove authored at -193, 44 on the spawn→primary walk line; densest canopy at ${probe.canopy.x}, ${probe.canopy.z} (cover ${probe.canopy.cover}). Corridor crest ${probe.crest.x}, ${probe.crest.z} (y ${probe.crest.y}); valley floor ${probe.bowl.x}, ${probe.bowl.z} (y ${probe.bowl.y}). Poles: ${resolved.poles.map((p) => `${p.name} [${p.position.join(',')}] ${p.haloHex}`).join(', ')}.`,
       defaults: { dpr: 2, fov: 46, warmupFrames: 12 },
-      times: { dusk: 0, night: 780 },
+      // THE NIGHT ENDPOINT, IMPORTED. It was `780` here, in `boot.mjs`'s fallback, in
+      // `src/export/film.ts` and in `tools/film.mjs` — one fact in four files, and the canopy
+      // lane moved it. A manifest that pinned a stale endpoint would keep measuring "night" at
+      // a `t` past the end of the evening, correctly and forever.
+      times: { dusk: 0, night: T_SETTLE },
       targets: {
         'dusk (t=0)': 'midtone >= 30% in wides, p50 >= 55, bright-spread >= 120 pole-facing, clip-blk <= 0.5%',
         'night (t=T_SETTLE)':

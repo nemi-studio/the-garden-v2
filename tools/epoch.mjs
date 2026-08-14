@@ -40,6 +40,11 @@ const SHOTS = resolve(ROOT, 'shots')
 const EPOCHS = join(SHOTS, 'epochs')
 const INDEX = join(EPOCHS, 'index.json')
 
+// THE NIGHT ENDPOINT, IMPORTED. It was `780` in `epochPaths` below — the sixth copy of the
+// same fact this lane found, and the one that would have re-recorded an epoch's night sweep
+// at a `t` past the end of the evening. See `T_SETTLE` in `src/world/config.ts`.
+const { T_SETTLE } = await import(join(ROOT, 'src', 'world', 'config.ts'))
+
 /**
  * THE FIRST EPOCH IS NOT IN `shots/epochs/`, and that is deliberate.
  *
@@ -104,7 +109,7 @@ export function epochPaths(e) {
   const sheet = (k) => (e.sheets?.[k] ? join(base, e.sheets[k]) : null)
   return {
     dusk: { dir: join(base, e.dirs.dusk), sheet: sheet('dusk'), t: 0 },
-    night: { dir: join(base, e.dirs.night), sheet: sheet('night'), t: 780 },
+    night: { dir: join(base, e.dirs.night), sheet: sheet('night'), t: T_SETTLE },
   }
 }
 
@@ -364,21 +369,56 @@ async function declare(args) {
   unsealForDeclare(dir)
   unsealForDeclare(INDEX)
 
+  /**
+   * THE DIFF SUMMARY, AND WHAT HAPPENS WHEN THERE IS NOTHING TO DIFF AGAINST.
+   *
+   * §17 rule 2 requires an epoch to carry the per-frame diff against the epoch it supersedes.
+   * That presumes the superseded epoch's frames are ON THIS DISK, and under the current policy
+   * they may not be: `shots/` is gitignored by design and a check renders what it needs,
+   * compares, and deletes (see `sealedRoots`). A fresh machine has no predecessor.
+   *
+   * The wrong answers are both available and both are refused. Reporting zeros would claim
+   * byte-identity against a record nobody read. Refusing to declare would mean a machine with
+   * no history can never acquire one, which makes the protocol unrecoverable exactly when it
+   * is needed.
+   *
+   * So the summary records `compared: false` for those frames and the manifest says so in a
+   * field a reader cannot miss. An epoch that could not measure what it superseded is still a
+   * fact about a build — it is just a weaker one, and it says which.
+   */
   const summary = []
+  let comparedAny = false
+  let missingPredecessor = null
   for (const label of ['dusk', 'night']) {
     const oldDir = epochPaths(from)[label].dir
+    const haveOld = Boolean(await stat(oldDir).catch(() => null))
+    if (!haveOld) missingPredecessor = relative(ROOT, oldDir)
     const newDir = join(laneDir, `rimsweep-${label}`)
     await mkdir(join(dir, `rimsweep-${label}`), { recursive: true })
     for (const f of (await readdir(newDir)).filter((x) => x.endsWith('.png')).sort()) {
-      const d = await imagediff(join(oldDir, f), join(newDir, f), { tolerance: 0 })
-      summary.push({ file: `${label}/${f}`, changed: d.changed, changedPct: d.changedPct, maxDelta: d.maxDelta })
+      if (haveOld && (await stat(join(oldDir, f)).catch(() => null))) {
+        const d = await imagediff(join(oldDir, f), join(newDir, f), { tolerance: 0 })
+        summary.push({ file: `${label}/${f}`, compared: true, changed: d.changed, changedPct: d.changedPct, maxDelta: d.maxDelta })
+        comparedAny = true
+      } else {
+        summary.push({ file: `${label}/${f}`, compared: false })
+      }
       await copyFile(join(newDir, f), join(dir, `rimsweep-${label}`, f))
     }
-    await copyFile(join(laneDir, `rimsweep-${label}-sheet.png`), join(dir, `rimsweep-${label}-sheet.png`))
+    const sheetSrc = join(laneDir, `rimsweep-${label}-sheet.png`)
+    if (await stat(sheetSrc).catch(() => null)) {
+      await copyFile(sheetSrc, join(dir, `rimsweep-${label}-sheet.png`))
+    }
+  }
+  if (missingPredecessor) {
+    console.log(
+      `\n⚠ the epoch this supersedes ("${from.name}") has no frames at ${missingPredecessor}.\n` +
+        `  ${summary.filter((s) => !s.compared).length} of ${summary.length} frames are recorded WITHOUT a diff,\n` +
+        `  and the manifest says so. This is a weaker epoch than one that measured what it replaced.`,
+    )
   }
 
-  const worst = [...summary].sort((a, b) => b.maxDelta - a.maxDelta)[0]
-  const changed = summary.filter((s) => s.changed > 0)
+  const changed = summary.filter((s) => s.compared && s.changed > 0)
   const manifest = {
     name,
     declaredIn: 'BASELINE-V2.md',
@@ -387,8 +427,57 @@ async function declare(args) {
     dirs: { dusk: 'rimsweep-dusk', night: 'rimsweep-night' },
     sheets: { dusk: 'rimsweep-dusk-sheet.png', night: 'rimsweep-night-sheet.png' },
     note: args.note ?? '',
+    /** §17 rule 2: the diff against the epoch this supersedes. `false` means its frames were
+     *  not on this disk to compare against — see the summary's per-frame `compared` flag. */
+    comparedToPredecessor: comparedAny,
+    ...(missingPredecessor ? { predecessorFramesAbsentAt: missingPredecessor } : {}),
   }
-  await writeFile(INDEX, JSON.stringify([...(await epochs()).slice(1), manifest], null, 2) + '\n')
+  // NOTE THE ORDER, AND IT IS THE ONLY ORDER THAT IS SAFE. `INDEX` is what makes an epoch
+  // EXIST — `identity.mjs` measures against whatever is last in it — so it is written LAST,
+  // after every frame is copied and after `EPOCH.md` is on disk. It used to be written first,
+  // and a crash in the `EPOCH.md` writer left exactly what you would expect: an epoch that
+  // existed, that the tool then refused to declare again because the name was taken, and that
+  // carried no record of what it was. Append-only evidence has to be append-only in the order
+  // it is appended.
+
+  /**
+   * EPOCH.md, WRITTEN TRUTHFULLY OR NOT AT ALL.
+   *
+   * This was a template with a previous lane's story baked into it: it asserted that three
+   * triptychs had been composed and looked at, and that a bisection had found the cause to be
+   * the mark cloud's compiled shader. Both were true of the epoch the template was written
+   * for, and both would have been printed, unchanged and in the first person, for every epoch
+   * declared after it.
+   *
+   * An epoch record is the thing a future reader trusts instead of re-deriving. A sentence in
+   * it that is true of a different build is worse than a missing sentence, so each of the three
+   * sections below now says what actually happened on THIS declaration — including, where that
+   * is the answer, that it could not be measured.
+   */
+  const cmp = summary.filter((s) => s.compared)
+  const worst = cmp.length ? [...cmp].sort((a, b) => b.maxDelta - a.maxDelta)[0] : null
+  const diffSection = worst
+    ? `${changed.length} of ${cmp.length} compared frames differ. Worst: **${worst.file}**, ` +
+      `${worst.changed.toLocaleString()} px (${worst.changedPct.toFixed(3)}%) at maxΔ ${worst.maxDelta} of 255.\n\n` +
+      `| frame | changed px | % | maxΔ |\n|---|---:|---:|---:|\n` +
+      cmp
+        .sort((a, b) => b.maxDelta - a.maxDelta)
+        .map((s) => `| ${s.file} | ${s.changed.toLocaleString()} | ${s.changedPct.toFixed(3)}% | ${s.maxDelta} |`)
+        .join('\n')
+    : `**Not measured.** \`${from.name}\`'s frames are not on this machine` +
+      (missingPredecessor ? ` (\`${missingPredecessor}\`)` : '') +
+      `, so none of the ${summary.length} frames in this epoch could be diffed against the one it\n` +
+      `supersedes. \`shots/\` is gitignored by design and a check renders what it needs, compares,\n` +
+      `and deletes — so a machine without history cannot produce this table, and inventing zeros\n` +
+      `for it would claim a byte-identity nobody read.\n\n` +
+      `**This is a weaker epoch than one that measured what it replaced, and that is what this\n` +
+      `section is for.** The ${summary.length} frames beside it are still the record of this build;\n` +
+      `what is missing is the comparison, not the evidence.`
+
+  const judged = args.judged
+    ? args.judged
+    : `**No triptych was composed** — \`--judge\` needs the superseded epoch's frames and they were\nnot on this machine. Nothing here decided by arithmetic what §17 reserves for a person.`
+  const bisection = args.bisection ?? '_None recorded on this declaration._'
 
   const md =
     `# EPOCH \`${name}\`\n\n` +
@@ -396,24 +485,15 @@ async function declare(args) {
     `([LAWS §13](../../../LAWS.md)).\n\n` +
     `${args.note ?? ''}\n\n` +
     `## What changed against \`${from.name}\`\n\n` +
-    `${changed.length} of ${summary.length} frames differ. Worst: **${worst.file}**, ` +
-    `${worst.changed.toLocaleString()} px (${worst.changedPct.toFixed(3)}%) at maxΔ ${worst.maxDelta} of 255.\n\n` +
-    `| frame | changed px | % | maxΔ |\n|---|---:|---:|---:|\n` +
-    summary
-      .sort((a, b) => b.maxDelta - a.maxDelta)
-      .map((s) => `| ${s.file} | ${s.changed.toLocaleString()} | ${s.changedPct.toFixed(3)}% | ${s.maxDelta} |`)
-      .join('\n') +
-    `\n\n## Judged by eye before it was declared\n\n` +
-    `The three worst frames were composed as triptychs — recorded, this build, and the\n` +
-    `difference amplified — with a 1:1 crop of the window holding most of the difference, and\n` +
-    `looked at. \`node tools/epoch.mjs --judge --lane ${lane}\`. A threshold cannot answer\n` +
-    `"is this imperceptible"; that is why the protocol has a person in it.\n\n` +
+    diffSection +
+    `\n\n## How it was judged before it was declared\n\n` +
+    `${judged}\n\n` +
+    `A threshold cannot answer "is this imperceptible"; that is why the protocol has a person\n` +
+    `in it ([LAWS §17](../../../LAWS.md)).\n\n` +
     `## The bisection that named the cause\n\n` +
-    `See BASELINE-V2 §1 and [LAWS §16](../../../LAWS.md). In short: three candidates were\n` +
-    `reverted independently and re-run alone, and none of them was the cause. What remained\n` +
-    `was the mark cloud's own material — which is to say **identity is a property of the\n` +
-    `compiled shader, not of the arithmetic in it.**\n`
+    `${bisection}\n`
   await writeFile(join(dir, 'EPOCH.md'), md)
+  await writeFile(INDEX, JSON.stringify([...(await epochs()).slice(1), manifest], null, 2) + '\n')
 
   console.log(`✓ epoch "${name}" declared.\n`)
   console.log(`  ${relative(ROOT, dir)}/                  the frames and the sheets`)

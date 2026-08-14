@@ -182,7 +182,12 @@ async function main() {
   // tool must not be able to write into it.
   const recorded = [
     { label: 'dusk', dir: ep.dusk.dir, t: 0, sheet: ep.dusk.sheet },
-    { label: 'night', dir: ep.night.dir, t: 780, sheet: ep.night.sheet },
+    // `ep.night.t`, NOT a literal. This read `t: 780` and threw away the endpoint the epoch
+    // itself carries, so a lane that moved the long dusk rendered night at the OLD `t` and
+    // diffed it against an epoch recorded at the new one — 95% of every night frame changed,
+    // and the tool called it "an engine bug (LAWS §2)". It was the seventh copy of 780 this
+    // lane found, and the only one that accused the engine of the discrepancy it caused.
+    { label: 'night', dir: ep.night.dir, t: ep.night.t, sheet: ep.night.sheet },
   ]
   for (const r of recorded) {
     const s = await stat(r.dir).catch(() => null)
@@ -262,10 +267,25 @@ async function main() {
   }
 
   if (findings.length === 0 && !args.keep) {
-    // Identical frames are not evidence of anything once they have been compared, and
-    // 26 more copies of the same 3 MB is not a thing to check in. The DIFFERING ones would
-    // have been kept — but there are none.
-    await rm(laneDir, { recursive: true, force: true })
+    /**
+     * DELETE WHAT THIS RUN RENDERED, AND NOTHING ELSE.
+     *
+     * Identical frames are not evidence of anything once they have been compared, and 26 more
+     * copies of the same 3 MB is not a thing to check in. That argument is about the FRAMES.
+     *
+     * This used to be `rm(laneDir, { recursive: true })` — the whole lane directory — and
+     * `CLAUDE.md` sends every capture tool in this project to `shots/lanes/<lane>/`. So a lane
+     * directory is not a scratch space for this tool's output; it is where the lane's contact
+     * sheets, its measurements and its written report live. A PASSING identity run deleted all
+     * of it, silently, as a tidy-up. It did exactly that to the canopy lane: report, four
+     * sheets and six measurement files, on a 26/26 pass.
+     *
+     * The blast radius is now the four paths this run created and can recreate.
+     */
+    for (const r of recorded) {
+      await rm(join(laneDir, `rimsweep-${r.label}`), { recursive: true, force: true })
+      await rm(join(laneDir, `rimsweep-${r.label}-sheet.png`), { force: true })
+    }
   }
 
   if (findings.length) {
