@@ -250,6 +250,47 @@ export interface MarkColor {
  * BEFORE ceilings so a ceiling always wins on any conflict — the matte-pigment invariant.
  * The sRGB→linear transfer happens here and exactly once (LAWS §5).
  */
+/**
+ * The hue seed at which the BLOOM anchors begin.
+ *
+ * `markColorIn` picks an anchor by walking the cumulative weights, so "give me a bloom hue" is
+ * a statement about a seed THRESHOLD, not about a hue. The flower builder used to approximate
+ * it as the literal `0.845`, which is the boundary for one particular `palette.blooms` stop and
+ * silently wrong for the others — a garden set to `abundant` would have grown foliage-coloured
+ * petals. Derived from the live table instead, so a palette revision moves it.
+ */
+export function bloomSeedFloor(): number {
+  return BLOOM_FROM > 0 ? ANCHOR_WEIGHTS[BLOOM_FROM - 1] : 0
+}
+
+/**
+ * A BLOOM HUE AT FOLIAGE SATURATION — v1's `mixHex(stemColor, accent, petalMix)`, in this
+ * palette's own terms.
+ *
+ * v1's petal is never the pure accent: it is the STEM's colour pulled part-way toward it, which
+ * is what makes a v1 corolla read dusty rather than like poster paint. v2 cannot mix two
+ * anchored colours without leaving the authored-colour clamp (LAWS §9), so it does the same
+ * thing the only way the clamp allows: the petal keeps the BLOOM's hue and borrows the
+ * FOLIAGE band's saturation — 0.16–0.42 against the bloom band's 0.34–0.55 — while keeping the
+ * bloom's lightness, so it stays a lit thing rather than a dark one.
+ *
+ * It matters more than the numbers suggest because the grade multiplies saturation by 1.5 and
+ * a petal is a LARGE lit face where a bloom dab is two centimetres: the same clamp value that
+ * reads as a dusky fleck on a dab reads as poster paint on a petal.
+ *
+ * `bloom` is still reported true — this IS a bloom mark for every purpose the rest of the
+ * engine has (the ember share, the luma cap, the anchor accounting). Only its saturation band
+ * comes from the other half of the table.
+ */
+export function mutedBloomColor(hueSeed: number, satSeed: number, lightSeed: number): MarkColor {
+  return markColorIn(ANCHOR_HUES, ANCHOR_WEIGHTS, BLOOM_FROM, hueSeed, satSeed, lightSeed, true)
+}
+
+/** The same, in the world being tended FROM. */
+export function mutedBloomColorFrom(hueSeed: number, satSeed: number, lightSeed: number): MarkColor {
+  return markColorIn(FROM_HUES, FROM_WEIGHTS, FROM_BLOOM, hueSeed, satSeed, lightSeed, true)
+}
+
 export function anchoredMarkColor(hueSeed: number, satSeed: number, lightSeed: number): MarkColor {
   return markColorIn(ANCHOR_HUES, ANCHOR_WEIGHTS, BLOOM_FROM, hueSeed, satSeed, lightSeed)
 }
@@ -272,6 +313,7 @@ function markColorIn(
   hueSeed: number,
   satSeed: number,
   lightSeed: number,
+  mutedBloom = false,
 ): MarkColor {
   const s0 = clampN(hueSeed, 0, 0.999999)
   let idx = weights.length - 1
@@ -288,8 +330,9 @@ function markColorIn(
   // times, not many colours seen once.
   const h = hue + (satSeed - 0.5) * 12
 
-  const satLo = bloom ? BLOOM_SAT_FLOOR : SAT_FLOOR
-  const satHi = bloom ? BLOOM_SAT_CEILING : SAT_CEILING
+  // A muted bloom borrows the foliage band's saturation — see `mutedBloomColor`.
+  const satLo = bloom && !mutedBloom ? BLOOM_SAT_FLOOR : SAT_FLOOR
+  const satHi = bloom && !mutedBloom ? BLOOM_SAT_CEILING : SAT_CEILING
   const lightLo = bloom ? BLOOM_LIGHT_FLOOR : LIGHT_FLOOR
   const lightHi = bloom ? BLOOM_LIGHT_CEILING : LIGHT_CEILING
 

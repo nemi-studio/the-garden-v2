@@ -854,10 +854,49 @@ export const FLOWER_SPACING_JITTER_DEG = 8
  *  Petals hinge on the head's upper shoulder, not on its equator. */
 export const FLOWER_PETAL_SHOULDER = 0.15
 
+/**
+ * ── ONE HUE PER BLOOM, AND WHY v1'S PETALS LOOK MUTED ───────────────────────
+ *
+ * Calvin's verdict on the first colour pass: *"the within-bloom mix is what still reads as
+ * origami."* v2 drew a hue seed PER PETAL, and `anchoredMarkColor` picks an anchor from that
+ * seed — so one bloom could hold a gold petal, a rose petal and a pale-green one. A flower is
+ * one colour; a MEADOW is many.
+ *
+ * v1 is unambiguous about this in its own code. `petalColor` is computed once per flower and
+ * handed to the whole corolla as a single `colorOf('petal')`, and in a patch the variety comes
+ * from `patchFlowerColor(base, f.valueJit, f.hueJit)` — **jitter per FLOWER, never per petal.**
+ *
+ * ── AND THE PETAL IS NOT THE ACCENT ─────────────────────────────────────────
+ *
+ * The second half, and the reason v1's blooms read dusty where v2's read like poster paint:
+ * v1's petal is `mixHex(stemColor, accent, petalMix)` with `petalMix` drawn 0.3–0.7. **A petal
+ * is the STEM's colour pulled part-way toward the bloom accent** — never the pure accent. So a
+ * v1 corolla always carries some of its own foliage in it, which is exactly what "pale, muted,
+ * dusty" is made of.
+ *
+ * v2 cannot mix two anchored colours without leaving the authored-colour clamp (LAWS §9), so
+ * the same end is reached inside the clamp: the bloom keeps its anchor and its saturation seed
+ * is pulled DOWN and its lightness seed UP, which is where a dusty tint lives in this palette's
+ * own space. The hue is untouched, so nothing here can invent a colour the register does not
+ * already contain.
+ */
+export const FLOWER_PETAL_MIX: [number, number] = [0.3, 0.7]
+/** How far a petal's saturation seed is pulled toward the pale end, and its lightness toward
+ *  the light end, at full `FLOWER_PETAL_MIX`. */
+export const FLOWER_PETAL_MUTE = 0.55
+export const FLOWER_PETAL_LIFT = 0.45
+/** How much a single petal may differ from its bloom's own value — v1's per-flower `valueJit`
+ *  applied one level down, small on purpose. Variety lives BETWEEN blooms. */
+export const FLOWER_PETAL_VALUE_JITTER = 0.12
+
 /** The stem's single-arch bow, as a fraction of stem height — v1's `STEM_CURVE_AMP`. */
 export const FLOWER_STEM_BOW: [number, number] = [0.05, 0.15]
 /** Per-axis lean cap, radians — v1's `leanMaxDeg` 5.6°. */
 export const FLOWER_LEAN_MAX = (5.6 * Math.PI) / 180
+/** How far a stem's lightness seed is lifted toward the light end. A stem has to be legible
+ *  against grass of its own register or the bloom above it looks unsupported — which is what
+ *  the last round's sheet showed. Value only; the hue and the clamp are untouched. */
+export const FLOWER_STEM_LIFT = 0.55
 /** Stem radius, metres — v1's `stemRadius`: a drawn line, not a stalk. */
 export const FLOWER_STEM_R: [number, number] = [0.024, 0.032]
 

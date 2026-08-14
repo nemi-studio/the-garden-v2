@@ -37,7 +37,7 @@ import { MarkCloud } from './marks'
 import { Particulate, powerLawBrightness } from './substance'
 import type { Atmosphere } from './atmosphere'
 import type { Timeline } from './time'
-import { anchoredMarkColor, anchoredMarkColorFrom, linearOf, type LinearRgb } from './palette'
+import { anchoredMarkColor, anchoredMarkColorFrom, bloomSeedFloor, mutedBloomColor, mutedBloomColorFrom, linearOf, type LinearRgb } from './palette'
 import { rngFor } from '../engine/rng'
 import { heightFor } from './terrain'
 import { bloomBiasAt, bloomBiasFrom, densityAt, densityFrom, groveAt, groveFrom } from './field'
@@ -137,6 +137,10 @@ import {
   FLOWER_PETAL_FLOAT,
   FLOWER_PETAL_JITTER,
   FLOWER_PETAL_LEN,
+  FLOWER_PETAL_LIFT,
+  FLOWER_PETAL_MIX,
+  FLOWER_PETAL_MUTE,
+  FLOWER_PETAL_VALUE_JITTER,
   FLOWER_PETAL_SHAPE,
   FLOWER_PETAL_SHOULDER,
   FLOWER_PETAL_SLOTS,
@@ -151,6 +155,7 @@ import {
   FLOWER_STEM_BOW,
   FLOWER_STEM_H_BY_SPECIES,
   FLOWER_STEM_MARKS,
+  FLOWER_STEM_LIFT,
   FLOWER_STEM_R,
   NEAR_CROWN_BAND,
   NEAR_CROWN_CORE_SIZE,
@@ -3459,6 +3464,20 @@ export class Flora {
         const leanXU = place()
         const leanZU = place()
 
+        // ── THE BLOOM'S ONE COLOUR ──
+        // Three draws, PER FLOWER, on the colour stream. Every petal and the head read these
+        // and only these, so a bloom is one colour and the meadow is many. See
+        // `FLOWER_PETAL_MIX` for why the saturation comes down and the lightness goes up.
+        const bloomHueU = col()
+        const bloomSatU = col()
+        const bloomLightU = col()
+        const bloomMix = lerp(FLOWER_PETAL_MIX[0], FLOWER_PETAL_MIX[1], bloomSatU)
+        // Into the bloom tail of the anchor table, so a flower is a flower and not lit foliage.
+        const bloomFloor = bloomSeedFloor()
+        const petalHue = bloomFloor + bloomHueU * (1 - bloomFloor)
+        const petalSat = bloomSatU * (1 - FLOWER_PETAL_MUTE * bloomMix)
+        const petalLight = bloomLightU + (1 - bloomLightU) * FLOWER_PETAL_LIFT * bloomMix
+
         let si = 0
         while (si < FLOWER_SPECIES_WEIGHTS.length - 1 && speciesU >= FLOWER_SPECIES_WEIGHTS[si]) si++
         const species = FLOWER_SPECIES[si]
@@ -3522,8 +3541,14 @@ export class Flora {
           const [mx, my, mz] = at(t)
           // A stem is FOLIAGE. Biasing it into the bloom tail would give every flower in the
           // garden a pink stalk.
-          const cc = anchoredMarkColor(0.22 + hueU * 0.3, satU, lightU)
-          const cFrom = diffColour ? anchoredMarkColorFrom(0.22 + hueU * 0.3, satU, lightU) : cc
+          //
+          // LIFTED IN VALUE, because the last round's stems were drawn and could not be SEEN:
+          // a foliage-dark line 2.4 cm across, against grass of the same register, left every
+          // bloom looking unsupported. The lift is on the lightness seed only — the hue and the
+          // clamp are untouched, so this cannot invent a colour the register does not hold.
+          const sLight = lightU * (1 - FLOWER_STEM_LIFT) + FLOWER_STEM_LIFT
+          const cc = anchoredMarkColor(0.22 + hueU * 0.3, satU, sLight)
+          const cFrom = diffColour ? anchoredMarkColorFrom(0.22 + hueU * 0.3, satU, sLight) : cc
           const sl = m++
           this.understory.set(
             sl, mx, my, mz,
@@ -3561,10 +3586,14 @@ export class Flora {
             r = headR * FLOWER_ORB_FRAC
             ry = r
           }
-          const cc = anchoredMarkColor(0.845 + hueU * 0.155, satU, lightU)
-          const cFrom = diffColour ? anchoredMarkColorFrom(0.845 + hueU * 0.155, satU, lightU) : cc
+          // The bloom's own colour, with only a whisper of value play between orbs.
+          const hl = clamp(petalLight + (lightU - 0.5) * FLOWER_PETAL_VALUE_JITTER, 0, 0.999)
+          const cc = mutedBloomColor(petalHue, petalSat, hl)
+          const cFrom = diffColour ? mutedBloomColorFrom(petalHue, petalSat, hl) : cc
           const lit = anchorU < ANCHOR_SHARE_BLOOM
           const ember = lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
+          void hueU
+          void satU
           const sl = m++
           this.understory.set(
             sl, mx, my, mz, r, ry, r, 0, k * GOLDEN_ANGLE, 0,
@@ -3613,10 +3642,17 @@ export class Flora {
           const mx = ax + half * cpsi * cp
           const my = ay + half * sp
           const mz = az + half * spsi * cp
-          const cc = anchoredMarkColor(0.845 + hueU * 0.155, satU, lightU)
-          const cFrom = diffColour ? anchoredMarkColorFrom(0.845 + hueU * 0.155, satU, lightU) : cc
+          // ONE HUE PER BLOOM. The petal reuses its flower's anchor and its muted saturation
+          // exactly, and varies ONLY in value — v1's per-flower `valueJit`, one level down and
+          // deliberately small. `hueU` and `satU` are still DRAWN, because arity is owed by the
+          // slot (LAWS §12); they are simply not what decides a petal's colour any more.
+          const pl = clamp(petalLight + (lightU - 0.5) * FLOWER_PETAL_VALUE_JITTER, 0, 0.999)
+          const cc = mutedBloomColor(petalHue, petalSat, pl)
+          const cFrom = diffColour ? mutedBloomColorFrom(petalHue, petalSat, pl) : cc
           const lit = anchorU < ANCHOR_SHARE_BLOOM
           const ember = lumenPatch ? LUMEN_EMBER_GAIN : lit ? EMBER_GAIN_BLOOM : 0
+          void hueU
+          void satU
           const sl = m++
           // Long along its own axis, thin in Y, and `widthScale` across — the spatulate
           // silhouette of v1's leaf plane, in this world's one mark.
