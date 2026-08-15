@@ -2811,3 +2811,106 @@ land, both of which `src/ui/` uses; anything older cannot render this interface 
 A glass surface computing to `backdrop-filter: none` on the live domain. The check now lives
 in the live verification script rather than in a gate, because the thing it has to read is a
 minified artifact served over the network — which is exactly what no local gate looks at.
+
+---
+
+## 2026-08-14 · THE CANOPY LANE — why the tree is full, why the flower is v1's, and why it shipped twice
+
+Epochs `canopy-ship` and `flowers`. Numbers in [BASELINE-V2 §20](BASELINE-V2.md).
+
+### A TREE IS FULL OR IT ISN'T PLANTED
+
+Calvin's rule, and the reason `shareCrown` was replaced rather than tuned. Sharing was already
+the second answer — the first was first-come, which gave the last trees in a crowded tile a
+floor's worth of specks, and sharing made them thin *together*, which reads as density rather
+than damage. What sharing cannot do is **stop**. There is no share so small that it refuses one,
+so a tile wanting five times its budget rendered five times its budget's worth of trees at a
+fifth of their coverage: 97.1% of the garden below the line its own coverage sweep had named as
+the difference between a stipple and a mass.
+
+`plantWhatFits` drops candidates until every survivor clears `CROWN_COVER_FLOOR`. The floor is
+not a new number — it is 1.45, the bottom of the sweep `CROWN_DAB_COVER` was chosen from, looked
+at once by a person and named as the thing that is not a mass. **The only threshold in this file
+that was judged before it was needed.**
+
+Which candidate goes is its own acceptance draw, most marginal first. Slot order was rejected
+because a slot IS a lattice cell now and would print a 26 m grid across the garden;
+cheapest-first was rejected on measurement, having moved the realised median height from 6.0 m
+to 8.8 m by deleting the understory wherever ground was crowded.
+
+### SPACING IS A FLOOR, NOT AN AVERAGE
+
+Dart-throwing against a tile's own accepted trees does not work at these densities: 57% of a
+tile's area is within a separation of an edge, and a tile cannot see its neighbour's trees
+without becoming a second reader of its stream ([LAWS §4](LAWS.md)'s corollary). So the
+separation is in the PLACEMENT — one candidate per cell of a lattice defined in WORLD space, so
+two candidates in adjacent cells are far enough apart whether or not they share a tile, and
+nothing has to be looked up to know it. Same two draws per candidate; only their meaning changed.
+
+### THE FLOWERS WERE MINED, NOT DESIGNED — AFTER THREE REJECTIONS
+
+The first flower pass was a dial pass: more of them, taller, a lantern. Calvin rejected it
+against v1 running beside it — *"not even remotely close"* — and he was right for a reason no
+dial could have reached. **Every part of the v2 flower was an order of magnitude too small and
+one part was missing entirely.** v1's stem is 4× longer, its head 4× wider, its petal more than
+10× longer, and it has a HEAD at all, which v2's did not.
+
+So it was mined the way the landmark was mined, out of v1's `buildFlower`, and the four things
+that mattered were about SHAPE rather than size: the stem is a swept curve; the head sits on the
+CURVED TIP offset up the tangent, so a bent stem cannot detach the bloom; petals hinge by their
+INNER END on a ring floated past the head's surface at its shoulder, pitched up into a cup — v2
+placed petal CENTRES on a circle, which is exactly why they read as cards; and the jitter is per
+petal.
+
+**Three of the four errors after that were found by rendering and looking, not by arithmetic.**
+v1's base coordinates ported as world metres (a bloom stood as tall as the trees; the missing
+factor was `KIND_SCALE[seed] = 0.5`). Petal length made proportional to head radius when v1's is
+absolute (the thistle grew a metre-long petal). The petal's cross-section twice too thick and
+near twice too wide (fourteen of them fused into one slab). Each was invisible in the numbers and
+obvious in the frame.
+
+**Colour was one hue per bloom, and one thing more.** v2 drew a hue seed per PETAL, and the
+anchor is picked from that seed, so a single bloom held gold, rose and pale-green petals at once.
+v1 computes `petalColor` once per flower and hands it to the whole corolla; variety is per
+FLOWER. And v1's petal is never the accent — it is `mixHex(stemColor, accent, petalMix)`, the
+stem's colour pulled part-way toward the bloom, which is what "dusty" is made of. v2 cannot mix
+two anchored colours without leaving the clamp ([LAWS §9](LAWS.md)), so `mutedBloomColor` reaches
+the same place inside it: bloom hue, foliage saturation band, bloom lightness.
+
+A petal is TWO marks, because `OctahedronGeometry(1, 0)` is pointed at both ends and feathering
+cannot help — `BLOOM_FEATHER` was already 1.0. This world buys shape with marks, as the stem
+already does for its arc and the thistle head for its dome.
+
+### WHY IT SHIPPED TWICE
+
+`canopy-ship` is the lane minus the flowers. When the flowers were rejected, the tree, spacing,
+dusk and entry work was already approved and already measured — and holding approved work
+hostage to a rejected species would have been a decision about neither. So the flower constants
+were reverted on a ship branch, an epoch was declared for what actually goes live, and the
+rebuild continued in-lane. **An epoch records a build, so the build that ships needs one of its
+own.**
+
+### WIRED IS NOT REACHABLE BY PROSE
+
+`palette.bloomColour` was wired, reach-proven at 21.31% of pixels by `reach.mjs`, and in the
+patch schema — and the live endpoint still answered *"dusty pink flowers everywhere"* with
+`mixed`, reaching for `accent: rose` instead, which moves the whole palette's warm end and
+repaints the light along with the flowers.
+
+Nothing was broken. The model had never been told the field exists: absent from the GROW
+response schema and from the prompt's field guide. **`reach.mjs` structurally cannot catch
+this** — it sets the field itself and asks whether pixels move, which answers "is it wired" and
+not "can prose get to it". Only asking the live endpoint, in the words a visitor would use,
+finds the gap.
+
+This is [LAWS §11](LAWS.md)'s amendment one level further out than [§7](LAWS.md) took it. §7
+says measure the quantity the claim is stated in; §11 says being right about a value is not
+evidence of being wired to anything. The third one, now: **being wired is not evidence of being
+reachable by the only interface a visitor has.** A field the gardener cannot name is a field
+that does not exist, however green its gate.
+
+### Two things this lane leaves runnable-adjacent, and one it does not
+
+`?pop=scatter` boots the old tree PLACEMENT. It does not boot the old crown-sharing rule, which
+was a rejected DIRECTION and which [LAWS §11](LAWS.md)'s corollary says should stay bootable for
+as long as the document rejecting it stands. It is not, and that is a gap rather than a decision.

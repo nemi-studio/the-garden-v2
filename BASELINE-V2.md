@@ -3286,3 +3286,78 @@ Named gaps, in the order they matter:
 4. **No day/night cycle**, so the no-rim claim is proved across poses only.
 5. **Ground re-centre is the frame-time tail** (CPU p99 ~4.4 ms). Amortise before content
    competes for the budget.
+
+---
+
+## §20 · THE CANOPY LANE — epochs `canopy-ship` and `flowers` (2026-08-14)
+
+Two epochs, declared a few hours apart, because the lane shipped in two halves: the tree work
+was approved and the flower work was not, and holding the first hostage to the second would
+have been a choice about neither.
+
+`shots/epochs/canopy-ship/` · `shots/epochs/flowers/` · `identity.mjs` measures against
+`flowers` and says so by name.
+
+### What moved
+
+| | before | after |
+|---|---|---|
+| realised crown coverage, p50 | 0.50 | **1.55** |
+| **below the 1.45 coverage floor** | **97.1%** | **0.0%** |
+| trees with a lobe wider than their own crown | 24.0% | **0.0%** |
+| nearest-neighbour distance, minimum | 0.17 m | **3.9 m** |
+| entry density | 260 /ha | **89 /ha** |
+| nearest ordinary tree to the landmark | 5.2 m | **19.3 m** |
+| entry composition break rate, 48 fresh visits | **40%** | **0%** |
+| flower patches | 0–6.5 /ha | **23 /ha live** |
+| the long dusk | 780 s | **480 s** |
+
+### What it cost — the vault
+
+Canopy cover, sampled on a 40 m disc through `canopyOver`: entry **82% → 38%**, corridor grove
+**34% → 28%**, landmark **35% → 29%**. The 82% was a wall of trees and losing it was the point;
+the corridor's six points are a real loss on the one walk line [LOOK §2](LOOK.md) asks a canopy
+to close over, and they are the honest price of *fewer-but-fuller* at this mark budget. The exit
+`CROWN_MARKS_PER_TILE` already named — a shared pool instead of a per-tile stride — is unbuilt.
+
+### The palette's balance, measured after the flowers landed
+
+The question was whether many more, and much larger, bloom-hued marks had moved the picture's
+colour. Two measurements, and they disagree in a way worth reading rather than averaging.
+
+**Matched pair, 12 rim poses, `canopy-ship` against `flowers`** — the only true before/after
+this lane has, same seed, same poses:
+
+| | dusk before → after | night before → after |
+|---|---|---|
+| midtone% | 32.7 → **32.9** | 11.1 → **11.2** |
+| bright-spread | 94 → **97** | 109 → **112** |
+| sat-mean | 0.392 → **0.392** | 0.377 → **0.377** |
+| clip blk / wht | 0.00 / 0.00 → unchanged | 0.00 / 0.00 → unchanged |
+
+**Essentially nothing moved — and that is a fact about the INSTRUMENT as much as the picture.**
+The rim sweep is twelve adversarial poses chosen to find a world EDGE: plan-down from 1200 u,
+2400 u outside the corridor, an 8° lens on the horizon. A knee-high species is nearly absent
+from all of them. A future lane should not read these two columns as "flowers changed nothing".
+
+**The shipped fourteen, absolute, against the charter's band:**
+
+| | dusk | night | [LOOK.md](LOOK.md) |
+|---|---|---|---|
+| p50 | 52 | 31 | v2 refs mean 77 · v1 baseline 21 |
+| midtone% | **35.6** | 8.1 | refs mean 44.8 · v1 2.1 |
+| bright-spread | 77 (max 179) | 93 (max 198) | refs mean 149 |
+| sat-mean | **0.493** (max 0.684) | 0.339 | refs mean 0.524, per-image max 0.575 |
+| clip blk / wht | 0.00 / 0.15 | 0.00 / 0.00 | refs ≈ 0 |
+
+Dusk clears the standing dusk targets — midtone ≥ 30%, blacks placed not crushed — and sits
+between the v1 baseline and the reference corpus on every axis, which is where this world has
+been since Phase 2.6.
+
+**⚠ ONE FIGURE TO LOOK AT BEFORE FILMING LAUNCH MATERIAL.** Dusk `sat-mean` reaches **0.684** on
+its most saturated frame, against a reference corpus whose most saturated image is **0.575**.
+The median (0.493) is comfortably inside the corpus; it is the TAIL that now runs past it, and
+the tail is where the flowers are. Nothing here is a gate — [LOOK.md](LOOK.md) is explicit that
+these are directional targets and not thresholds — and nothing was changed on the strength of
+it. It is written down because a launch film is chosen from the most colourful frames a garden
+offers, which is precisely the tail this measurement is pointing at.

@@ -267,6 +267,73 @@ async function main() {
       longVisit.path,
     )
     await c3.close()
+
+    /**
+     * ── THE TWO GATES THE 2026-08-15 AUDIT PUT IN, CHECKED AGAINST THE REAL ENDPOINT ──
+     *
+     * Both have unit tests in `tests/link.test.ts` driving `handleLinkRequest` directly.
+     * What this adds is the part those cannot reach: a real socket, the dev server's Node
+     * adapter, and a real store answering on the other side — the whole path a stranger
+     * would use. The rows the checks above left behind are still in the store, so a
+     * genuine payload to compare against is already in hand.
+     */
+    const call = async (init) => {
+      const r = await fetch(`${base}/api/link`, init)
+      return { status: r.status, body: await r.json().catch(() => null) }
+    }
+    const before = rows.size
+
+    // 1. PADDING. A real garden — the one the browser just minted — with bytes appended.
+    //    It still DECODES; what refuses it is the re-encode comparison.
+    const padded = await call({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ payload: payload + 'A'.repeat(400) }),
+    })
+    check(
+      'a padded payload is refused live, by the endpoint that stores things',
+      padded.status === 400 && padded.body?.reasons?.[0]?.code === 'not-a-garden',
+      `${padded.status} ${padded.body?.reasons?.[0]?.code ?? ''}`,
+    )
+    check('and it wrote nothing', rows.size === before, `${rows.size} row(s), was ${before}`)
+
+    // 2. THE SCAN. Well-formed random ids, which is exactly what a scanner sends and what
+    //    the CDN can never serve from cache. The rail has to answer before Redis does.
+    let scanned = 0
+    let railed = 0
+    for (let i = 0; i < 70; i++) {
+      const r = await fetch(`${base}/api/link?id=abcdefgh${String(i).padStart(2, '0')}`)
+      if (r.status === 429) railed++
+      else scanned++
+    }
+    check('an id scan is rate-limited live, before it reaches the store', railed > 0, `${railed}/70 refused by the rail`)
+    check(
+      'and the scan stopped costing store commands once the rail fired',
+      scanned < 70,
+      `${scanned} lookup(s) let through, ${railed} refused`,
+    )
+
+    // 3. AND THE ORDINARY VISIT IS UNHARMED — the same payload, minted again, from a caller
+    //    the scan did not exhaust. Idempotent, so this is the id the browser already had.
+    const honest = await call({
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.99' },
+      body: JSON.stringify({ payload }),
+    })
+    check(
+      'a real mint still works, and is still idempotent',
+      honest.status === 200 && honest.body?.ok === true && rows.size === before,
+      `${honest.status} → ${honest.body?.id ?? ''}`,
+    )
+    const reread = await fetch(`${base}/api/link?id=${honest.body?.id}`, {
+      headers: { 'x-forwarded-for': '203.0.113.99' },
+    })
+    const rereadBody = await reread.json().catch(() => null)
+    check(
+      'and a real resolve still returns the payload byte for byte',
+      reread.status === 200 && rereadBody?.payload === payload,
+      `${reread.status} · ${rereadBody?.payload === payload ? 'identical' : 'DIFFERENT'}`,
+    )
   } finally {
     await browser.close()
     child.kill()
