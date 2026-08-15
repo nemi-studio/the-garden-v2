@@ -51,7 +51,7 @@
  */
 
 import { MINT_RAIL, RAIL_WINDOW_MS } from '../src/rails.ts'
-import { decodeGarden, SHORT_ID_CHARS, shortIdFor } from '../src/world/share.ts'
+import { decodeGarden, encodeGarden, SHORT_ID_CHARS, shortIdFor } from '../src/world/share.ts'
 
 /** Runs on Vercel's default runtime (Node, Fluid Compute), as `api/garden.ts` does and for
  *  a related reason: the store call is a network round trip and this file would rather have
@@ -76,14 +76,29 @@ import { decodeGarden, SHORT_ID_CHARS, shortIdFor } from '../src/world/share.ts'
 // an address bar that can keep up with it, and neither file can be retuned into a state
 // where this one bites first.
 
+// The per-minute rail covers BOTH VERBS as of 2026-08-15 — see `resolve`. The daily ledgers
+// below stay mint-only: a read costs a Redis command and nothing that accumulates, and
+// charging reads against the day's mints would let a scan close minting for everybody.
 const RATE_LIMIT = { requests: MINT_RAIL.requests, windowMs: RAIL_WINDOW_MS }
 const DEFAULT_DAILY_PER_CALLER = MINT_RAIL.dailyPerCaller
 const DEFAULT_DAILY_MINTS = MINT_RAIL.daily
 
-/** A minted payload is a share fragment, and `tools/sharesize.mjs` puts the authored garden
- *  with its note at 284 bytes. Four kilobytes is room for every garden the codec can make
- *  and a refusal for anything that is not one. */
-const MAX_PAYLOAD_CHARS = 4096
+/**
+ * A minted payload is a share fragment, and `tools/sharesize.mjs` puts the authored garden
+ * with its note at 284 characters.
+ *
+ * IT WAS 4096, AND THAT WAS ROOM FOR SOMETHING OTHER THAN A GARDEN. The comment said four
+ * kilobytes was "room for every garden the codec can make and a refusal for anything that is
+ * not one", and the first half was true by a factor of two. The measured worst case — every
+ * cap at its maximum at once: id 48, title 200, a note at the share cap, a 64-character seed,
+ * four poles — is **1775 characters**. Everything above that was room for whatever a caller
+ * cared to put there, and `canonical()` below is what makes it unreachable rather than merely
+ * unusual.
+ *
+ * 2048 is that worst case plus about 15%. It is belt-and-braces to the strictness gate, not
+ * the gate itself: this bounds what is READ, `canonical()` bounds what is STORED.
+ */
+const MAX_PAYLOAD_CHARS = 2048
 const MAX_BODY_BYTES = 8 * 1024
 
 /** Longer than a Redis round trip has any business being, and short enough that a wedged
@@ -265,6 +280,55 @@ const json = (body: unknown, status: number): Response =>
 
 const fail = (status: number, ...reasons: LinkReason[]): Response => json({ ok: false, reasons }, status)
 
+// ── what the store will hold ──────────────────────────────────────────────────
+
+/**
+ * TRUE IF THIS PAYLOAD IS A GARDEN AND NOTHING BESIDE A GARDEN.
+ *
+ * `decodeGarden(payload).ok` used to be the whole gate, and the comment at its call site
+ * claimed it meant "the store cannot be used as free storage for arbitrary bytes by anyone
+ * who finds the endpoint". It did not. `decodeGarden` stops reading the moment it has the
+ * seed and never looks at what follows, so a real 284-character garden with three and a half
+ * thousand characters of anything appended to it decoded `ok` and was stored verbatim — and
+ * because the id is a hash of the whole payload, every distinct padding minted a DISTINCT
+ * key. Measured before this was written: a garden padded to 4096 characters decoded ok, and
+ * two paddings of the same garden produced two ids.
+ *
+ * ── THE FIX IS STRICTNESS, NOT A SMALLER NUMBER ──────────────────────────────
+ * Re-encode what was decoded and require the bytes back. A payload that survives that is one
+ * the encoder itself could have written; anything else — trailing bytes, a non-canonical
+ * length prefix, a two-byte prefix for a short string, invalid UTF-8 that decodes to U+FFFD,
+ * a base64url final character with dirty unused bits, a `hasNote` bit set over an empty note
+ * — differs somewhere and is refused whole. Size was never the property worth checking. This
+ * is, and it is why NO TTL WAS ADDED (Calvin, 2026-08-15): a short link somebody wrote down
+ * must still open in a year, and with this gate the store holds only real gardens, so there
+ * is nothing accumulating that a sweep would need to remove.
+ *
+ * ── WHY THIS CANNOT REFUSE A GENUINE LINK ────────────────────────────────────
+ * It rests on `encodeGarden(decodeGarden(p)) === p` for every `p` the encoder can produce,
+ * which is a property of the codec and was verified rather than assumed before this shipped:
+ * 6,000 valid gardens harvested by bit-flipping real payloads (walking the enum stops, the
+ * quantised scalars, every pole count and both string-length prefixes), plus the shipped
+ * garden, every fixture, and the worst case at every cap. All byte-identical. It holds by
+ * construction too — the quantiser is integer arithmetic in both directions, the length
+ * prefix has one legal spelling per length, and the writer is deterministic — but a property
+ * this gate REFUSES on is one that has to be measured. `tests/link.test.ts` keeps it measured.
+ *
+ * Cheap enough to sit in front of the store: one decode and one encode of at most 2 KB, and
+ * it runs before any network call rather than after.
+ */
+function canonical(payload: string): boolean {
+  const decoded = decodeGarden(payload)
+  if (!decoded.ok) return false
+  try {
+    return encodeGarden(decoded.garden) === payload
+  } catch {
+    // Unreachable — a garden that decoded always encodes — so a throw here is a bug in the
+    // codec rather than a fact about the payload, and the safe answer to a bug is no.
+    return false
+  }
+}
+
 // ── minting ───────────────────────────────────────────────────────────────────
 
 async function mint(req: Request, deps: LinkDeps): Promise<Response> {
@@ -306,11 +370,8 @@ async function mint(req: Request, deps: LinkDeps): Promise<Response> {
     return fail(400, { code: 'bad-payload', message: 'That is not a garden link.' })
   }
 
-  // IT HAS TO BE A GARDEN. The codec is the gate: an id is only ever minted for a string
-  // that decodes to a world, so the store cannot be used as free storage for arbitrary
-  // bytes by anyone who finds the endpoint. Same boundary the link path already goes
-  // through on the way in, run here on the way out.
-  if (!decodeGarden(payload).ok) {
+  // IT HAS TO BE A GARDEN, AND IT HAS TO BE ONLY A GARDEN.
+  if (!canonical(payload)) {
     return fail(400, { code: 'not-a-garden', message: 'That is not a garden link.' })
   }
 
@@ -367,8 +428,30 @@ async function mint(req: Request, deps: LinkDeps): Promise<Response> {
  * hash of the payload, so a given id can never mean a second thing — and the contents are a
  * garden somebody deliberately published. `no-store` here would be a habit rather than a
  * reason.
+ *
+ * ── AND IT IS RAILED, WHICH IT WAS NOT UNTIL 2026-08-15 ──────────────────────
+ * `overLimit` lived only in `mint`, so this path went straight to Redis with nothing in
+ * front of it. The `max-age=300` above does not help against the case that matters: every
+ * RANDOM well-formed id is a fresh cache miss, so a scanner spending well-formed nonsense
+ * spent one Redis command per request, without limit, against a store whose free plan has
+ * 500,000 commands a MONTH. The failure was already graceful and unbilled — a wedged store
+ * degrades to the long URL, and the plan cannot auto-upgrade — but the cost landed on the
+ * wrong people: every short link anybody had written down would stop opening until the month
+ * turned over.
+ *
+ * So a read now passes the same rail a mint does. Literally the same one — the same `hits`
+ * map and the same `RATE_LIMIT` — because a caller is a caller whichever verb they use, and
+ * two windows would be two answers to "how fast is this person going" (LAWS §4).
+ *
+ * IT IS CHECKED BEFORE `ID_RE`, on purpose. The regex is the cheaper comparison, but putting
+ * it first would mean a scan of MALFORMED ids never touched the rail at all — and "the rail
+ * only counts the requests that were nearly right" is not a rail. Nothing above this line
+ * costs anything but a map lookup, and nothing below it is reached without passing.
  */
-async function resolve(id: string, deps: LinkDeps): Promise<Response> {
+async function resolve(id: string, req: Request, deps: LinkDeps): Promise<Response> {
+  if (overLimit(callerOf(req), deps.now())) {
+    return fail(429, { code: 'rate-limited', message: 'Too many links at once. Wait a minute.' })
+  }
   if (!ID_RE.test(id)) return notFound()
   if (!deps.store) return notFound()
 
@@ -408,7 +491,7 @@ export async function handleLinkRequest(req: Request, overrides: Partial<LinkDep
   if (req.method === 'GET') {
     const id = new URL(req.url).searchParams.get('id')
     if (id === null) return fail(400, { code: 'no-id', message: 'That link is missing its id.' })
-    return resolve(id, deps)
+    return resolve(id, req, deps)
   }
   return fail(405, { code: 'bad-method', message: 'Use POST to make a link and GET to follow one.' })
 }

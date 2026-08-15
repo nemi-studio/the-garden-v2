@@ -2914,3 +2914,44 @@ that does not exist, however green its gate.
 `?pop=scatter` boots the old tree PLACEMENT. It does not boot the old crown-sharing rule, which
 was a rejected DIRECTION and which [LAWS §11](LAWS.md)'s corollary says should stay bootable for
 as long as the document rejecting it stands. It is not, and that is a gap rather than a decision.
+
+---
+
+## 2026-08-15 · THE FOOTPRINT HAZARD FIRES IN BOTH DIRECTIONS
+
+[CLAUDE.md](CLAUDE.md)'s LANE FOOTPRINT OWNERSHIP describes one failure: a passing session
+edits, bisects or "fixes" a file inside a running lane's footprint, and overwrites an
+experiment that was about to identify something. That is the direction it was written for,
+because that is the direction it had already failed in — two bisections landing in one
+`commit()` in `marks.ts`.
+
+It fires the other way too, and did, during the pre-public safety audit.
+
+A documentation commit (`e9938f1`) swept up two files it did not author and had not read:
+200 lines of in-flight `tests/link.test.ts` and 67 lines of `tools/address.mjs`, both mid-edit
+in another session's audit. `95bc28b` then backed out only the first of them — so the tests
+vanished from the working tree while the harness they verify stayed committed, and the two
+halves of one change were separated by a commit whose message was about neither.
+
+**Nothing was lost, and that is luck rather than a property of the process.** The owning
+session still had its edits in context and re-applied them. A session that had ended, or a
+context that had rolled, would have left `tools/address.mjs` in the tree asserting behaviour
+whose tests no longer existed — green, because nothing ran them, and wrong.
+
+### What the ownership rule actually asks of the passer-by
+
+Not only *do not edit*. Also **do not commit**. A file you did not write is a file you cannot
+judge the completeness of, and `git add -A` does not know which lane an edit belongs to.
+
+**Stage by explicit path.** Every file named on the command line, never `-A`, never `-u`, never
+a bare `git commit -a`. It costs a few characters and it is the only mechanism that keeps a
+commit's contents equal to its message. This is the rule; it is recorded here rather than
+inferred from the incident, and it is not yet mirrored into CLAUDE.md's working discipline —
+that is a gap, not a decision.
+
+### And a red gate is still not the tell
+
+A swept file does not fail anything. `e9938f1` was green: it carried working tests and a
+working harness, just not its own. The instrument that catches this is reading `git status`
+before staging and recognising which files are yours, which is a habit rather than a gate —
+so the rule has to be cheap enough to keep without one.
