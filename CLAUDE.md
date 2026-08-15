@@ -50,6 +50,22 @@ commit added" saves the owner the same hour it cost you.
 
 Then leave it. The owner reads it when they get there.
 
+### A file you did not write is a file you do not stage
+
+The rule above is about editing. This one is about committing, and it is the same rule facing
+the other way: **stage by explicit path — every file named on the command line, never `git add
+-A`, never `-u`, never a bare `commit -a`.**
+
+`git add -A` does not know which lane an edit belongs to. A documentation commit swept up 200
+lines of another session's in-flight tests and 67 lines of its harness, and the back-out
+returned only the tests — leaving the harness committed and asserting behaviour whose tests no
+longer existed. Nothing failed, because a swept file fails nothing: the commit was green, just
+green about somebody else's work.
+
+That it cost nothing was luck. The owning session still had the edits in context and re-applied
+them; one that had ended would have left the tree green and wrong. See
+[`DECISIONS.md`](DECISIONS.md), 2026-08-15.
+
 ### What this does not license
 
 It does not license shipping a red gate. It licenses a lane being red *while it runs*, and it
