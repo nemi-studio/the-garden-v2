@@ -229,11 +229,21 @@ does nothing.
     "teal-cool"   cold blue-greens
     "blue-green"  the coldest the garden goes before leaves stop reading as leaves
 
-- "accent" — which hues the flowers are, one of:
+- "accent" — the warm END of the whole palette: which hues the garden's accents carry, one of:
     "gold-rose"  warm gold and dusky rose
     "gold"       gold and amber
     "rose"       rose and deep pink
     "pale"       no warm accent at all — pale greens and moonlit whites
+
+- "bloomColour" — WHAT COLOUR THE FLOWERS ARE. Use this one whenever the prose names a
+  flower colour; "accent" is a set of three hues for the whole palette and cannot say
+  "white flowers" or "dusty pink flowers" on its own.
+    "mixed"       the accent's own hues — flowers of several colours together. THE DEFAULT,
+                  and the right answer when the prose does not say what colour the flowers are
+    "white"       cream and near-white
+    "dusty-pink"  soft, dusty rose
+    "gold"        warm gold
+    "sage"        pale sage green
 
 - "blooms" — how much of the garden's colour is flowers, one of:
     "none"        no flowers; the flower patches are green like everything else
@@ -433,6 +443,8 @@ Say it a different way instead, with a field that can still move:
 - "even more overgrown" on a garden already "lush" at 1.5 everywhere → "dense" groves, a
   bigger grove "scale", "corridor" true. Not species above 1.5.
 - "even wilder colour" on "abundant" blooms → change the "accent", or the "register".
+- "white flowers" / "dusty pink flowers" → "palette.bloomColour". NOT "accent", which moves
+  the whole palette's warm end and would repaint the light as well as the flowers.
 
 THIS IS THE MOST IMPORTANT TENDING RULE. Someone saying the same thing twice must get a
 garden that moves twice.
@@ -519,10 +531,11 @@ export const RESPONSE_SCHEMA = {
     palette: {
       type: 'object',
       additionalProperties: false,
-      required: ['register', 'accent', 'blooms'],
+      required: ['register', 'accent', 'blooms', 'bloomColour'],
       properties: {
         register: { type: 'string', enum: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green'] },
         accent: { type: 'string', enum: ['gold-rose', 'gold', 'rose', 'pale'] },
+        bloomColour: { type: 'string', enum: ['mixed', 'white', 'dusty-pink', 'gold', 'sage'] },
         blooms: { type: 'string', enum: ['none', 'rare', 'occasional', 'frequent', 'abundant'] },
       },
     },
