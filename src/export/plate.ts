@@ -26,7 +26,7 @@
 
 import type { Engine } from '../engine'
 import { heightFor } from '../world/terrain'
-import { harvest, type Ball, type Dab, type Harvest, type Tube } from './harvest.ts'
+import { harvest, limbAt, limbRadiusAt, type Ball, type Dab, type Harvest, type Tube } from './harvest.ts'
 import { PLOTTER } from './inks.ts'
 import { colophonOf, filenameFor, readyForPrint, titleOf, type Provenance } from './sheet.ts'
 import { stampFor, stampSvg } from './stamp.ts'
@@ -50,6 +50,24 @@ const PEN = {
 /** How far apart the hatch runs, and the most a single mass may carry. */
 const HATCH = { step: 0.011, max: 26, angle: Math.PI * 0.28 } as const
 
+/**
+ * THE RINGS that show a bole's bend — v1's segmented trunk, which is what makes a bent bole
+ * read as a solid turning in space rather than as an outline that happens to curve.
+ *
+ * `pitch` is a fraction of the picture's width, so a bole carries the same ring density on any
+ * sheet. But it is a FLOOR rather than the spacing: the real spacing is the wider of it and
+ * `perWidth` × the limb's own thickness, because a ring pitch fixed in sheet units puts the
+ * same close bands on a two-metre bole and a twig, and the twig comes out looking like a
+ * caterpillar. A woodcut rings a thing about once per diameter; that is what `perWidth` is.
+ *
+ * `bulge` is the arc's depth as a fraction of the limb's half-width. It was 0.55 in the first
+ * pass and that was too deep — deep scoops read as SCALES. A ring on a cylinder seen from the
+ * side is shallow, and shallow is what says "this is a section, not a decoration".
+ */
+const RING = { pitch: 0.014, perWidth: 1.2, bulge: 0.26, max: 40 } as const
+const RING_MAX = RING.max
+const RING_BULGE = RING.bulge
+
 /** How far each subject reaches, in world units. A bloom is a thing you crouch over and a
  *  whole garden is everything the tile field is holding; the four numbers are the whole
  *  difference between the four plates. */
@@ -60,10 +78,41 @@ const FRAME: Readonly<Record<Subject, { radius: number }>> = {
   whole: { radius: 62 },
 }
 
-/** Element ceilings. A plate is a drawing, and a drawing with forty thousand strokes in it
- *  is a file nobody can open and a plot nobody would run. What is dropped is always the
- *  farthest, and the count is reported so the caller can say what it did. */
-const BUDGET = { balls: 900, tubes: 1600, dabs: 5000 } as const
+/**
+ * Element ceilings.
+ *
+ * ── THE DAB CEILING IS THE WHOLE ARGUMENT ABOUT WHAT A PLATE IS ──────────────
+ *
+ * A crown in this world is 48,000 marks. Drawing it dab for dab is the etching; drawing its
+ * seven lobe outlines is the diagram, and the diagram is what the first plate shipped. So the
+ * ceiling has to be high enough that a crown reads as a stipple rather than as a shape.
+ *
+ * ── THE FULL CROWN FITS, SO THE FULL CROWN IS DRAWN ─────────────────────────
+ * Measured on the landmark, 3/4, outline — every dab against the same sheet at four ceilings:
+ *
+ *     ceiling   grain   elements   SVG
+ *     60,000    1        46,893    4.75 MB   ← every mark the crown has
+ *     30,000    2        24,002    2.53 MB
+ *     18,000    3        16,371    1.79 MB
+ *      9,000    6         8,743    1.04 MB
+ *
+ * Against the yardstick this project already has: the FIELD print's `fine` is 261,435 objects
+ * and 11.10 MB, which `DECISIONS` calls past where Illustrator stays comfortable; its `medium`
+ * is 116,290 and 4.94 MB and is the one that document tells you to reach for. A full-grain
+ * plate is 46,893 objects — **less than half of medium, and a fifth of its object count.** It
+ * opens and it edits. There is no case for subsampling a single tree.
+ *
+ * So the ceiling is the crown's own size and the landmark is drawn mark for mark.
+ *
+ * ── AND WHEN IT DOES ENGAGE, IT IS A GRAIN AND NOT A TRUNCATION ─────────────
+ * It still engages: `grove` reaches past one tree and can carry several crowns plus the
+ * understory. `within(…, 'even')` keeps every nth mark across the WHOLE set, so what comes out
+ * is the same picture at a coarser grain rather than its near half — which is what a
+ * draughtsman does when a mass is too dense to draw mark for mark. The stride is REPORTED, in
+ * the sheet's `<desc>` and in the returned print, because a drawing that quietly left two
+ * thirds of a tree out is a drawing lying about what it measured.
+ */
+const BUDGET = { balls: 900, tubes: 1600, dabs: 48000 } as const
 
 /* ══ PROJECTION ══════════════════════════════════════════════════════════════ */
 
@@ -257,12 +306,7 @@ function ellipse(pen: Pen, cx: number, cy: number, rx: number, ry: number, fille
   )
 }
 
-function line(pen: Pen, x1: number, y1: number, x2: number, y2: number, width: number): void {
-  pen.out.push(
-    `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"` +
-      ` stroke="${pen.ink}" stroke-width="${n(pen.unit * width)}"/>`,
-  )
-}
+// `line()` lived here and drew exactly one thing: the lobe crosshairs. It went with them.
 
 /**
  * Hatch a mass, in the mass's OWN frame.
@@ -345,34 +389,225 @@ function hatchLimb(
   }
 }
 
-/** A tapered limb as its own silhouette: two edges and two ends, closed. */
-function limb(
-  pen: Pen,
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-  r0: number,
-  r1: number,
-  filled: boolean,
-): void {
-  const dx = bx - ax
-  const dy = by - ay
+/* ══ THE SWEPT ARMATURE ══════════════════════════════════════════════════════ */
+
+/**
+ * ── WHY THIS SECTION EXISTS ──────────────────────────────────────────────────
+ *
+ * The first plate drew every limb as the straight line between its two ends, and the review
+ * that found it is the right one: *v1 draws the tree, v2 draws a diagram.* The cause was one
+ * level down in `harvest.ts` — the bow lives in a vertex attribute and the instance matrix
+ * describes the chord — but the consequence was here, and so is the fix.
+ *
+ * **A limb is a curve and it is drawn as a curve.** No straight-line proxy, no two-segment
+ * hinge, no "close enough at this size". The centreline is sampled off the same expression the
+ * GPU bends the geometry with, and the result is fitted to cubics so what lands in Illustrator
+ * is a smooth editable path rather than a polyline pretending to be one.
+ */
+
+/** How many stations a limb's curve is sampled at before it is fitted. Nine is comfortably
+ *  past the point where the fitted cubic stops moving — the bow is one low-frequency hump
+ *  plus a half-amplitude second octave, not an arbitrary spline. */
+const STATIONS = 9
+
+/** A sampled station: where the centreline is on the sheet, and how wide the limb is there. */
+interface Station {
+  readonly x: number
+  readonly y: number
+  readonly w: number
+}
+
+/**
+ * A limb's real centreline, projected — the ONE place the plate learns what shape a branch is.
+ *
+ * The half-width is taken unforeshortened, as the straight version took it: a limb
+ * foreshortened enough for the difference to show is a limb pointing at the eye, which is a
+ * dot either way.
+ */
+function sweep(
+  t: Tube,
+  cam: Camera,
+  focus: Focus,
+  toX: (v: number) => number,
+  toY: (v: number) => number,
+  fit: number,
+): Station[] {
+  const out: Station[] = []
+  for (let i = 0; i < STATIONS; i++) {
+    const f = i / (STATIONS - 1)
+    const [x, y, z] = limbAt(t, f)
+    out.push({
+      x: toX(projX(cam, focus, x, y, z)),
+      y: toY(projY(cam, focus, x, y, z)),
+      w: limbRadiusAt(t, f) * fit,
+    })
+  }
+  return out
+}
+
+/** The unit screen-space normal at station `i`, from its neighbours' chord. */
+function normalAt(p: readonly Station[], i: number): [number, number] {
+  const a = p[Math.max(0, i - 1)]
+  const b = p[Math.min(p.length - 1, i + 1)]
+  const dx = b.x - a.x
+  const dy = b.y - a.y
   const len = Math.hypot(dx, dy)
-  if (len < 1e-3) return
-  // Screen-space normal. The radii are taken unforeshortened: a limb foreshortened enough
-  // for the difference to show is a limb pointing at the eye, which is a dot either way.
-  const px = (-dy / len) * r0
-  const py = (dx / len) * r0
-  const qx = (-dy / len) * r1
-  const qy = (dx / len) * r1
-  const d =
-    `M ${n(ax + px)} ${n(ay + py)} L ${n(bx + qx)} ${n(by + qy)}` +
-    ` L ${n(bx - qx)} ${n(by - qy)} L ${n(ax - px)} ${n(ay - py)} Z`
+  if (len < 1e-6) return [0, 0]
+  return [-dy / len, dx / len]
+}
+
+/**
+ * A smooth cubic through a run of points — Catmull-Rom converted to Bézier.
+ *
+ * Chosen over `Q` or a raw polyline because of what happens to the file AFTER it is written:
+ * a plate is opened and edited, and a curve made of forty `L` commands is forty handles on
+ * something that should have four. The conversion is the standard one (tangents at a sixth of
+ * the neighbours' span) with the ends duplicated, so the path passes through every station.
+ */
+function through(pts: ReadonlyArray<readonly [number, number]>, moveTo = true): string {
+  if (pts.length < 2) return ''
+  let d = moveTo ? `M ${n(pts[0][0])} ${n(pts[0][1])}` : `L ${n(pts[0][0])} ${n(pts[0][1])}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]
+    const p1 = pts[i]
+    const p2 = pts[i + 1]
+    const p3 = pts[Math.min(pts.length - 1, i + 2)]
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6
+    const c1y = p1[1] + (p2[1] - p0[1]) / 6
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6
+    const c2y = p2[1] - (p3[1] - p1[1]) / 6
+    d += ` C ${n(c1x)} ${n(c1y)} ${n(c2x)} ${n(c2y)} ${n(p2[0])} ${n(p2[1])}`
+  }
+  return d
+}
+
+/**
+ * A bowed, tapered limb as its own silhouette — ONE closed path, two swept edges, two curved
+ * ends.
+ *
+ * Up one edge and back down the other, so the limb is a single element a pen draws without
+ * lifting and an editor selects in one click.
+ *
+ * ── THE ENDS ARE ARCS, AND THE FIRST VERSION'S STRAIGHT ONES WERE THE TELL ───
+ * A limb's base is not an end. It is where the wood leaves its parent, and closing it with a
+ * straight line draws a BAR ACROSS THE PARENT — which is what the first pass put at every
+ * fork: a branch that reads as a tube stuck onto a trunk rather than as a limb grown out of
+ * one. At the scale a bole is drawn it was the loudest thing on the sheet.
+ *
+ * So both ends close with the SAME shallow arc the rings are drawn with, bulging away along
+ * the limb's own axis. A cylinder cut across is an ellipse and the visible half of it is that
+ * arc; at a fork it reads as the ring at the joint, which is exactly what a woodcut shows
+ * there. Same curvature as `limbRings` on purpose — an end cap that curved differently from
+ * the rings beside it would read as a different object.
+ */
+function limbPath(pen: Pen, p: readonly Station[], filled: boolean): void {
+  if (p.length < 2) return
+  const near: Array<readonly [number, number]> = []
+  const far: Array<readonly [number, number]> = []
+  for (let i = 0; i < p.length; i++) {
+    const [nx, ny] = normalAt(p, i)
+    near.push([p[i].x + nx * p[i].w, p[i].y + ny * p[i].w])
+    far.push([p[i].x - nx * p[i].w, p[i].y - ny * p[i].w])
+  }
+  far.reverse()
+
+  /** The control point for an end cap: pushed along the axis, away from the limb's body. */
+  const cap = (sign: number): string => {
+    const j = sign > 0 ? p.length - 1 : 0
+    const k = sign > 0 ? p.length - 2 : 1
+    const dx = p[j].x - p[k].x
+    const dy = p[j].y - p[k].y
+    const len = Math.hypot(dx, dy) || 1
+    const b = p[j].w * RING.bulge * 2
+    return `${n(p[j].x + (dx / len) * b)} ${n(p[j].y + (dy / len) * b)}`
+  }
+
+  const farTail = through(far, false)
+  const edges =
+    `${through(near)}` +
+    ` Q ${cap(1)} ${n(far[0][0])} ${n(far[0][1])}` +
+    ` ${farTail.slice(farTail.indexOf(' C') + 1)}`
+
+  const width = n(pen.unit * PEN.limb)
+  if (filled) {
+    // ── THE OCCLUDER, and it carries no ink ──
+    //
+    // Closed back over the base so it is a region the paper fill can occupy, because
+    // painter's order is how this drawing hides what is behind it. Stroked with nothing.
+    pen.out.push(`<path d="${edges} Z" fill="${pen.paper}" stroke="none"/>`)
+  }
+  /**
+   * ── THE STROKE, AND ITS BASE IS LEFT OPEN ────────────────────────────────
+   *
+   * A limb's base is NOT an end. It is where the wood leaves its parent, and a line drawn
+   * across it is a bar laid over the trunk — which is exactly what the first two passes put
+   * at every fork: a branch that reads as a tube stuck on rather than a limb grown out. At
+   * bole scale it was the loudest thing on the sheet.
+   *
+   * So the pen runs up one edge, round the tip, and back down the other — and stops. The two
+   * edges simply arrive at the parent and end there, which is how a woodcut draws a fork and
+   * what makes the wood continuous across it.
+   *
+   * TWO ELEMENTS PER LIMB rather than one, and it is the right two: a region and a stroke are
+   * different jobs, a plotter would run them with different pens, and an editor selecting
+   * "the branch outline" gets the outline rather than a filled blob. 121 limbs is 242 paths
+   * against fifteen thousand dots — the count is not where a plate's weight is.
+   */
   pen.out.push(
-    `<path d="${d}" fill="${filled ? pen.paper : 'none'}" stroke="${pen.ink}"` +
-      ` stroke-width="${n(pen.unit * PEN.limb)}" stroke-linejoin="round"/>`,
+    `<path d="${edges}" fill="none" stroke="${pen.ink}"` +
+      ` stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`,
   )
+}
+
+/**
+ * THE RINGS — v1's ringed segments, which are what let a bole read as bent rather than as a
+ * tapering outline that happens to be curved.
+ *
+ * A ring on a cylinder seen from the side is an ellipse, and the part of it a pen draws is the
+ * near half: one shallow arc across the limb, bulging toward the viewer. Drawn as a quadratic
+ * with the control point pushed along the local TANGENT, so the bulge follows the limb's
+ * direction and every ring on a bending bole leans with it — which is the whole reason the
+ * rings say anything a silhouette does not.
+ *
+ * Spacing is by ARC LENGTH rather than by station, so a long bole gets many and a short twig
+ * gets none, and a limb keeps the same ring pitch however it is foreshortened.
+ */
+function limbRings(pen: Pen, p: readonly Station[], floorPitch: number): void {
+  if (p.length < 2 || floorPitch <= 0) return
+  // Cumulative screen arc length, so rings land at an even pitch along the drawn curve.
+  const at: number[] = [0]
+  for (let i = 1; i < p.length; i++) at.push(at[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y))
+  const total = at[at.length - 1]
+  // ONCE PER DIAMETER, or the sheet's own pitch, whichever is coarser — see `RING`.
+  const mean = p.reduce((s, q) => s + q.w, 0) / p.length
+  const pitch = Math.max(floorPitch, mean * 2 * RING.perWidth)
+  if (total < pitch * 1.5) return
+  const width = pen.unit * PEN.fine
+  const rings = Math.min(RING_MAX, Math.floor(total / pitch))
+  for (let k = 1; k <= rings; k++) {
+    const want = (total * k) / (rings + 1)
+    let i = 1
+    while (i < at.length - 1 && at[i] < want) i++
+    const span = at[i] - at[i - 1] || 1
+    const f = (want - at[i - 1]) / span
+    const cx = p[i - 1].x + (p[i].x - p[i - 1].x) * f
+    const cy = p[i - 1].y + (p[i].y - p[i - 1].y) * f
+    const w = p[i - 1].w + (p[i].w - p[i - 1].w) * f
+    if (w < width * 1.5) continue
+    const tx = (p[i].x - p[i - 1].x) / span
+    const ty = (p[i].y - p[i - 1].y) / span
+    const nx = -ty
+    const ny = tx
+    // Across the limb, bulging BACK along the axis by a fraction of the width — the near half
+    // of the ring, which is the half that is not hidden by the bole itself.
+    const bulge = w * RING_BULGE
+    pen.out.push(
+      `<path d="M ${n(cx - nx * w)} ${n(cy - ny * w)}` +
+        ` Q ${n(cx - tx * bulge * 2)} ${n(cy - ty * bulge * 2)}` +
+        ` ${n(cx + nx * w)} ${n(cy + ny * w)}"` +
+        ` fill="none" stroke="${pen.ink}" stroke-width="${n(width)}"/>`,
+    )
+  }
 }
 
 /* ══ THE PLATE ═══════════════════════════════════════════════════════════════ */
@@ -403,19 +638,40 @@ export async function plate(
   //   bloom  — the understory marks in one flower patch, and nothing else.
   //   grove
   //   whole  — every crown as a mass, the landmark's included.
-  const wantsMasses = options.subject !== 'bloom'
-  const massSource: readonly Ball[] =
-    options.subject === 'grand' ? h.balls : [...h.balls, ...h.grandLobes]
+  //
+  // ── A CROWN IS DRAWN AS ITS MARKS WHEREVER ITS MARKS CAN BE SEEN ───────────
+  //
+  // Which is every framing but `whole`. The lobe envelope is a SCAFFOLD — the ellipsoid the
+  // dabs were placed inside — and an outline of it is a drawing of the intention rather than
+  // of the tree (LAWS §7, and the review that opened this lane in three words: *diagram, not
+  // etching*). At sixty metres the masses come back, because thirty-four thousand marks a tile
+  // is a grey rectangle and a draughtsman drawing a distant wood draws its shape.
+  const wantsMasses = options.subject === 'whole'
+  const massSource: readonly Ball[] = [...h.balls, ...h.grandLobes]
   const dabSource: readonly Dab[] =
-    options.subject === 'bloom' ? h.dabs : options.subject === 'grand' ? h.grandDabs : []
+    options.subject === 'bloom'
+      ? h.dabs
+      : options.subject === 'grand'
+        ? h.grandDabs
+        : options.subject === 'grove'
+          ? [...h.crownDabs, ...h.dabs]
+          : []
 
   const balls = wantsMasses
     ? within<Ball>(massSource, focus, (b) => [b.x, b.y, b.z], cam, BUDGET.balls)
     : []
-  const tubes = wantsMasses
-    ? within<Tube>(h.tubes, focus, (t) => [(t.ax + t.bx) / 2, (t.ay + t.by) / 2, (t.az + t.bz) / 2], cam, BUDGET.tubes)
-    : []
+  // The armature is drawn at every framing except the bloom study, which is a crouch over the
+  // ground and contains no wood.
+  const tubes =
+    options.subject === 'bloom'
+      ? []
+      : within<Tube>(h.tubes, focus, (t) => [(t.ax + t.bx) / 2, (t.ay + t.by) / 2, (t.az + t.bz) / 2], cam, BUDGET.tubes)
+  const inFocus = dabSource.filter(
+    (d) => flat(d.x, d.z, focus.x, focus.z) <= focus.radius * 1.25,
+  ).length
   const dabs = within<Dab>(dabSource, focus, (d) => [d.x, d.y, d.z], cam, BUDGET.dabs, 'even')
+  /** 1 means every mark was drawn. Higher is the grain, and it is stated rather than hidden. */
+  const grain = dabs.length > 0 ? Math.max(1, Math.round(inFocus / dabs.length)) : 1
 
   // ── how big it is, in world units, before it is fitted ──
   let minX = Infinity
@@ -431,9 +687,15 @@ export async function plate(
     if (sy + pad > maxY) maxY = sy + pad
   }
   for (const b of balls) see(b.x, b.y, b.z, Math.max(b.r, b.h))
+  // ALONG THE CURVE, not across the chord. A bowed limb reaches furthest at its belly, which
+  // is the one point neither endpoint knows about — sizing the sheet to the ends alone crops
+  // the drawing exactly where the bow is most visible.
   for (const t of tubes) {
-    see(t.ax, t.ay, t.az, t.r0)
-    see(t.bx, t.by, t.bz, t.r1)
+    for (let i = 0; i < STATIONS; i++) {
+      const f = i / (STATIONS - 1)
+      const [x, y, z] = limbAt(t, f)
+      see(x, y, z, limbRadiusAt(t, f))
+    }
   }
   for (const d of dabs) see(d.x, d.y, d.z, Math.max(d.r, d.h))
   // A bloom study is framed on the PATCH, not on the handful of stems standing in it. The
@@ -481,12 +743,16 @@ export async function plate(
     strokes.push({
       d: depth(cam, focus, (t.ax + t.bx) / 2, (t.ay + t.by) / 2, (t.az + t.bz) / 2),
       draw: () => {
-        const ax = toX(projX(cam, focus, t.ax, t.ay, t.az))
-        const ay = toY(projY(cam, focus, t.ax, t.ay, t.az))
-        const bx = toX(projX(cam, focus, t.bx, t.by, t.bz))
-        const by = toY(projY(cam, focus, t.bx, t.by, t.bz))
-        limb(pen, ax, ay, bx, by, t.r0 * fit, t.r1 * fit, filled)
-        if (options.contour === 'hatched') hatchLimb(pen, ax, ay, bx, by, t.r0 * fit, t.r1 * fit)
+        const p = sweep(t, cam, focus, toX, toY, fit)
+        limbPath(pen, p, filled)
+        // THE RINGS ARE NOT A CONTOUR MODE. v1 shows them on every plate, and they are what
+        // makes a bole read as bent — an outline that curves is a shape, and a ring that
+        // leans is a solid turning in space. So they are drawn always, and `hatched` adds
+        // bark shading on top of them rather than instead of them.
+        limbRings(pen, p, pen.unit * RING.pitch)
+        if (options.contour === 'hatched') {
+          hatchLimb(pen, p[0].x, p[0].y, p[p.length - 1].x, p[p.length - 1].y, t.r0 * fit, t.r1 * fit)
+        }
       },
     })
   }
@@ -501,27 +767,48 @@ export async function plate(
         const ry = vertical(b.r, b.h)
         ellipse(pen, bx, by, rx, ry, filled)
         if (options.contour === 'hatched') hatch(pen, bx, by, rx, ry)
-        if (options.contour === 'construction') {
-          // The lobe's own centre and axis — what the crown was built around, which is the
-          // one thing the finished mass hides and a construction drawing is for.
-          const tick = Math.min(rx, ry) * 0.35
-          line(pen, bx - tick, by, bx + tick, by, PEN.construction)
-          line(pen, bx, by - tick, bx, by + tick, PEN.construction)
-        }
+        // ── THE CROSSHAIRS ARE GONE (2026-08-18) ──────────────────────────────
+        //
+        // They marked each lobe's centre and axis, and the argument for them was that a
+        // construction drawing shows what the mass was built around. The argument against
+        // them is Calvin's, and it is better: a crosshair is a REGISTRATION MARK, it is the
+        // most diagram-like thing a sheet can carry, and it was being drawn on top of the
+        // very scaffold this lane stopped drawing. Nothing replaces them — the working this
+        // drawing shows is now the armature, which is a real object.
       },
     })
   }
 
+  /**
+   * ── A CANOPY IS THOUSANDS OF SMALL DOTS ──────────────────────────────────
+   *
+   * One element per dab, and the element is a CIRCLE rather than the squashed-and-hatched
+   * ellipse the masses get. Two reasons, and the second is the one that shows:
+   *
+   *   · A crown dab is a few centimetres. At any sheet size that is under a millimetre, where
+   *     an ellipse's eccentricity is invisible and its extra numbers are not — `<circle>` is
+   *     three attributes against four and it is what an etcher's dot actually is.
+   *   · Hatching a mark that is one pen-width across produces one run through the middle of
+   *     it, which is a dot with a line through it. So the foliage is never hatched: a
+   *     botanical study SHADES the wood and STIPPLES the leaves, and the stipple is the dots
+   *     themselves being dense where the crown is dense.
+   *
+   * Filled with paper, so a near dab still erases what is behind it and the crown reads as a
+   * mass with depth in it rather than as a transparent cloud.
+   */
+  const dabWidth = n(imageW * PEN.fine)
   for (const dab of dabs) {
-    const rx = dab.r * fit
-    if (rx < 0.4) continue
+    const rr = dab.r * fit
+    if (rr < 0.25) continue
     strokes.push({
       d: depth(cam, focus, dab.x, dab.y, dab.z),
       draw: () => {
         const dx = toX(projX(cam, focus, dab.x, dab.y, dab.z))
         const dy = toY(projY(cam, focus, dab.x, dab.y, dab.z))
-        ellipse(pen, dx, dy, rx, vertical(dab.r, dab.h), filled)
-        if (options.contour === 'hatched') hatch(pen, dx, dy, rx, vertical(dab.r, dab.h))
+        pen.out.push(
+          `<circle cx="${n(dx)}" cy="${n(dy)}" r="${n(rr)}"` +
+            ` fill="${filled ? pen.paper : 'none'}" stroke="${pen.ink}" stroke-width="${dabWidth}"/>`,
+        )
       },
     })
   }
@@ -543,11 +830,38 @@ export async function plate(
     }
   }
 
+  /**
+   * WHAT THE SHEET COST, counted rather than estimated.
+   *
+   * `elements` is every drawn thing — one per stroke, one per dot, exactly as asked — and it
+   * is what decides whether a file opens comfortably. Reported on the print AND in `<desc>`,
+   * because the grain is a decision about fidelity and a decision nobody can see is one
+   * nobody can argue with.
+   */
+  const svg = document_(pen, imageW, imageH, provenance, options, fit, {
+    elements: pen.out.length,
+    dabs: dabs.length,
+    dabsInFocus: inFocus,
+    grain,
+    limbs: tubes.length,
+  })
+
   return {
-    blob: toSvg(document_(pen, imageW, imageH, provenance, options, fit)),
+    blob: toSvg(svg),
     filename: filenameFor(provenance, `plate-${options.subject}-${options.contour}`, 'svg'),
     scale: 1,
+    plate: { elements: pen.out.length, dabs: dabs.length, dabsInFocus: inFocus, grain, limbs: tubes.length, bytes: svg.length },
   }
+}
+
+/** What a plate drew, for a caller that wants to say so. See `BUDGET.dabs`. */
+export interface PlateWeight {
+  readonly elements: number
+  readonly dabs: number
+  readonly dabsInFocus: number
+  /** 1 = every mark drawn. n = one mark in n, evenly across the whole crown. */
+  readonly grain: number
+  readonly limbs: number
 }
 
 /**
@@ -591,6 +905,7 @@ function document_(
   provenance: Provenance,
   options: PlateOptions,
   fit: number,
+  weight: PlateWeight,
 ): string {
   // One clock reading for the whole document: the bar and the `<desc>` are the same sentence,
   // and a print pulled across midnight should not disagree with itself.
@@ -624,7 +939,12 @@ function document_(
         `</g>`
       : ''
 
-  const study = `${options.subject} · ${options.view.replace('three-quarter', '3/4')} · ${options.contour}`
+  // THE GRAIN IS ON THE DOCUMENT, not only in a return value. A plate that subsampled a
+  // crown and did not say so is a measured drawing making an unmeasured claim.
+  const drawn =
+    `${weight.elements} elements · ${weight.limbs} limbs · ${weight.dabs} marks` +
+    (weight.grain > 1 ? ` at 1-in-${weight.grain} grain of ${weight.dabsInFocus}` : ' (every mark)')
+  const study = `${options.subject} · ${options.view.replace('three-quarter', '3/4')} · ${options.contour} · ${drawn}`
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${imageW}" height="${height}"` +

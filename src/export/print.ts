@@ -17,6 +17,16 @@ export interface Print {
   readonly blob: Blob
   readonly filename: string
   readonly scale: number
+  /** What a PLATE drew, when it was one. Absent on the raster prints, which have no elements
+   *  to count and no grain to declare. See `plate.ts`'s `BUDGET.dabs`. */
+  readonly plate?: {
+    readonly elements: number
+    readonly dabs: number
+    readonly dabsInFocus: number
+    readonly grain: number
+    readonly limbs: number
+    readonly bytes: number
+  }
 }
 
 /** A canvas as PNG bytes. `toBlob` rather than `toDataURL`: a 6,000-pixel still is 40 MB of

@@ -3059,3 +3059,87 @@ rule rather than a lucky one.
 The channel exists if a future lane wants it: `showNotes` / the `#notes` line already speaks to
 a visitor after a tend, for nine seconds, and currently says only *"the gardener's X was
 adjusted to fit this world."*
+
+---
+
+## 2026-08-18 · THE PLATE DRAWS THE TREE — a chord is not a limb
+
+Calvin, v1's Figma plate beside v2's shipped SVG: **v2 draws a diagram.** Circle-per-lobe with a
+crosshair, ellipse outlines, straight trunk lines. v1 draws curved swept branches, a canopy of
+thousands of small dots, a trunk in ringed segments that show the bend.
+
+The verdict was about the picture and the cause was two modules down, which is the part worth
+keeping.
+
+### A bow that lives in a vertex attribute is a bow the exporter cannot see
+
+Nothing in this world is straight. Every limb is bowed, and the bow is applied **in the vertex
+stage** from a per-instance attribute — `marks.ts` adds `vec3(bow.x, 0, bow.y) · bellyAt(axis)`
+to the already-instanced position. The instance MATRIX therefore describes the chord, and
+`harvest.ts` read the matrix and nothing else.
+
+So the plate was drawing, faithfully and from the real numbers, **the one line a limb never
+occupies except at its two endpoints.** Measured: over a metre off, on the landmark's own bole.
+
+And it was reading them from the wrong mesh besides. `limbShadow` is the shadow proxy and it
+reduces each limb to two straight segments hinged at its own bow — a fine silhouette at shadow
+scale and a drawing of a hinge. `flora.trunks` is the cloud that is actually on screen, one
+instance per limb, and it carries the attribute. Same discipline as the file has always had
+(*read, never re-derive*), one mesh over.
+
+**The general shape: a renderer that computes geometry on the GPU has geometry the CPU never
+holds.** Every "read what is drawn" exporter has this hazard, and it does not announce itself —
+the numbers are all real, the drawing is self-consistent, and it is a picture of something that
+is not there. It took a person comparing two sheets to see it.
+
+### Where the arithmetic went, and why it moved
+
+`src/export/bow.ts`, which imports nothing — the same rule `schema.ts`, `validation.ts`,
+`share.ts` and `floor.ts` follow. `harvest.ts` reads instanced meshes through `three/webgpu` and
+`plate.ts` writes SVG, so neither can be reached by `node --test`; the geometry deciding what
+shape a branch is would have had no test at all. It has six now, and the one that matters says
+**the centreline is not the chord.**
+
+The expression exists in three places — a TSL graph, a world-builder, an SVG writer — and there
+is no home all three could import. What is NOT duplicated is the constant: `TRUNK_BOW_S_OCTAVE`
+is a parameter, defined once in `config.ts`.
+
+### The crown is its marks, and the lobes were the intention
+
+A crown is a stipple of dabs placed inside a lobe envelope. The envelope is the SCAFFOLD, and
+drawing it is reporting the intention rather than the object — [LAWS §7](LAWS.md)'s standing
+complaint, which `harvest.ts` already made in writing about `grandLobes` and which the plate
+then went and did anyway at every framing. Masses survive only at `whole`, where thirty-four
+thousand marks a tile is a grey rectangle and a draughtsman drawing a distant wood draws its
+shape.
+
+**The crosshairs are gone.** The argument for them was that a construction drawing shows what
+the mass was built around. The argument against is better: a crosshair is a registration mark,
+it is the most diagram-like thing a sheet can carry, and it was being drawn on top of the very
+scaffold this lane stopped drawing. Nothing replaces them — the working this drawing shows is
+now the armature, which is a real object.
+
+### Two things the sheet taught back
+
+**Ring pitch is per-diameter, not per-sheet.** Fixed in sheet units, the same close bands land
+on a two-metre bole and a twig, and the twigs read as caterpillars.
+
+**A limb's base cap is not stroked, because a base is not an end.** It is where wood leaves its
+parent, and a line across it is a bar laid over the trunk. Two passes shipped that and every
+fork read as a tube stuck on rather than a limb grown out. It costs a second element per limb —
+a paper-filled occluder carrying no ink, and the open stroke — and that is the right two: a
+region and a stroke are different jobs, a plotter runs them with different pens, and an editor
+selecting "the branch outline" should get an outline rather than a filled blob.
+
+### No grain on one tree, and the number that decided it
+
+A full-grain landmark is 46,893 objects and 4.64 MB. The FIELD print's `medium` — the one this
+document already tells you to reach for — is 116,290 objects and 4.94 MB. So the plate is under
+medium's bytes at a fifth of its object count, and subsampling a single tree would have been
+degrading a drawing to solve a problem it did not have.
+
+The grain stays for framings that reach past one tree (`grove` draws 38,231 of 114,691 at
+1-in-3), it is an EVEN stride rather than a near-half truncation, and it is stated in the
+sheet's `<desc>` and on the returned `Print`. **A drawing that quietly left two thirds of a tree
+out is a drawing lying about what it measured**, and this export's whole claim is that it is
+measured.

@@ -3495,3 +3495,89 @@ it, by subtracting the four length-prefixed strings that follow `align()`.
 facts"*. Correcting it is a byte of the frozen artifact, so it costs a prompt version bump and
 a full corpus re-record — for a count the model never uses, since the field guide below it is
 the actual list. It goes in the next version that has another reason to move.
+
+---
+
+## §22 · THE PLATE REWORK — the drawing stops being a diagram (2026-08-18)
+
+Calvin's verdict, v1's Figma plate against v2's shipped SVG, side by side: *v1 draws the tree,
+v2 draws a diagram.* Named precisely — v2 was drawing **construction geometry**: a circle per
+crown lobe with a crosshair through it, ellipse outlines, straight trunk lines. v1 draws curved
+swept branches, a canopy of thousands of small dot marks, and a trunk in ringed segments that
+show the bend.
+
+### The cause was one module below the symptom
+
+**Not one limb in this world is straight.** Every one is a bowed cylinder, and the bow is
+applied in the VERTEX STAGE from a per-instance attribute — `aMarkSize.zw`, written by
+`setBow`. `harvest.ts` read the instance MATRIX and nothing else, and the matrix describes the
+CHORD. So the plate was drawing the one line a limb never occupies except at its two endpoints.
+
+Worse, it was reading them from `flora.limbShadow`, the shadow proxy, which reduces each limb
+to **two straight segments hinged at its own bow** — fine for a silhouette at shadow scale, and
+a drawing of a hinge.
+
+**Measured on the landmark's trunk:** the belly stands over a metre off the chord.
+`tests/export.test.ts` now pins it, along with the second octave's asymmetry — with
+`TRUNK_BOW_S_OCTAVE = 0` the curve peaks at the midpoint; at this world's 0.6 it peaks at 0.35
+and the far half counter-curves, which is the difference between a bent tube and a grown branch.
+
+### What changed
+
+| | before | after |
+|---|---|---|
+| limb source | `limbShadow` (2 straight segments) | `flora.trunks` / `grand.trunk` — the clouds actually drawn |
+| limb geometry | chord, as a 4-point quad | **swept centreline**, 9 stations fitted to cubics |
+| crown | 7 lobe ellipses + crosshairs | **every dab, as a circle** |
+| trunk | outline only | outline + **rings along the arc** |
+| landmark elements | 4,705 | **46,893** |
+| ellipses / dots | 4,579 ellipses | **45,783 dots**, 0 ellipses |
+| `<text>` | 0 | 0 |
+
+Two smaller decisions the sheet made for itself, both visible before they were fixed:
+
+- **Ring pitch is per-diameter, not per-sheet.** A pitch fixed in sheet units put the same close
+  bands on a two-metre bole and on a twig, and the twigs came out as caterpillars. A woodcut
+  rings a thing about once per diameter.
+- **A limb's base cap is not stroked.** A base is not an end — it is where wood leaves its
+  parent — and closing it with a line draws a bar across the trunk. Two passes shipped that:
+  every fork read as a tube stuck on. The pen now runs up one edge, round the tip, back down the
+  other, and stops. This costs a second element per limb (a paper-filled occluder carrying no
+  ink, plus the open stroke), which is 242 paths against 45,783 dots.
+
+### The weight, measured, and why there is no grain on a single tree
+
+Every dab against the same sheet at four ceilings — landmark, 3/4, outline:
+
+| ceiling | grain | elements | SVG |
+|---|---|---|---|
+| 60,000 | **1 — every mark** | 46,893 | **4.75 MB** |
+| 30,000 | 2 | 24,002 | 2.53 MB |
+| 18,000 | 3 | 16,371 | 1.79 MB |
+| 9,000 | 6 | 8,743 | 1.04 MB |
+
+Against this project's own yardstick — the FIELD print, whose `fine` is 261,435 objects and
+11.10 MB and which [DECISIONS](DECISIONS.md) calls past where Illustrator stays comfortable, and
+whose `medium` is 116,290 and 4.94 MB and is the one that document tells you to reach for — a
+**full-grain plate is 46,893 objects and 4.64 MB: under medium's bytes and a fifth of its
+object count.** So the ceiling is the crown's own size and the landmark is drawn mark for mark.
+There was no case for subsampling one tree.
+
+**The grain still exists and still engages**, at framings that reach past one tree: `grove`
+carries 114,691 marks in focus and draws 38,231 of them at **1-in-3**. It is an EVEN stride
+across the whole set — the same picture at a coarser grain, not its near half — and it is
+stated in the sheet's `<desc>` and returned on the `Print`, because a drawing that quietly left
+two thirds of a tree out is a drawing lying about what it measured.
+
+### Gates
+
+`npm test` **204/204** (six new, pinning the curve) · `tsc` clean · `node tools/prints.mjs`
+green: `plate-grand-outline` 4.64 MB / 46,895 objects / **0 `<text>`**, and no print carries
+text except the timestamp bar's one line. The scale bar stays, unlabelled, as §13's review left it.
+
+### Still open
+
+**The v1 plate is not in this repo.** The comparison that opened this lane was Calvin's Figma
+export against the shipped SVG, and the sheet this lane owes — v1 beside new v2, same framing —
+has a v1 panel nobody here can fill. What exists is the before/after pair of v2 against itself.
+Drop the export in and the sheet composes unchanged.
