@@ -2,14 +2,14 @@
   "id": "mistier",
   "forWhat": "THE UNIFORM-ONLY REVISION. One field, and it is one the engine can transition with no tile rebuilt at all (TENDING.md §4.7). The tightest allowed set in the corpus.",
   "said": "Mistier.",
-  "base": "{\"schemaVersion\":1,\"id\":\"clipped-evening-parterre\",\"title\":\"A parterre at dusk, every hedge answering its opposite, the house lamps warm at your back\",\"note\":\"A formal garden in the evening. Clipped, ordered, symmetrical. Gravel paths and low hedges. Warm light from the house behind you.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.6},\"species\":{\"grass\":0.95,\"tufts\":1.1,\"trees\":0.6,\"blooms\":0.6},\"groves\":{\"character\":\"scattered\",\"scale\":1.1,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"s\",\"temperature\":\"warm-gold\"},{\"bearing\":\"n\",\"temperature\":\"pale-green\"}]}",
-  "promptVersion": "4.1",
+  "base": "{\"schemaVersion\":1,\"id\":\"the-clipped-parterre\",\"title\":\"A parterre garden at dusk, hedges squared and gravel pale between them, the house lamps warm at your back\",\"note\":\"A formal garden in the evening. Clipped, ordered, symmetrical. Gravel paths and low hedges. Warm light from the house behind you.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.6},\"species\":{\"grass\":0.7,\"tufts\":1.2,\"trees\":0.6,\"blooms\":0.6},\"groves\":{\"character\":\"scattered\",\"scale\":0.8,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold\",\"blooms\":\"occasional\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"s\",\"temperature\":\"warm-gold\"},{\"bearing\":\"n\",\"temperature\":\"pale-green\"}]}",
+  "promptVersion": "4.2",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-06T19:28:13.192Z",
+  "recordedAt": "2026-08-17T22:20:36.601Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Cdn3fY3ggHYfv1pULBDaQ",
+    "id": "msg_011Ce96i4FNFWyjNWk4h8Bxz",
     "type": "message",
     "role": "assistant",
     "content": [
@@ -22,18 +22,18 @@
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 391,
+      "input_tokens": 404,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 7128,
+      "cache_read_input_tokens": 7903,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 391,
+          "input_tokens": 404,
           "output_tokens": 44,
-          "cache_read_input_tokens": 7128,
+          "cache_read_input_tokens": 7903,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,

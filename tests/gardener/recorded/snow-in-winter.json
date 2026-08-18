@@ -2,24 +2,24 @@
   "id": "snow-in-winter",
   "forWhat": "a description asking for something the contract cannot express. The prompt says to take what IS expressible — cold — and put that in the eighteen, rather than refusing or inventing a field.",
   "prompt": "Deep snow in the dead of winter. Everything frozen over, white and still, with the sun long gone.",
-  "promptVersion": "4.1",
+  "promptVersion": "4.2",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-06T16:22:53.658Z",
+  "recordedAt": "2026-08-17T22:20:12.719Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CdmoXW4H7XjDjWjzpCmiT",
+    "id": "msg_011Ce96fbHL9LDaFfV1HhUXU",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "thinking",
         "thinking": "",
-        "signature": "CAISuQQKhwEIEBgCKkALudZR7ns99i0CFApLoSnX9qBNjc6bFe8BkoRu4HIuH9OCOKw/oqPEfj+idLezQlUaS8ZG99hyPeCteISTaUOMMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDNi3wKv4Og9yqq7lOxoM7ARfBxWUg0l6AhmNIjDFc43F5QfHqEIkauMtXtO3COKBlSycGoec2jKqrHSmKIlcOWvdNILQvsVgstTbVuAq3gLehOkzI04z5x1RTItrJu7IjykBBT72jobmyQZqFyhAgrAGtSQI4N9fQPGefYYE+OV1WXWn51DBxeARky92mImJJRI8T26AaELCHk8Jm9ch+ZcEm7rLlyVN4Pau4YT2IkvU8h/dJl9Yo9bmHYNmBVXl0DruXJyDP6v6q1s5mUSLxB6ilBNJVGWEyk9T3BqPO0iE0nQtpI9RmTGCmQNg2mxjP2jvP/Sx2rKmo8dsnHkKz0xRAUIkaKvTf5AFoUlCgyJTLwDdSNHyWzaxP1ygHxvFwBTFMRj8YjH0U/vT0uG4BXPIwSZRAZSe5or9/6dTWSz6LdlkMqxzcVf+3aDYD9Q+B39fyYVyr39ZKyeBnvS63CBFOvwwCOwkn8PlbKSDaT01Dv9LGO2gDg7AX6P0lws3v0T3QVNZ/mOK2Ixpp1Ly4cfUqDEjqhTSFPFgsqHFhs1D9AzVfFXKFcfadLpWwRgB"
+        "signature": "CAISqQcKhwEIEBgCKkD+wvLrRnvkC+oXd1yE0lAo6y20Y359Gff4LCVUmLClAuvBY70n3I0dC1s2WsWjW5h1TYthX93UsTmF1Eg+k57dMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDN59UE2nzvue3eTI7hoMLgDxAe0i/VjUcoRbIjBHNmnxD7RKHHCic0W2Qzde+8ByvFa4BUz55nmqQtOTBV5R4J4KHnGusOLR0cUkwcgqzgVsLFi4RCRMFu08yfraZfGJZJZq0R09JuAedIFJ1Frcm43qhkpknAY4Dckn6LmW89TY2q3DnTPhPVg9WE7VdzXoyAflLI/620DnPvE3ON+dxRSWYhLVu9YQycgVYF4el0ausTtHJqU08D3cMHyFalWjUE/d5B10N9EcFO9LYbwgfakAKejkEPh1AGDJIh+Fplk66oOV0VTos0vj2P47gaVCXNFc+Ti7HakyK83Xn5HqIJQEY7AWkyGJt3tN62rSflXiytWbYoYQaFMCf40/KTPildg+v5H3ffmab6F/E7MNEmhy4T1ICvQNBnl/w1xxIQgmWDLXTUmRcRGXu7+GNGugOxETtigLYY2Aiw9Xmou+cS76ml7UpdRvL7xkmBmuaBBMcoxdhxIKZ08Kw/ZIn3ITRqICHSoFooC/HhX78DYjHsv6rM/X6f/d+cJeO4umzGJnshvlfSLNN9Fw6hFleCDXtQheMb8EQolk0GFTh3GWiowNXx6jqn8d3pfGTr2OFokeePMoDgIh9gPyuT0T2hSAQ4npED6v/GtZijA6gQ/LorHK1LJnbI0CPDPzG3n656IGKy7Fm3qtcde4mhqLtkuDqKwXNbHb/tPlkFpKP/SvsYPg3gVWlOCSuUE/IpNCauJCPaXx63lrGSIVvKXzI1/ofAoQnt1zVUy3VOmFL3viU8sd3R/6n7CPrq8GylehM0vuJXTfc7ekNaHmzhDjyGmqTZS4YlfTkJGKGl7JD5aAYgtiUl1jLSy53pYO0ycoY+ZVauVes7mTN3NYCXFhIiGEASQWf4VPDOv2y0J70GqKigkyi5pchjgx1bpItj86oTYss3PTKpDE559bXT1GmjL1Oh/Mjxy4VZnorM5wLS5r/cnJzF2clEEtaoB+9NURNzWyqxWIm67NxP7b+sn1iCfQ3myrqXMoSUHeoVkY5OdvyopwwsF8Yq/10qj3sMI7GAE="
       },
       {
         "type": "text",
-        "text": "{\"id\":\"deep-snow-dead-of-winter\",\"title\":\"A frozen white stillness under a moonlit sky, the sun long gone\",\"note\":\"Deep snow in the dead of winter. Everything frozen over, white and still, with the sun long gone.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.1},\"species\":{\"grass\":0.5,\"tufts\":0.35,\"trees\":0.5,\"blooms\":0.1},\"groves\":{\"character\":\"rare\",\"scale\":1.2,\"corridor\":false},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"misted\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}"
+        "text": "{\"id\":\"frozen-white-stillness\",\"title\":\"A sparse white field under deep winter, one cold lamp far off and nothing moving\",\"note\":\"Deep snow in the dead of winter. Everything frozen over, white and still, with the sun long gone.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.1},\"species\":{\"grass\":0.6,\"tufts\":0.4,\"trees\":0.3,\"blooms\":0.0},\"groves\":{\"character\":\"rare\",\"scale\":1.0,\"corridor\":false},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"bloomColour\":\"white\",\"blooms\":\"none\"},\"mood\":{\"air\":\"misted\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -28,7 +28,7 @@
     "usage": {
       "input_tokens": 66,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 8053,
+      "cache_read_input_tokens": 9082,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -36,8 +36,8 @@
       "iterations": [
         {
           "input_tokens": 66,
-          "output_tokens": 448,
-          "cache_read_input_tokens": 8053,
+          "output_tokens": 599,
+          "cache_read_input_tokens": 9082,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -46,9 +46,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 448,
+      "output_tokens": 599,
       "output_tokens_details": {
-        "thinking_tokens": 174
+        "thinking_tokens": 308
       },
       "service_tier": "standard",
       "inference_geo": "global"

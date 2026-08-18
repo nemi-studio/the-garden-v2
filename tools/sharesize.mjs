@@ -31,8 +31,26 @@ for (const [label, schema] of cases) {
   console.log(`  ${label.padEnd(44)} payload ${String(p.length).padStart(5)}  url ${String(url.length).padStart(5)}  decode ${back.ok ? 'ok' : 'FAIL'}`)
 }
 
-// The structural floor: what the eighteen leaves cost with every string empty.
+// The structural floor: what the nineteen leaves cost with every string empty.
 const naked = { ...bare, id: 'a', title: '' }
-console.log(`\n  the eighteen leaves alone (id "a", no title/note, seed "${SEED}")`)
-console.log(`    payload ${encodeGarden({ schema: naked, seed: SEED }).length} chars`)
-console.log(`    the packed fields themselves: 11 bytes\n`)
+const payload = encodeGarden({ schema: naked, seed: SEED })
+
+/**
+ * MEASURED, NOT TRANSCRIBED — and it is here because the transcribed version fossilised.
+ *
+ * This line read "11 bytes" from Phase 3B until 2026-08-18, through `palette.bloomColour`
+ * gaining three bits and `palette.register` gaining a fifth stop, because it was a literal
+ * somebody typed once. A number that describes the wire and does not read the wire is the
+ * same fact in two places, which is `FLORA_PER_TILE`'s lesson in a diagnostic.
+ *
+ * The fixed block is everything before `align()`; after it come four length-prefixed strings.
+ * So subtracting the strings from the payload MEASURES the block without knowing one field
+ * width — a prefix is one byte under 128 (`putString`), and `title`/`note` are empty here.
+ */
+const b64Bytes = (s) => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64').length
+const stringCost = 1 + 1 /* id "a" */ + 1 + 0 /* title "" */ + 1 + SEED.length
+const fixed = b64Bytes(payload) - stringCost
+
+console.log(`\n  the nineteen leaves alone (id "a", no title/note, seed "${SEED}")`)
+console.log(`    payload ${payload.length} chars`)
+console.log(`    the packed fields themselves: ${fixed} bytes  (measured, at ${naked.poles.length} poles)\n`)

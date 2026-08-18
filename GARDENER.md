@@ -22,8 +22,8 @@ tested claim rather than a hope, and §5 is how.
 
 ## 0 · The shape of the thing, in one paragraph
 
-**A garden is `(schema, seed)`.** Phase 3A made both small by construction — eighteen
-leaves, sixteen of them enums or bounded numbers, plus one string. So a garden does not
+**A garden is `(schema, seed)`.** Phase 3A made both small by construction — nineteen
+leaves, seventeen of them enums or bounded numbers, plus one string. So a garden does not
 need a row in a database; it fits in a URL. Which means **viewing a garden needs no server
 at all**: the bundle is static, the fragment carries the world, and `worldFor(schema, seed)`
 does the rest — a pure function, on any machine, at any time. (What that promises about
@@ -69,7 +69,7 @@ Three consequences worth stating as claims, because each of them is checkable:
    byte-identity — every gate this project has runs over gardens that no longer involve a
    network. §5.
 3. **The blast radius of the endpoint is one JSON document.** It cannot draw, allocate,
-   place, colour or time anything; it can only propose eighteen leaves that the validator
+   place, colour or time anything; it can only propose nineteen leaves that the validator
    then clamps. [LAWS §12](LAWS.md) already said no description may allocate; a model is
    just another description author.
 
@@ -184,17 +184,17 @@ keep up with it. `tests/link.test.ts` asserts the ordering at all three horizons
 the shape play actually has: a full gardener allowance of tends never reaches the mint cap,
 with room left over for a Copy link beside every sentence.
 
-The codec is [`src/world/share.ts`](src/world/share.ts): the eighteen leaves bit-packed
-(**11 bytes**), then four length-prefixed UTF-8 strings — `id`, `title`, `note`, `seed` —
+The codec is [`src/world/share.ts`](src/world/share.ts): the nineteen leaves bit-packed
+(**13 bytes** at three poles, twelve at one), then four length-prefixed UTF-8 strings — `id`, `title`, `note`, `seed` —
 then base64url with no padding. No compression. Three reasons, in order of weight:
 
 1. **Determinism.** `encode` must be a pure function of `(schema, seed)` on every machine
    forever. `CompressionStream` would satisfy the dependency rule (it is a platform API,
    not a package) but its output is not specified byte-for-byte, so "the same garden always
    yields the same link" would become a hope about zlib versions.
-2. **The schema is already the compression.** Sixteen of eighteen leaves are enums or
+2. **The schema is already the compression.** Seventeen of nineteen leaves are enums or
    bounded numbers. A general-purpose compressor over the JSON would do badly what the
-   contract already did well — 11 bytes is not a number a deflater improves on.
+   contract already did well — thirteen bytes is not a number a deflater improves on.
 3. **It is synchronous.** The boot path reads a link and builds a world; an `await` in
    there buys nothing and costs a state.
 
@@ -205,7 +205,7 @@ unworkable. It does not, by a wide margin, and here is the margin:
 
 | garden | payload | full URL |
 |---|---:|---:|
-| the eighteen leaves alone (id `a`, no title, no note) | 40 | 70 |
+| the nineteen leaves alone (id `a`, no title, no note) | 40 | 70 |
 | **authored, as shipped, with its note** | **284** | **314** |
 | authored, no note | 158 | 188 |
 | **a typical prose garden** (64-char title, 180-char note) | **378** | **408** |

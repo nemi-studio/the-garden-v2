@@ -35,9 +35,30 @@ export const GROVE_CHARACTER: readonly GroveCharacter[] = ['none', 'rare', 'scat
 export type Stature = 'tall' | 'towering' | 'immense'
 export const STATURE: readonly Stature[] = ['tall', 'towering', 'immense']
 
-/** Which four foliage hues are in the anchor table. */
-export type FoliageRegister = 'deep-green' | 'sage-warm' | 'teal-cool' | 'blue-green'
-export const FOLIAGE_REGISTER: readonly FoliageRegister[] = ['deep-green', 'sage-warm', 'teal-cool', 'blue-green']
+/**
+ * ── WHICH FOUR FOLIAGE HUES ARE IN THE ANCHOR TABLE ──────────────────────────
+ *
+ * The field a description reaches when it says what colour the growing things are, and the
+ * gardener has always found it: asked live for *"make the trees golden"*, *"the leaves should
+ * be copper and rust coloured"* and *"I want it to be autumn"*, it answered `palette.register`
+ * every time. What it could not do was land anywhere warm, because until `golden` the four
+ * stops spanned 112°–212° — four greens — and its warmest reading, `sage-warm`, moves the
+ * dominant anchor twenty degrees toward yellow-green and stops.
+ *
+ * That is a third failure mode worth naming beside LAWS §11's. A field can be WIRED and
+ * INERT; it can be wired, live and unreachable by prose; or it can be all three of those and
+ * still not answer, because the question is outside the table's range. Only asking it in a
+ * visitor's own words finds the last one — `tools/reach.mjs` reported this field reaching the
+ * world for the whole of Phase 3A onward, correctly, and a green garden went on being green.
+ */
+export type FoliageRegister = 'deep-green' | 'sage-warm' | 'teal-cool' | 'blue-green' | 'golden'
+export const FOLIAGE_REGISTER: readonly FoliageRegister[] = [
+  'deep-green',
+  'sage-warm',
+  'teal-cool',
+  'blue-green',
+  'golden',
+]
 
 /** Which three bloom hues are in the anchor table. */
 export type BloomAccent = 'gold-rose' | 'gold' | 'rose' | 'pale'
@@ -256,6 +277,32 @@ export const FOLIAGE_HUES: Readonly<Record<FoliageRegister, readonly [number, nu
   'teal-cool': [168, 148, 190, 204],
   /** The coldest register the clamp admits before foliage stops reading as foliage. */
   'blue-green': [186, 168, 200, 212],
+  /**
+   * THE WARM END, and the only stop in this table that is not a green.
+   *
+   * Gold, amber, a yellow-ochre that has not quite turned, and a russet — a family in the
+   * same sense `BLOOM_COLOUR`'s stops are, because a canopy that is exactly one number reads
+   * as printed. The spread is what makes it *turning* rather than *painted*.
+   *
+   * `golden` IS DARK OCHRE AND BRONZE, NOT POSTER GOLD, and that is the honest name for what
+   * this palette reaches at the warm end. The foliage clamp is unchanged and not negotiable
+   * (LAWS §9): sat 0.16–0.42, light 0.17–0.46, so the brightest leaf here is `#a79644` and
+   * the darkest is `#323024`. Same caveat `white` carries one table down — there is no
+   * unpigmented colour in this garden and there is no bright one either.
+   *
+   * IT COLOURS THE GROUND TOO. `GMARK_HUE_COMPRESS` puts ground marks in the foliage end of
+   * the table, so a `golden` garden's grass is straw. That is correct for the prose this stop
+   * exists to answer — nobody who asked for autumn wanted green grass under gold trees — and
+   * it is a limit worth stating: the register is the WORLD's foliage register, not a
+   * per-species field, exactly as `sage-warm` always was.
+   *
+   * THE WARM ANCHORS OVERLAP THE BLOOM ACCENT AND THAT IS SAFE. `gold`'s bloom triple is
+   * [108, 42, 28] and these four sit at 50/38/62/26, which is the collision the anchor table
+   * was made index-split to survive: membership is by POSITION, so a leaf at 38° gets the
+   * foliage floors and a petal at 42° gets the bloom floors, and the two separate by VALUE
+   * rather than by hue — which is how paleGreen 108 has always separated from the foliage.
+   */
+  golden: [50, 38, 62, 26],
 }
 
 export const BLOOM_HUES: Readonly<Record<BloomAccent, readonly [number, number, number]>> = {

@@ -2,14 +2,14 @@
   "id": "more-blooms",
   "forWhat": "THE CANONICAL MINIMAL DIFF. \"More blooms\" must not touch the trees. If one assertion in this file survives, it is this one.",
   "said": "More flowers.",
-  "base": "{\"schemaVersion\":1,\"id\":\"path-home-through-the-woods\",\"title\":\"A path home under the trees, and the gate lamp waiting at the end of it\",\"note\":\"A path leading home through the woods at the end of the day. You pass under the trees for a while and then you can see the lamp at the gate.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":0.9},\"species\":{\"grass\":0.9,\"tufts\":0.7,\"trees\":1.2,\"blooms\":0.5},\"groves\":{\"character\":\"wooded\",\"scale\":1.3,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}",
-  "promptVersion": "4.1",
+  "base": "{\"schemaVersion\":1,\"id\":\"path-home-through-the-woods\",\"title\":\"A wooded walk at last light, with the gate lamp waiting at the end of it\",\"note\":\"A path leading home through the woods at the end of the day. You pass under the trees for a while and then you can see the lamp at the gate.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":0.8},\"species\":{\"grass\":0.9,\"tufts\":0.7,\"trees\":1.2,\"blooms\":0.4},\"groves\":{\"character\":\"wooded\",\"scale\":1.4,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"sage-warm\",\"accent\":\"gold\",\"blooms\":\"occasional\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"dusky-rose\"}]}",
+  "promptVersion": "4.2",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-06T19:28:09.931Z",
+  "recordedAt": "2026-08-17T22:20:33.038Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Cdn3fGXJ1gtXkFDzstBmZ",
+    "id": "msg_011Ce96hZobNGQisG5LR6PTf",
     "type": "message",
     "role": "assistant",
     "content": [
@@ -22,21 +22,21 @@
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 360,
-      "cache_creation_input_tokens": 7128,
+      "input_tokens": 390,
+      "cache_creation_input_tokens": 7903,
       "cache_read_input_tokens": 0,
       "cache_creation": {
-        "ephemeral_5m_input_tokens": 7128,
+        "ephemeral_5m_input_tokens": 7903,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 360,
+          "input_tokens": 390,
           "output_tokens": 65,
           "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 7128,
+          "cache_creation_input_tokens": 7903,
           "cache_creation": {
-            "ephemeral_5m_input_tokens": 7128,
+            "ephemeral_5m_input_tokens": 7903,
             "ephemeral_1h_input_tokens": 0
           },
           "type": "message"

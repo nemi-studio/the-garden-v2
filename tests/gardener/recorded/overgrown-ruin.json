@@ -2,19 +2,24 @@
   "id": "overgrown-ruin",
   "forWhat": "wild and abandoned: lush cover, dense groves, a short region wavelength. The high-content end.",
   "prompt": "Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.",
-  "promptVersion": "4.1",
+  "promptVersion": "4.2",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-06T16:21:35.990Z",
+  "recordedAt": "2026-08-17T22:18:53.461Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CdmoRtbw8waaaXbTSSWCn",
+    "id": "msg_011Ce96a7cJdDACp6uLegPKL",
     "type": "message",
     "role": "assistant",
     "content": [
       {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAISjAQKhwEIEBgCKkBBZTVpZ9x32mfFkPAZh/T2d7HoblBYKNb8pN+8mELbNNvjl+4wK4WjFtVQJ6z6IKsg8KqDiQCMu7B0LkI833TJMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDESmmKYZaLTeubRyDBoMwW7/Cu8SuZUIAY7eIjCGGr0YRw5VnLK4b4kTIcoaWseWsX2gxsnmKhOQvasPL9cNxnWa4HAzplLxuDd7dwAqsQIx7YWOUrfmYdDpPw8cnAuLB/lBTsyorinED3N+QkHAZXGrTpcgSt/4HFkGVBUCH5Z4b3PExReTChI/aWXeRLoY5dxPTBJZOuaXJQzbqh3ejORAJtDmTAuzWwJfoypahYHG/Ls2MzDyXCSe8ZANhm1hNZ5Z4cmYyiLURCQNq0OeD/MzS0p/AdHYvDqlJdRUlXhAb1N+/uyy8BK/WqftRC56EwGiYLg7Ka38tzIRPA9yN6Sdku/wRxvCgdosU1eISCf8VSqW0yI5LET50fnv3l7kypcpZ8GjcfIAOCa0HtbAZKLm6ScL20KcPWBpc2guze5T9U689Adb3udji7k2kT4NM5djSdFCwSTDVV0ku7nbU9hkEGy2WaTu7Umw02iHDFJgkwmYkIBqa4LxhRbqeDuNmRgB"
+      },
+      {
         "type": "text",
-        "text": "{\"id\":\"thirty-years-untended\",\"title\":\"A garden that closed over itself, thirty summers deep in its own growth\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.4,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.7,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"rose\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"pale-green\"}]}"
+        "text": "{\"id\":\"thirty-years-untended\",\"title\":\"A garden gone under itself — thirty summers of tangle, and one lamp still burning somewhere past the thicket.\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.4,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.8,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"bloomColour\":\"dusty-pink\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -23,7 +28,7 @@
     "usage": {
       "input_tokens": 80,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 8053,
+      "cache_read_input_tokens": 9082,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -31,8 +36,8 @@
       "iterations": [
         {
           "input_tokens": 80,
-          "output_tokens": 304,
-          "cache_read_input_tokens": 8053,
+          "output_tokens": 433,
+          "cache_read_input_tokens": 9082,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -41,9 +46,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 304,
+      "output_tokens": 433,
       "output_tokens_details": {
-        "thinking_tokens": 0
+        "thinking_tokens": 117
       },
       "service_tier": "standard",
       "inference_geo": "global"

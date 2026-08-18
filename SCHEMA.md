@@ -161,9 +161,17 @@ use, so an immense tree is proportionally slimmer in the crown and thicker in th
 
 | field | type | stops | authored |
 |---|---|---|---|
-| `register` | enum | `deep-green` `sage-warm` `teal-cool` `blue-green` | `deep-green` |
+| `register` | enum | `deep-green` `sage-warm` `teal-cool` `blue-green` `golden` | `deep-green` |
 | `accent` | enum | `gold-rose` `gold` `rose` `pale` | `gold-rose` |
+| `bloomColour` | enum | `mixed` `white` `dusty-pink` `gold` `sage` | `mixed` |
 | `blooms` | enum | `none` `rare` `occasional` `frequent` `abundant` | `occasional` |
+
+`golden` is the one stop in `register` that is not a green, and it is the answer to prose about
+the colour of leaves — autumn, turning, coppery, russet. It is **dark ochre and bronze at this
+hour rather than bright gold**, because the clamp below is not negotiable, and it colours the
+GROUND with the crowns: `register` names the world's foliage register, not one species'. See
+[BASELINE-V2 §21](BASELINE-V2.md) for why it took a live visitor to find that the field every
+gate called healthy could not answer the sentence.
 
 The schema selects **which hues are in the anchor table and how much of the table they
 own**. It cannot touch `SAT_FLOOR`, `SAT_CEILING`, `LIGHT_FLOOR`, `LIGHT_CEILING` or any of

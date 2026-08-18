@@ -69,12 +69,39 @@
  */
 
 /**
+ * ── 4.2 · TWO THINGS LIVE TENDING FOUND, AND NEITHER WAS A BUG IN THE WIRING ──
+ *
+ * 1. **A GOLDEN GARDEN WAS UNREACHABLE, AND NOT BECAUSE THE GARDENER DID NOT KNOW WHERE TO
+ *    PUT IT.** Asked live for *"make the trees golden"*, *"the leaves should be copper and
+ *    rust coloured"* and *"I want it to be autumn"*, 4.1 answered `palette.register` every
+ *    time — the right field, on the first try, with no prompting. It had nowhere to go: the
+ *    four stops spanned 112°–212°, four greens, and its warmest reading moved the dominant
+ *    anchor twenty degrees toward yellow-green. `golden` is the fifth stop and the only one
+ *    in the table that is not a green.
+ *
+ *    The lesson is about instruments rather than about hues. `tools/reach.mjs` had reported
+ *    this field REACHING THE WORLD since Phase 3A, correctly and continuously, while a
+ *    visitor asking for gold got green — because a reach test sets a field and asks whether
+ *    the picture moves, and it cannot ask whether the stop a sentence WANTS is in the table.
+ *    *Wired ≠ reachable by prose* has a third term: **reachable ≠ in range.** Only asking the
+ *    live endpoint in a visitor's own words finds it.
+ *
+ * 2. **THE GREAT TREE WAS SURVIVING "REMOVE THE TREES" BY LUCK.** `species.trees` does not
+ *    reach the landmark — `garden.ts` resolves `grand.present` from `grandTree.present` and
+ *    nothing else — so an answer that zeroes the trees without naming that field leaves one
+ *    enormous tree in an empty meadow. Measured live on 4.1, eight removal sentences out of
+ *    eight named it anyway. That is the model's own reading and it was not taught, and an
+ *    8/8 that rests on nothing is the kind of number that is 7/8 on a Tuesday. The
+ *    `## grandTree` section now says it.
+ */
+
+/**
  * Bumped whenever a byte of `GARDENER_SYSTEM`, `RESPONSE_SCHEMA` or `PATCH_SCHEMA` changes.
  *
  * Every recorded fixture stores the version that produced it, so a corpus recorded against
  * an older prompt announces itself rather than quietly standing in for the current one.
  */
-export const GARDENER_PROMPT_VERSION = '4.1'
+export const GARDENER_PROMPT_VERSION = '4.2'
 
 /** The model this prompt was written for and recorded against. */
 export const GARDENER_MODEL = 'claude-opus-5'
@@ -221,13 +248,30 @@ does nothing.
   one texture, or an open or empty place.
 - "stature" — "tall" (18 m), "towering" (26 m) or "immense" (34 m).
 
+THE GREAT TREE IS A TREE. "trees" and "character" do not reach it — it stands or falls on
+"present" alone. So a description or a sentence asking for NO TREES, or for every tree to be
+taken away, is asking for this one too: set "present" to false as well as turning "trees"
+down. Leaving it behind gives someone a bare meadow with one enormous tree in it, which is
+not what anybody who said "remove the trees" was picturing. If they want it kept, they will
+say so — "just the big one", "leave the old tree" — and then it is the small trees that go.
+
 ## palette — colour
 
-- "register" — which four foliage hues the garden is in, one of:
+- "register" — WHAT COLOUR THE GROWING THINGS ARE. Use this one whenever the description says
+  anything about the colour of leaves, foliage, trees or grass. It is the only field that
+  can, and it colours the whole garden's greenery at once — the crowns, the bushes and the
+  ground alike. One of:
     "deep-green"  the ordinary deep greens and teals of a night garden
-    "sage-warm"   drier, warmer, yellower greens
+    "sage-warm"   drier, warmer, yellower greens — still green
     "teal-cool"   cold blue-greens
     "blue-green"  the coldest the garden goes before leaves stop reading as leaves
+    "golden"      NOT A GREEN. Gold, amber, ochre and russet — a garden that has turned.
+                  This is the one to reach for when the description says autumn, turning,
+                  golden, coppery, russet or bronze LEAVES. It is dark ochre and bronze at
+                  this hour rather than bright gold, and the grass goes with it: a golden
+                  garden's ground is straw. Do not use it for warmth, evening or welcome in
+                  general — those are "sage-warm" with an "ember" sky. Use it when the
+                  description is about the COLOUR OF THE LEAVES.
 
 - "accent" — the warm END of the whole palette: which hues the garden's accents carry, one of:
     "gold-rose"  warm gold and dusky rose
@@ -533,7 +577,7 @@ export const RESPONSE_SCHEMA = {
       additionalProperties: false,
       required: ['register', 'accent', 'blooms', 'bloomColour'],
       properties: {
-        register: { type: 'string', enum: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green'] },
+        register: { type: 'string', enum: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden'] },
         accent: { type: 'string', enum: ['gold-rose', 'gold', 'rose', 'pale'] },
         bloomColour: { type: 'string', enum: ['mixed', 'white', 'dusty-pink', 'gold', 'sage'] },
         blooms: { type: 'string', enum: ['none', 'rare', 'occasional', 'frequent', 'abundant'] },
@@ -710,7 +754,7 @@ export const PROMPT_STOPS = {
   cover: ['bare', 'sparse', 'meadow', 'lush'],
   groveCharacter: ['none', 'rare', 'scattered', 'wooded', 'dense'],
   stature: ['tall', 'towering', 'immense'],
-  foliageRegister: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green'],
+  foliageRegister: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden'],
   bloomAccent: ['gold-rose', 'gold', 'rose', 'pale'],
   bloomFrequency: ['none', 'rare', 'occasional', 'frequent', 'abundant'],
   airRegister: ['clear', 'settled', 'hazy', 'misted'],

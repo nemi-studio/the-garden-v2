@@ -2,38 +2,38 @@
   "id": "great-tree",
   "forWhat": "the landmark ARRIVING in a world that had none — the one revision that adds an object rather than changing an acceptance, and therefore the one the transition has to grow rather than fade in.",
   "said": "There should be one enormous old tree, right in the middle of it.",
-  "base": "{\"schemaVersion\":1,\"id\":\"the-long-empty-plain\",\"title\":\"An endless plain under heavy air, with one far light to walk toward\",\"note\":\"An enormous empty plain that goes on and on. One light somewhere far away. Heavy air, nothing close by.\",\"ground\":{\"cover\":\"bare\",\"regionScale\":1.2},\"species\":{\"grass\":0.95,\"tufts\":0.35,\"trees\":0,\"blooms\":0},\"groves\":{\"character\":\"none\",\"scale\":1,\"corridor\":false},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"teal-cool\",\"accent\":\"pale\",\"blooms\":\"none\"},\"mood\":{\"air\":\"misted\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"cold-blue\"}]}",
-  "promptVersion": "4.1",
+  "base": "{\"schemaVersion\":1,\"id\":\"the-long-empty-plain\",\"title\":\"An enormous plain going on and on, one far light in heavy air\",\"note\":\"An enormous empty plain that goes on and on. One light somewhere far away. Heavy air, nothing close by.\",\"ground\":{\"cover\":\"bare\",\"regionScale\":1.2},\"species\":{\"grass\":0.95,\"tufts\":0.3,\"trees\":0,\"blooms\":0},\"groves\":{\"character\":\"none\",\"scale\":1,\"corridor\":false},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"teal-cool\",\"accent\":\"pale\",\"blooms\":\"none\",\"bloomColour\":\"sage\"},\"mood\":{\"air\":\"misted\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"cold-blue\"}]}",
+  "promptVersion": "4.2",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-06T19:28:37.710Z",
+  "recordedAt": "2026-08-17T22:21:01.978Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Cdn3hJ8LHfWAsBKJx5ogq",
+    "id": "msg_011Ce96jtFAVXj9q3YMyaoWJ",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"changes\":[{\"field\":\"grandTree.present\",\"value\":\"true\"},{\"field\":\"grandTree.stature\",\"value\":\"immense\"},{\"field\":\"note\",\"value\":\"There should be one enormous old tree, right in the middle of it.\"},{\"field\":\"title\",\"value\":\"An endless plain under heavy air, one immense old tree, one far light\"}]}"
+        "text": "{\"changes\":[{\"field\":\"grandTree.present\",\"value\":\"true\"},{\"field\":\"grandTree.stature\",\"value\":\"immense\"},{\"field\":\"note\",\"value\":\"There should be one enormous old tree, right in the middle of it.\"},{\"field\":\"title\",\"value\":\"An enormous plain going on and on, one immense old tree at its centre\"}]}"
       }
     ],
     "stop_reason": "end_turn",
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 357,
+      "input_tokens": 366,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 7128,
+      "cache_read_input_tokens": 7903,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 357,
+          "input_tokens": 366,
           "output_tokens": 111,
-          "cache_read_input_tokens": 7128,
+          "cache_read_input_tokens": 7903,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,

@@ -171,6 +171,25 @@ export const TENDS: readonly TendPrompt[] = [
     mayChange: ['palette.register', 'palette.accent', 'palette.blooms', 'species.blooms', 'species.grass'],
   },
   {
+    id: 'turning',
+    base: { garden: 'moonlit-orchard' },
+    forWhat:
+      'THE STOP THAT WAS ADDED BECAUSE A VISITOR COULD NOT REACH IT. `palette.register` was always the right field for a sentence about the colour of leaves and the gardener always found it; until `golden` there was nowhere warm in the table to land, so "make the trees golden" returned a slightly yellower green. This is the end-to-end proof that the fifth stop is reachable BY PROSE and not merely by a reach test — and it is a tend rather than a description because that is the gesture the finding came from: somebody standing in a garden, asking it to turn.',
+    said: 'Let the leaves turn — I want it to be autumn.',
+    mustChange: ['palette.register'],
+    /**
+     * The sky and the air are here because autumn is a reading of the whole evening and not
+     * only of the leaves, and because the live answer to the same sentence on the entry garden
+     * moved both. `palette.accent` likewise: the model's instinct is to warm the accent when it
+     * warms the register, and the prompt's own test — *could you say which words moved it* —
+     * passes on "autumn".
+     *
+     * `species.*` and `groves.*` are NOT here, and that is the assertion. A sentence about the
+     * colour of leaves must not thin the trees.
+     */
+    mayChange: ['palette.register', 'palette.accent', 'palette.blooms', 'palette.bloomColour', 'mood.air', 'mood.sky'],
+  },
+  {
     id: 'nothing-to-do',
     base: { garden: 'the-great-tree' },
     forWhat:

@@ -2955,3 +2955,107 @@ A swept file does not fail anything. `e9938f1` was green: it carried working tes
 working harness, just not its own. The instrument that catches this is reading `git status`
 before staging and recognising which files are yours, which is a habit rather than a gate —
 so the rule has to be cheap enough to keep without one.
+
+---
+
+## 2026-08-18 · REACHABLE IS NOT IN RANGE — the `golden` register, and the landmark's luck
+
+Two reports from Calvin tending the live garden. One was a real hole and the other was a real
+mechanism wearing a false report, and telling them apart took an instrument this project did
+not have a name for: **asking the deployed endpoint in a visitor's own words.**
+
+### The lesson, first, because it generalises past both
+
+[LAWS §11](LAWS.md) says a value being right is not evidence of it being wired to anything, and
+`tools/reach.mjs` exists to answer that. It has a term after it now.
+
+> A field can be **wired and inert**. It can be wired, live, and **not reachable by prose**. Or
+> it can be all of those and still not answer, because **the value the sentence wants is not in
+> the table.**
+
+`reach.mjs` cannot see the third case, and not by oversight — it sets a field and asks whether
+the picture moved, so it has no way to ask whether the stop a sentence *wants* exists. It had
+been passing `palette.register` continuously since Phase 3A while a visitor asking for gold
+leaves got green. The only instrument that finds this is a sentence somebody would actually
+type, put through the live endpoint, and read for what it did NOT reach.
+
+### Why a stop, and not a new field
+
+The obvious shape was a `palette.foliageColour` family enum with `mixed` = today, parallel to
+`bloomColour`. It is the wrong shape here and the live evidence is what says so: asked for
+golden trees, autumn, and copper leaves, prompt 4.1 answered `palette.register` **every time,
+unaided.** The gardener's instinct was already correct and already on the existing field. A
+second field answering the same question would have given it two doors to the same room, cost
+3 bits in the codec against 1, and left `register` as the one it reaches by habit and the new
+one as the one that works.
+
+So: one stop appended. `golden`, `[50, 38, 62, 26]` — gold, amber, an ochre that has not quite
+turned, a russet. A family rather than a number, for the reason `BLOOM_COLOUR`'s stops are
+families: a canopy that is exactly one hue reads as printed, and the spread is what makes it
+*turning* rather than *painted*.
+
+### Three things about it that are limits rather than choices
+
+**It is dark ochre and bronze, not poster gold.** The foliage clamp is untouched
+([LAWS §9](LAWS.md)) — sat 0.16–0.42, light 0.17–0.46 — so the brightest leaf is `#a79644` and
+the darkest `#323024`. Same shape of caveat `white` carries one table down: there is no
+unpigmented colour in this garden and there is no bright one either. The alternative was
+widening the clamp for one stop, which is the clamp not being a contract.
+
+**It colours the ground with the crowns.** `GMARK_HUE_COMPRESS` puts ground marks in the
+foliage end of the anchor table, so a `golden` garden's grass is straw. That is the right
+reading of the prose this stop exists for — nobody asking for autumn wanted green grass under
+gold trees — but the general fact is worth stating plainly: **`register` is the world's foliage
+register, not a per-species field**, exactly as `sage-warm` always was. A visitor who wants gold
+crowns over green grass cannot have it, and the field that would give it to them is a much
+larger change than this one.
+
+**Its anchors overlap the bloom accent, and that is safe by construction.** `gold`'s bloom
+triple is `[108, 42, 28]` against these four at 50/38/62/26. This is exactly the collision the
+anchor table was made index-split to survive — membership is by POSITION, so a leaf at 38° takes
+the foliage floors and a petal at 42° takes the bloom floors, and the two separate by VALUE
+rather than by hue. Phase 3A's comment anticipated "a warm foliage register" by name; this is
+the first one.
+
+### The wire
+
+`palette.register` went from 2 bits to 3. The stop is APPENDED, so every saved index is
+unchanged and only the width moved — and `SHARE_VERSION` stays 1 for the reason it did when
+`bloomColour` made the same move in `56ed6f1`: nothing has been handed out that this build has
+to keep decoding. **The first link that outlives a layout change is the one that bumps it.**
+The aligned payload does not grow: 100 bits → 101, both 13 bytes.
+
+### The landmark, and why the report was false and the fix was still right
+
+*"Remove all trees leaves the grand tree"* does not reproduce. Nothing in the code holds the
+landmark — the floor never forces `grandTree.present`, `composesTheEntry` short-circuits without
+one, `film.ts` falls back to an orbit, two fixtures already run `present: false` — and live on
+4.1, **eight removal sentences out of eight took it with them**, with the picture following
+(flora 905,651 → 9,878, trunks 469 → 0). The settle takes about four seconds, which is the most
+likely thing a report of *"it stayed"* was looking at.
+
+**The mechanism underneath was still worth closing.** `species.trees` does not reach the
+landmark at all: `garden.ts` resolves `grand.present` from `grandTree.present` and nothing else.
+So an answer that empties the trees without naming that one field leaves one enormous tree in a
+bare meadow — and 8/8 was the model's own reading of a prompt that never asked for it. An 8/8
+resting on nothing is a 7/8 on a Tuesday, so `## grandTree` now says it.
+
+**Taught with its exception in the same breath**, because a rule that only fires one way
+overfires. The control is live and it holds: *"take away the small trees but leave the old
+one"* → `species.trees: 0`, `groves: none`, and **`grandTree` untouched.** Likewise on the
+colour side: *"warmer — this should feel like coming home"* still answers `sage-warm`, not gold,
+because the guide line says `golden` is for prose about the COLOUR OF LEAVES and not about
+warmth.
+
+### What was NOT built, and why it would have been a lie
+
+The original brief for the second finding was: keep the landmark permanent, and have the
+gardener's reply acknowledge that the old tree stays. There is no such acknowledgement to write.
+The tree does not stay, so a garden that said it did would be a UI stating something false about
+its own world — which is a worse failure than the one it was covering. The evidence went in
+[BASELINE-V2 §21](BASELINE-V2.md) instead, and the prompt got the line that makes 8/8 a taught
+rule rather than a lucky one.
+
+The channel exists if a future lane wants it: `showNotes` / the `#notes` line already speaks to
+a visitor after a tend, for nine seconds, and currently says only *"the gardener's X was
+adjusted to fit this world."*

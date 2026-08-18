@@ -20,9 +20,11 @@
  *      (it is a platform API, not a package) but it is asynchronous and its output is not
  *      specified byte-for-byte across implementations — so "the same garden always yields
  *      the same link" would become a hope about zlib versions rather than a property.
- *   2. THE SCHEMA IS ALREADY THE COMPRESSION. Sixteen of eighteen leaves are enums or
- *      bounded numbers. Packed as bits they are **11 bytes**. A general-purpose compressor
- *      run over the JSON would be doing badly what the contract already did well.
+ *   2. THE SCHEMA IS ALREADY THE COMPRESSION. Seventeen of nineteen leaves are enums or
+ *      bounded numbers. Packed as bits they are **13 bytes** at three poles, twelve at one —
+ *      measured by `tools/sharesize.mjs`, which computes it rather than repeating it. A
+ *      general-purpose compressor run over the JSON would be doing badly what the contract
+ *      already did well.
  *   3. DETERMINISM IS THE POINT. `encode` is a pure function of `(schema, seed)` — same
  *      garden, same link, on every machine, forever. That is the same standard LAWS §1
  *      holds the world to, applied to the world's name.
@@ -339,7 +341,12 @@ export function encodeGarden(g: Garden): string {
   w.put(s.grandTree.present ? 1 : 0, 1)
   w.put(idx(STATURE, s.grandTree.stature, 'grandTree.stature'), 2)
 
-  w.put(idx(FOLIAGE_REGISTER, s.palette.register, 'palette.register'), 2)
+  // THREE BITS, not two. `golden` is the fifth foliage register and a two-bit field cannot
+  // name it — so this is a WIRE LAYOUT CHANGE, the same one `palette.bloomColour` made when
+  // it was added, and it moves every link by a bit. `SHARE_VERSION` still reads 1 for the
+  // reason it did then: nothing has been handed out that this build has to keep decoding.
+  // The first link that outlives a layout change is the one that bumps it.
+  w.put(idx(FOLIAGE_REGISTER, s.palette.register, 'palette.register'), 3)
   w.put(idx(BLOOM_ACCENT, s.palette.accent, 'palette.accent'), 2)
   w.put(idx(BLOOM_FREQUENCY, s.palette.blooms, 'palette.blooms'), 3)
   w.put(idx(BLOOM_COLOUR, s.palette.bloomColour, 'palette.bloomColour'), 3)
@@ -407,7 +414,7 @@ export function decodeGarden(text: string): DecodeResult {
     const corridor = r.get(1) === 1
     const present = r.get(1) === 1
     const stature = at(STATURE, r.get(2), 'grandTree.stature')
-    const register = at(FOLIAGE_REGISTER, r.get(2), 'palette.register')
+    const register = at(FOLIAGE_REGISTER, r.get(3), 'palette.register')
     const accent = at(BLOOM_ACCENT, r.get(2), 'palette.accent')
     const bloomFreq = at(BLOOM_FREQUENCY, r.get(3), 'palette.blooms')
     const bloomColour = at(BLOOM_COLOUR, r.get(3), 'palette.bloomColour')

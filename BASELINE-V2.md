@@ -3361,3 +3361,137 @@ the tail is where the flowers are. Nothing here is a gate — [LOOK.md](LOOK.md)
 these are directional targets and not thresholds — and nothing was changed on the strength of
 it. It is written down because a launch film is chosen from the most colourful frames a garden
 offers, which is precisely the tail this measurement is pointing at.
+
+---
+
+## §21 · WHAT LIVE TENDING FOUND — prompt `4.2`, the `golden` register (2026-08-18)
+
+Two visitor-facing reports from Calvin tending the live garden: *foliage colour does not
+change*, and *"remove all trees" leaves the grand tree*. Neither turned out to be the fault it
+looked like, and the instrument that separated them was **asking the deployed endpoint in a
+visitor's own words** — not `tools/reach.mjs`, which had been reporting both fields healthy
+throughout.
+
+### 1 · Golden trees — the field was right, the gardener was right, the TABLE was short
+
+`palette.register` has been prose-addressable since Phase 3A: in the GROW response schema, in
+the tend patch enum, taught in the prompt's field guide, bound both ways by
+`tests/gardener.test.ts`, and proven to move the picture by `tools/reach.mjs`. **The gardener
+found it unaided.** Live on prompt 4.1, entry garden, four sentences, four answers naming
+`palette.register`:
+
+| said | 4.1 answered |
+|---|---|
+| "make the trees golden" | `register → sage-warm`, `accent → gold` |
+| "I want it to be autumn — the leaves should be turning" | `sage-warm`, `gold`, + `hazy` / `ember` |
+| "the leaves should be copper and rust coloured" | `sage-warm`, `gold`, + `ember` |
+| GROW "a garden of golden trees at dusk" | `sage-warm`, `gold`, `bloomColour: gold` |
+
+`sage-warm` was the warmest stop the table had, and it is a green: it moves the dominant
+anchor from 148° to 128°, twenty degrees toward yellow-green, inside a clamp (sat 0.16–0.42,
+light 0.17–0.46) that keeps it matte and dark. Gold is ~42°, **86° outside the enum's warm
+end.** `accent: gold` does not rescue it either — the accent colours only bloom-anchored
+marks, and `CROWN_HUE_COMPRESS = 0.9` leaves a crown about 7% bloom anchors, so the model's
+second lever gilds a few flecks in a green canopy.
+
+**Measured, register-only change, `ground-detail`, entry garden, t=780:**
+
+| deep-green → | pixels moved |
+|---|---|
+| sage-warm | 24.95% |
+| teal-cool | 23.97% |
+| blue-green | 28.83% |
+| **golden** (new) | **38.70%** |
+
+A field can be WIRED AND INERT ([LAWS §11](LAWS.md)); it can be wired, live, and unreachable
+by prose; or it can be all of those and still not answer, because **the value the sentence
+wants is not in the table.** `reach.mjs` cannot see the third case by construction — it sets a
+field and asks whether the picture moved, and it has no way to ask whether the stop a sentence
+wants exists. That is the whole reason this finding arrived from a person standing in a garden
+rather than from a gate.
+
+### 2 · The grand tree was already leaving, and on nothing but the model's own judgement
+
+The report was that the landmark survives a removal. It does not, and nothing in the code was
+holding it: `applyGardenFloor` never forces `grandTree.present` (rule 3 raises *tufts*, and
+says trees are never forced), `composesTheEntry` short-circuits to true without a landmark,
+`film.ts`'s `grand` shot falls back to an orbit, and two shipped fixtures already run
+`present: false`.
+
+**Live on 4.1, entry garden, eight removal sentences — 8/8 set `grandTree.present: false`**,
+alongside `species.trees: 0`, `groves.character: none`, `groves.corridor: false`. The recorded
+corpus agreed (`take-the-trees`). And the picture followed: tending the entry garden with that
+answer and settling, **flora marks 905,651 → 9,878 and trunks 469 → 0**, the landmark alone
+accounting for 45,783 crown marks and 121 limb slots. The settle takes about four seconds
+(τ=0 → τ=4 walks 859,868 → 9,878 marks), which is the most likely thing a report of *"it
+stayed"* was looking at.
+
+**What was hardening-worthy is the mechanism underneath.** `species.trees` does not reach the
+landmark at all — `garden.ts` resolves `grand.present` from `grandTree.present` and nothing
+else — so any answer that empties the trees without naming that field leaves one enormous tree
+in a bare meadow. 8/8 was the model's own reading of a prompt that never asked for it, and an
+8/8 resting on nothing is a 7/8 on a Tuesday. The `## grandTree` section now says it, with the
+exception stated in the same breath.
+
+### What shipped
+
+`golden` is the fifth `FOLIAGE_REGISTER` stop and the only one in `FOLIAGE_HUES` that is not a
+green: `[50, 38, 62, 26]` — gold, amber, an ochre that has not quite turned, and a russet. It
+is **dark ochre and bronze, not poster gold**: the foliage clamp is untouched ([LAWS §9](LAWS.md))
+so the brightest leaf is `#a79644` and the darkest `#323024`, the same honest caveat `white`
+carries in `BLOOM_COLOUR`. It colours the ground with the crowns — `GMARK_HUE_COMPRESS` puts
+ground marks in the foliage end — so a golden garden's grass is straw, which is the reading the
+prose wanted and is stated in the prompt.
+
+`palette.register` moved from **2 bits to 3** in `share.ts`. The stop is APPENDED, so no saved
+index changes; `SHARE_VERSION` stays 1 for the reason it did when `bloomColour` made the same
+move, and the aligned payload does not grow (100 → 101 bits, both 13 bytes).
+
+### Gates, all green after the change
+
+| gate | result |
+|---|---|
+| `npm test` | **194/194** |
+| `tsc --noEmit` | clean |
+| `node tools/reach.mjs` | **20/20 fields reach**; `palette.register` 38.70% on `golden` |
+| `node tools/floor.mjs` | **13/13** prose gardens plant |
+| `node tools/gardens.mjs` | **91/91** — bit-identical across cold boots, link ≡ schema, blacks placed |
+| corpus re-record, live | 13 gardens + 14 tends against 4.2, `$0.175` for the tends |
+
+### The live re-ask — the only proof that matters here
+
+Same sentences, prompt 4.2, deployed endpoint, entry garden:
+
+- **4/4 foliage sentences reach `golden`**, and the tend moves palette fields and the two
+  prose lines and **nothing else** — a sentence about the colour of leaves does not thin the
+  trees.
+- **4/4 removals still take the landmark.**
+- **Three controls, to prove neither taught rule overfires:** *"warmer — this should feel like
+  coming home"* → `sage-warm`, not gold; *"greener"* → `sage-warm`, one step, still green;
+  *"take away the small trees but leave the old one"* → `species.trees: 0`, `groves: none`,
+  and **`grandTree` untouched.**
+
+### The thirteenth tend
+
+`turning` — *"Let the leaves turn — I want it to be autumn."* on `moonlit-orchard`. Added
+because a stop that no end-to-end gate boots is a stop nobody will notice breaking, and made a
+TEND rather than a description because a tend is the gesture the finding came from. Live answer:
+`palette.register: golden`, `palette.accent: gold`, two prose lines, nothing else.
+
+### Two fossils, found in passing and closed
+
+Both were the same defect: **a number that describes the wire and does not read the wire.**
+
+`tools/sharesize.mjs` printed *"the packed fields themselves: 11 bytes"* as a literal, and
+`share.ts` and `GARDENER.md` repeated it. It had been wrong since `palette.bloomColour` and was
+wrong before that. **Measured:** the fixed block is 101 bits — **13 bytes** aligned at three
+poles, 12 at one — and `sharesize.mjs` now computes it from the payload rather than repeating
+it, by subtracting the four length-prefixed strings that follow `align()`.
+
+`GARDENER.md` said *eighteen leaves, sixteen of them enums or bounded numbers*. It has been
+**nineteen and seventeen** since `bloomColour`.
+
+**One fossil was left standing, deliberately.** `GARDENER_SYSTEM` still opens with *"eighteen
+facts"*. Correcting it is a byte of the frozen artifact, so it costs a prompt version bump and
+a full corpus re-record — for a count the model never uses, since the field guide below it is
+the actual list. It goes in the next version that has another reason to move.

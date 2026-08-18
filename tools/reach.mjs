@@ -141,7 +141,20 @@ const PERTURBATIONS = [
   { field: 'groves.corridor', patch: (s) => ({ ...s, groves: { ...s.groves, corridor: false } }), shot: 'grove-walk' },
   { field: 'grandTree.present', patch: (s) => ({ ...s, grandTree: { ...s.grandTree, present: false } }), shot: 'under-canopy' },
   { field: 'grandTree.stature', patch: (s) => ({ ...s, grandTree: { ...s.grandTree, stature: 'tall' } }), shot: 'under-canopy' },
-  { field: 'palette.register', patch: (s) => ({ ...s, palette: { ...s.palette, register: 'blue-green' } }), shot: 'ground-detail' },
+  /**
+   * `golden` RATHER THAN `blue-green`, because the table's rule is *the biggest legal move
+   * that field has* and the fifth stop is now that move — the only one in `FOLIAGE_HUES` that
+   * is not a green.
+   *
+   * Read the swap for what it is NOT, though. This probe passed on `blue-green` continuously
+   * from Phase 3A while a visitor asking for gold leaves got a slightly yellower green, so
+   * nothing about pointing it at the new stop is what made the stop reachable. A reach test
+   * sets a field and asks whether the picture moves; it cannot ask whether the value a
+   * SENTENCE wants is in the table. That question is only answered by asking the live endpoint
+   * in a visitor's own words, and this file's header lesson has a third term now:
+   * wired ≠ reachable by prose, and reachable ≠ in range.
+   */
+  { field: 'palette.register', patch: (s) => ({ ...s, palette: { ...s.palette, register: 'golden' } }), shot: 'ground-detail' },
   /**
    * THE ACCENT FIELD NEEDS A FRAME WITH BLOOMS IN IT.
    *
