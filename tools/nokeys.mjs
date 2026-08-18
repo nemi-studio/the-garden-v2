@@ -84,6 +84,35 @@ const PATTERNS = [
       '    the model directly. The whole architecture of this lane is that it does not.',
   },
   {
+    name: 'gardener prompt in the client graph',
+    // TWO KINDS OF ALTERNATIVE, AND THE SECOND KIND IS THE ONE THAT WORKS.
+    //
+    // `GARDENER_SYSTEM` and `RESPONSE_SCHEMA` are IDENTIFIERS, and the build minifies
+    // identifiers away — an import of either is renamed to a single letter before it
+    // reaches `dist/`. They are kept because they cost nothing and would catch the string
+    // appearing as a literal, but on their own this pattern is blind. Measured: a client
+    // file importing `RESPONSE_SCHEMA` and using it shipped the whole field guide (+2 kB)
+    // and this gate stayed GREEN.
+    //
+    // So each half of the module gets a canary made of CONTENT, which minification cannot
+    // touch because it is data rather than a name:
+    //
+    //   · `You are the gardener`  — the first line of GARDENER_SYSTEM (+18 kB when it leaks)
+    //   · `lowercase hyphenated…` — a RESPONSE_SCHEMA field description
+    //   · `One entry per field…`  — the PATCH_SCHEMA `changes` description
+    //
+    // Both negative tests are in DECISIONS 2026-08-15. If a future edit reworders any of
+    // those three strings, this pattern goes quiet without failing — which is why the
+    // prose is quoted here rather than only referenced.
+    re: /You are the gardener|GARDENER_SYSTEM|RESPONSE_SCHEMA|lowercase hyphenated slug naming this garden|One entry per field this sentence changes/,
+    why:
+      'The gardener prompt reached the browser. `src/gardener/gardenerPrompt.ts` lives under\n' +
+      '    `src/`, so nothing structural keeps it out of the bundle — it stays out only because\n' +
+      '    no client module imports it, and that is a belief about the build rather than a fact\n' +
+      "    about the artifact. It is 720 lines of teaching text and the model's field guide;\n" +
+      '    the renderer needs the schema\'s NAMES and enum stops, and none of its prose.',
+  },
+  {
     name: 'server endpoint in the client graph',
     // Canaries: strings that exist ONLY in a server surface. Two surfaces now, and each
     // gets its own pair — a prose one from the file's header and a constant one — so that
