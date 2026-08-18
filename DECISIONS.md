@@ -3143,3 +3143,21 @@ The grain stays for framings that reach past one tree (`grove` draws 38,231 of 1
 sheet's `<desc>` and on the returned `Print`. **A drawing that quietly left two thirds of a tree
 out is a drawing lying about what it measured**, and this export's whole claim is that it is
 measured.
+
+### The comparison sheet was scoped and then not built (2026-08-18)
+
+The plate lane was to end with v1's plate beside the new v2's, same framing, and Calvin's eye as
+the gate. The sheet was never composed: v1's plate is a Figma export that does not live in this
+repo, and by the time that was established the judgement had been made — directly, against his
+own file, which is the comparison that opened the lane in the first place.
+
+Recorded rather than quietly dropped, because a deliverable that disappears without a line is a
+deliverable somebody re-derives later. **The gate was always the eye, and the sheet was a
+convenience for it.** What stands as evidence is the before/after pair of v2 against itself, the
+four-ceiling weight table, and a plate pulled live off the deployed bundle
+([BASELINE-V2 §22](BASELINE-V2.md)).
+
+Approved as delivered: **the grain-1 filled crown is the default, and there are no variants.**
+No subject-dependent grain, no "draft" contour, no toggle. If a framing needs a coarser grain it
+takes one because it reached past one tree and says so in its own `<desc>`, which is the only
+place that decision has ever been allowed to live.

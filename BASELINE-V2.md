@@ -3575,9 +3575,41 @@ two thirds of a tree out is a drawing lying about what it measured.
 green: `plate-grand-outline` 4.64 MB / 46,895 objects / **0 `<text>`**, and no print carries
 text except the timestamp bar's one line. The scale bar stays, unlabelled, as §13's review left it.
 
-### Still open
+### Verified on the deployed bundle, the way a visitor pulls one
 
-**The v1 plate is not in this repo.** The comparison that opened this lane was Calvin's Figma
-export against the shipped SVG, and the sheet this lane owes — v1 beside new v2, same framing —
-has a v1 panel nobody here can fill. What exists is the before/after pair of v2 against itself.
-Drop the export in and the sheet composes unchanged.
+Not through `import('/src/export/plate.ts')` — that is a dev-server path and proves nothing
+about what shipped. Through **garden.nemi.studio → the bar's menu → Export → the Plate
+section's own Download**, with the file caught off the download shelf:
+
+```
+file        …-plate-grand-outline-7u2b5f140d.svg
+<text>      0
+bytes       4.58 MB
+circles     45,239   crown marks, one element per dot
+ellipses    0        lobe outlines — zero is the rework
+paths       1,052    swept limbs (occluder + stroke) and rings
+cubics (C)  3,872    zero would mean straight-line limbs
+lines       3        the scale bar, and nothing else
+desc        grand · 3/4 · outline · 46292 elements · 121 limbs · 45239 marks (every mark)
+```
+
+`(every mark)` is the grain reporting itself at 1. The count is 45,239 against the 45,783
+measured locally because **production drew a fresh visit seed** (`7u2b5f140d`) — a different
+crown on a different piece of country, which is the entry path working. The two numbers should
+not match, and a lane that expected them to would have been measuring the wrong thing.
+
+Worth recording for the next session that deploys: `vercel inspect`'s `created` timestamps read
+hours stale immediately after a push, twice, in this session. **The artefact's own contents are
+the reliable proof that a deploy carries a commit** — 45,239 circles and zero ellipses cannot
+come from any build but this one.
+
+### Closed
+
+The lane owed one more thing at the point it was committed: a sheet with **v1's plate beside the
+new v2's, same framing**. It was never composed, and it is not owed. Calvin judged the reworked
+plate directly against his own v1 export — the same comparison that opened the lane, made the
+same way — and finalised. The grain-1 filled crown is the default and there are no variants.
+
+What exists as evidence here is the before/after pair of v2 against itself, the four-ceiling
+weight table above, and the live pull. The v1 panel was a convenience for a judgement that had
+already been made by eye, which is the gate this lane was always going to be settled by.
