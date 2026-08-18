@@ -75,6 +75,32 @@
     <div id="notes"></div>
     <div id="dev"></div>
     <div id="hud"></div>
+
+    <!--
+      VERCEL WEB ANALYTICS — page views and four events, cookieless.
+
+      The queue shim first, then the script, and both here rather than in the bundle for the
+      reason the entry chrome above is here: the shim must exist before anything can call
+      `va()`, including `src/analytics.ts` on the first line of boot. Vercel's script is
+      `defer`red and drains the queue when it arrives.
+
+      NO PACKAGE, deliberately — GARDENER.md §0.2 holds runtime deps to `three` alone, and
+      this is the path Vercel documents for plain HTML. See `src/analytics.ts` for what is
+      sent and, more to the point, what is not.
+
+      `/_vercel/insights/script.js` is served by the platform and exists only on a
+      deployment. Locally it 404s, `va()` queues into an array nobody drains, and nothing
+      anywhere waits on it — which is the correct local behaviour and not a fallback.
+    -->
+    <script>
+      window.va =
+        window.va ||
+        function () {
+          ;(window.vaq = window.vaq || []).push(arguments)
+        }
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

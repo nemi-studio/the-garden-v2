@@ -77,6 +77,7 @@ import { plate } from './export/plate.ts'
 import type { Provenance } from './export/sheet.ts'
 import { ENTRY_SCHEMA } from './world/schema'
 import type { Issue } from './world/validation'
+import { installAnalytics, track } from './analytics.ts'
 
 const params = new URLSearchParams(location.search)
 const harness = params.get('harness') === '1'
@@ -111,6 +112,11 @@ const dpr = dprParam ? Number(dprParam) : Math.min(window.devicePixelRatio || 1,
 const hashPayload = payloadFromHash(location.hash)
 const namedByQuery = params.has('fixture') || params.has('seed') || params.has('schema')
 const named = namedByQuery || (harness && hashPayload === null)
+
+// The page view's redaction hook, installed at module scope so it is in place before the
+// deferred analytics script can drain its queue and send one. A no-op under `?harness=1`,
+// and a no-op anywhere the script never arrives. See `analytics.ts`.
+installAnalytics()
 
 /** Build a `Selection` for a world that came from a link or from the gardener. The debug
  *  API and the HUD both read one, and there is no reason for them to learn that a garden
@@ -338,9 +344,33 @@ function tending(
     lastSaid = said
     // The garden may have been renamed by that sentence, and its name is the menu's header.
     renameMenu()
+
+    /**
+     * GROWN ONCE, TENDED AFTERWARDS — and the distinction is made here because it exists
+     * nowhere else.
+     *
+     * At the wire there is no grow: this is the only call site of `askGardener` and it
+     * always sends the current schema, so `api/garden.ts` takes its tend branch every time.
+     * The endpoint's `grow` path is Phase 3B's and no client reaches it any more.
+     *
+     * What a person does is still two different things, though, and the first one is the
+     * one worth counting: arriving in a world nobody walked and turning it into theirs.
+     * Every sentence after that is tending a garden they already have. So the FIRST
+     * successful sentence of a visit is `garden grown` and the rest are `tend` — a fact
+     * about the visit, held in the same module state `lastSaid` is, and never sent.
+     *
+     * Neither event carries a property. The count is the datum; what was said is not
+     * telemetry (`analytics.ts`).
+     */
+    track(grownThisVisit ? 'tend' : 'garden grown')
+    grownThisVisit = true
     return { ok: true }
   }
 }
+
+/** Whether this visit has already had a sentence land. See `track` above — it is the only
+ *  thing that tells `garden grown` from `tend`, and it never leaves the browser. */
+let grownThisVisit = false
 
 /**
  * THE LAST THING SAID TO THIS GARDEN — the prose that becomes a print's title.
@@ -510,6 +540,9 @@ async function copyLink(): Promise<void> {
 
   try {
     await navigator.clipboard.writeText(location.href)
+    // Counted where the clipboard SUCCEEDED, not where the button was pressed: a share is a
+    // link that left, and a refused clipboard is a link that did not.
+    track('share')
     toast({ text: 'Link copied. The whole garden travels in it.', tone: 'positive' })
   } catch {
     // Denied permission, or an insecure origin. The link is still in the address bar and
@@ -574,6 +607,7 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
     still: async (options) => {
       const print = await still(engine, provenance(), options)
       download(print)
+      track('export', { kind: 'still' })
       // The device's texture ceiling can refuse the multiplier that was chosen (see
       // `frame.ts`). Saying so is the difference between a smaller print and a wrong one.
       const asked = options.scale
@@ -584,10 +618,12 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
     },
     plate: async (options) => {
       download(await plate(engine, provenance(), options))
+      track('export', { kind: 'plate' })
       return null
     },
     field: async (options) => {
       download(await field(engine, provenance(), options))
+      track('export', { kind: 'field' })
       return null
     },
     /**
@@ -599,6 +635,7 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
     film: async (options) => {
       const made = await film(engine, provenance(), options)
       download(made)
+      track('export', { kind: 'film' })
       const size = `${(made.blob.size / 1024 / 1024).toFixed(1)} MB`
       return made.late > 0
         ? `Saved ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`

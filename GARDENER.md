@@ -140,10 +140,15 @@ change of a visit, and every tend after it — mints. The line moved from *shari
 What that costs, exactly, and what it buys:
 
 - **It is still not every visit.** A fresh visit to `/` stays `garden.nemi.studio` and sends
-  nothing. Arrive, look at a world nobody has walked, walk out of it — and no server ever
-  heard about it. That is a narrower door than the old text's "visiting, growing, tending"
-  list implied it was closing, because growing used to write the fragment into the bar and
-  now does not.
+  no garden. Arrive, look at a world nobody has walked, walk out of it — and no server was
+  told what you saw. That is a narrower door than the old text's "visiting, growing,
+  tending" list implied it was closing, because growing used to write the fragment into the
+  bar and now does not.
+
+  **This sentence used to say "sends nothing", and analytics made that false** (2026-08-18,
+  §1.1). A page view now goes out on every visit. It carries no garden, and the claim above
+  is about gardens — but "sends nothing" was a stronger promise than this project can keep
+  any more, and leaving it standing would have been the thing §1.0 exists to refuse.
 - **Opening a long link sends nothing either.** A `#g=…` visit is left exactly as it arrived.
   It becomes short when it is tended, which is when it becomes a garden that was changed.
 - **What is written is unchanged.** The payload and nothing beside it — no caller, no
@@ -183,6 +188,47 @@ a person who is still allowed to speak to their garden always has an address bar
 keep up with it. `tests/link.test.ts` asserts the ordering at all three horizons and asserts
 the shape play actually has: a full gardener allowance of tends never reaches the mint cap,
 with room left over for a Copy link beside every sentence.
+
+### 1.1 · The second exception, named — analytics (2026-08-18)
+
+**Every visit now sends a page view to Vercel Web Analytics.** §1.0 above was written when
+the only thing that ever left this application was a garden, and it said a fresh visit
+"sends nothing". That is no longer true, and the amendment is here rather than folded
+quietly into the sentence it contradicts.
+
+What it is, exactly:
+
+- **Cookieless, and that is the point rather than a detail.** No cookie is set and no
+  identifier is stored on the device. Vercel identifies a visitor by a hash of the incoming
+  request and discards it after 24 hours, which is why this needs no consent banner — and a
+  consent banner is a thing this world would have had to grow a modal for.
+- **No session replay, and no personal data.** Vercel records timestamp, path, referrer,
+  coarse geolocation, OS, browser and device type. It does not record a browsing session
+  across sites and there is nothing here to reconstruct one from.
+- **The garden is not in it.** [`src/analytics.ts`](src/analytics.ts) is the only door, and
+  what it will not send is the load-bearing half of the file: not the prose, not the schema,
+  not the payload, not the seed, not the `id` or `title`. A `#g=` fragment is not sent by a
+  browser at all and this does not start sending it.
+- **`/g/<id>` is redacted to `/g/[id]` before the page view leaves.** That URL names one
+  specific garden, and a log of which ids were opened and when is exactly the record this
+  section promises the store does not keep. Keeping it at an analytics endpoint instead of
+  in a Redis row would be keeping it somewhere else and calling it a different word.
+- **Four events, and none of them carries what was said.** `garden grown` (the first
+  sentence of a visit), `tend` (every one after it), `share` (a link that reached the
+  clipboard), and `export` with a `kind` of `still`, `plate`, `field` or `film`. The count
+  is the datum. **Custom events require a Pro plan**; on Hobby the code runs and Vercel
+  records page views only.
+- **`?harness=1` sends nothing at all.** Every gate in `tools/` drives that URL, and a
+  contact sheet is not a visitor.
+
+**No package.** `@vercel/analytics` is not installed — §0.2 holds runtime deps to `three`,
+and Vercel documents a package-free path for plain HTML: a queue shim and a `<script defer>`
+in `index.html`. Locally the script 404s, calls queue into an array nobody drains, and
+nothing waits on it.
+
+The honest one-line version, beside §1.0's:
+
+> **A garden you change is written down. A visit is counted. What you said is neither.**
 
 The codec is [`src/world/share.ts`](src/world/share.ts): the nineteen leaves bit-packed
 (**13 bytes** at three poles, twelve at one), then four length-prefixed UTF-8 strings — `id`, `title`, `note`, `seed` —

@@ -28,6 +28,7 @@ import { GARDENER_RAIL, MINT_RAIL } from '../src/rails.ts'
 import { decodeGarden, encodeGarden, shortIdFor } from '../src/world/share.ts'
 import { validateSchema } from '../src/world/validation.ts'
 import { addressFor, addressReady, gardenFromHash, isShortLinkPath, writeAddress } from '../src/entry.ts'
+import { redact } from '../src/analytics.ts'
 
 const FIXED_NOW = 1_700_000_000_000
 const STORE = { url: 'https://store.invalid', token: 'tok-not-a-real-token' }
@@ -776,4 +777,33 @@ test('a short-link path is replaced, never appended to', () => {
   assert.equal(addressFor(payload, null, { pathname: '/g/oldid00000', search: '' }), `/#g=${payload}`)
   // A query string survives both — the harness and `?dev=1` live there.
   assert.equal(addressFor(payload, 'newid00000', { pathname: '/', search: '?dev=1' }), '/g/newid00000?dev=1')
+})
+
+// ── analytics · the page view carries no garden ───────────────────────────────
+
+/**
+ * `/g/<id>` NAMES ONE SPECIFIC GARDEN, and GARDENER.md §1.0 promises the store keeps no
+ * record of which ids were opened and when — "no caller, no timestamp, no sentence, no
+ * referrer". A page view carrying the real path would be that record, kept somewhere else
+ * and called a different word, which is why `redact` is a pure function with a test rather
+ * than a regular expression inlined into a callback nobody reads.
+ */
+test('a short-link page view is redacted to /g/[id], and ordinary paths are left alone', () => {
+  assert.equal(redact('/g/m3y3npn0gk'), '/g/[id]')
+  assert.equal(redact('/g/m3y3npn0gk/'), '/g/[id]')
+  assert.equal(redact('/g/' + 'a'.repeat(26)), '/g/[id]')
+  // Not a short link, and not this function's business to invent a shape for.
+  assert.equal(redact('/'), '/')
+  assert.equal(redact('/about'), '/about')
+  assert.equal(redact('/g/a/b'), '/g/a/b')
+  assert.equal(redact('/gardens/x'), '/gardens/x')
+})
+
+/** Every id the mint can produce must be redacted by the pattern — a real id that slipped
+ *  through would be the exact leak this exists to stop. */
+test('every id shape the endpoint can mint is redacted', async () => {
+  for (const chars of [10, 12, 14, 26]) {
+    const id = await shortIdFor(payloadFor(`seed-${chars}`), chars)
+    assert.equal(redact(`/g/${id}`), '/g/[id]', `a ${chars}-character id was not redacted`)
+  }
 })
