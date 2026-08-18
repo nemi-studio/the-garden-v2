@@ -101,9 +101,11 @@ const PATTERNS = [
     //   · `lowercase hyphenated…` — a RESPONSE_SCHEMA field description
     //   · `One entry per field…`  — the PATCH_SCHEMA `changes` description
     //
-    // Both negative tests are in DECISIONS 2026-08-15. If a future edit reworders any of
-    // those three strings, this pattern goes quiet without failing — which is why the
-    // prose is quoted here rather than only referenced.
+    // IF A FUTURE EDIT REWORDS ANY OF THOSE THREE STRINGS, THIS PATTERN GOES QUIET WITHOUT
+    // FAILING — a green build would then mean "nothing was checked" while reading as
+    // "nothing was found", which is the worst way for a gate to end. So the coupling is
+    // asserted from both ends in `tests/gardener.test.ts`: that the strings are still the
+    // words the prompt uses, and that this file still greps for exactly them.
     re: /You are the gardener|GARDENER_SYSTEM|RESPONSE_SCHEMA|lowercase hyphenated slug naming this garden|One entry per field this sentence changes/,
     why:
       'The gardener prompt reached the browser. `src/gardener/gardenerPrompt.ts` lives under\n' +

@@ -22,6 +22,7 @@ import {
   GARDENER_MODEL,
   GARDENER_PROMPT_VERSION,
   GARDENER_SYSTEM,
+  PATCH_SCHEMA,
   PROMPT_STOPS,
   RESPONSE_SCHEMA,
   userTurn,
@@ -233,6 +234,73 @@ test('the artifact is versioned, and the version is a string a fixture can carry
   assert.match(GARDENER_PROMPT_VERSION, /^\d+[a-z]?\.\d+$/)
   assert.equal(typeof GARDENER_MODEL, 'string')
   assert.ok(GARDENER_MODEL.length > 0)
+})
+
+/**
+ * ── THE BUNDLE GATE'S CANARIES, AND WHY THEY NEED A TEST OF THEIR OWN ────────
+ *
+ * `tools/nokeys.mjs` fails the build if the gardener prompt reaches the client bundle.
+ * This module lives under `src/`, so nothing structural keeps it out — it stays out only
+ * because no client module imports it, and the gate is what turns that belief into a check.
+ *
+ * THE GATE GREPS FOR PROSE, NOT FOR NAMES, and it has to. `GARDENER_SYSTEM` and
+ * `RESPONSE_SCHEMA` are identifiers, and the build minifies identifiers to single letters
+ * before they reach `dist/` — measured by importing each export from a client file and
+ * building: `GARDENER_SYSTEM` was caught on its first line, while `RESPONSE_SCHEMA` and
+ * `PATCH_SCHEMA` both SHIPPED their field guide with the gate green. So one canary per half
+ * of the module, each made of CONTENT, which minification cannot touch because it is data.
+ *
+ * WHICH MAKES THE GATE COUPLED TO THREE EXACT SENTENCES IN THIS FILE'S SUBJECT. Reword any
+ * of them and the gate stops matching — and it does not fail when it stops matching, it
+ * just goes quiet, which is the worst way for a gate to end. A green build would then mean
+ * "nothing was checked" while reading as "nothing was found".
+ *
+ * So the coupling is asserted from both ends: the strings are still in the prompt, and the
+ * gate still greps for exactly them. Reword the prompt and this fails loudly; weaken the
+ * gate and this fails loudly. Neither can drift quietly past the other.
+ */
+const GATE_CANARIES: ReadonlyArray<{ readonly half: string; readonly text: string; readonly source: () => string }> = [
+  { half: 'GARDENER_SYSTEM', text: 'You are the gardener', source: () => GARDENER_SYSTEM },
+  {
+    half: 'RESPONSE_SCHEMA',
+    text: 'lowercase hyphenated slug naming this garden',
+    source: () => JSON.stringify(RESPONSE_SCHEMA),
+  },
+  {
+    half: 'PATCH_SCHEMA',
+    text: 'One entry per field this sentence changes',
+    source: () => JSON.stringify(PATCH_SCHEMA),
+  },
+]
+
+test('the bundle gate’s canaries are still the words this prompt actually uses', () => {
+  for (const c of GATE_CANARIES) {
+    assert.ok(
+      c.source().includes(c.text),
+      `${c.half} no longer contains "${c.text}".\n` +
+        '    tools/nokeys.mjs greps the built bundle for that exact string to prove the prompt\n' +
+        '    did not reach the client. Reworded here, the gate matches nothing and passes every\n' +
+        '    build in silence. Update BOTH — the pattern in tools/nokeys.mjs and this list.',
+    )
+  }
+})
+
+test('and tools/nokeys.mjs still greps for exactly those strings', async () => {
+  // Read rather than imported: `nokeys.mjs` runs its `main()` at module scope, so importing
+  // it would run the gate instead of inspecting it. The text is what needs checking anyway.
+  const { readFile } = await import('node:fs/promises')
+  const gate = await readFile(new URL('../tools/nokeys.mjs', import.meta.url), 'utf8')
+
+  for (const c of GATE_CANARIES) {
+    assert.ok(
+      gate.includes(c.text),
+      `tools/nokeys.mjs no longer greps for "${c.text}" (${c.half}).\n` +
+        '    That half of the prompt can now reach the client bundle with the build green.',
+    )
+  }
+
+  // And the pattern is actually wired into the gate rather than sitting in a comment.
+  assert.match(gate, /name: 'gardener prompt in the client graph'/)
 })
 
 // ── 3 · the corpus covers the contract ────────────────────────────────────────
