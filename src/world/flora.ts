@@ -1822,18 +1822,56 @@ export class GrandTree {
       return
     }
 
-    // ── LEAVING, or CHANGING STATURE ──
-    // The tree already in half 0 is the one being left. It keeps its geometry and takes
-    // `(1, 0)` unless it is staying exactly as it is, which is what makes it settle.
     const stays = has && !this.moved(w, wFrom)
-    for (let i = 0; i < GRAND_CROWN_MARKS; i++) {
-      this.marks.setPair(i, 1, stays ? 1 : 0, i / GRAND_CROWN_MARKS, this.markColor(i))
-    }
-    for (let k = 0; k < GRAND_LIMB_SLOTS; k++) {
-      this.trunk.setPair(k, 1, stays ? 1 : 0, k / GRAND_LIMB_SLOTS, TRUNK_ALBEDO)
+
+    /**
+     * ── STAYING IS NOT THE SAME AS BEING UNCHANGED, AND THIS METHOD USED TO THINK IT WAS ──
+     *
+     * A tree that has not MOVED still has to be rewritten, for two different revisions, and
+     * the old code re-paired half 0 from `this.colours` — the colours cached when the tree
+     * was BUILT — and never called `build` again. So:
+     *
+     *   · A PALETTE REVISION never reached the landmark. Both halves of every dab's pair got
+     *     the same stale colour, the anchor table was never re-read, and the great tree kept
+     *     the palette it was born with for the rest of the session while the meadow around it
+     *     turned. That is the one a person notices: "purple trees" repaints the garden and
+     *     leaves the landmark green.
+     *   · A STATURE REVISION arrived and then went away again. The new tree is built into
+     *     half 1 while the old settles in half 0 — correct — but at the settle `from` and
+     *     `to` are the same world, so `moved()` is false, `stays` is true, and this branch
+     *     re-paired HALF 0 and committed half 0 alone. Half 0 is the tree that left.
+     *
+     * Both are one mistake: half 0 was treated as a cache of a world that had moved on.
+     * Measured at 11.10% and 30.88% of the landmark's own frame still short of a cold boot
+     * after the transition settled, against a meadow control that arrives at exactly 0.00%
+     * (`tools/landmark.mjs`).
+     *
+     * So a tree that stays is REBUILT IN PLACE, into half 0, present in both worlds. The
+     * positions come off the same seeded stream and are therefore identical — this is not a
+     * second tree, it is the same tree told what colour it is now — and the two colours ride
+     * the ramp exactly as `fillCrown`'s crowns have always done. At the settle `from` and
+     * `to` are one world, so the pair is one colour and half 0 becomes simply true.
+     */
+    if (stays) {
+      this.build(w, 1, 1, 0, tend().reach.colour)
+      this.marks.commit(GRAND_CROWN_MARKS)
+      this.trunk.commit(GRAND_LIMB_SLOTS)
+      this.dust.commit()
+      return
     }
 
-    if (has && !stays) {
+    // ── LEAVING, or CHANGING STATURE ──
+    // The tree already in half 0 is the one being left. It keeps its geometry and its own
+    // colours — `markColor` is half 0's cache and a departing tree is not repainted on its
+    // way out — and takes `(1, 0)` so it settles.
+    for (let i = 0; i < GRAND_CROWN_MARKS; i++) {
+      this.marks.setPair(i, 1, 0, i / GRAND_CROWN_MARKS, this.markColor(i))
+    }
+    for (let k = 0; k < GRAND_LIMB_SLOTS; k++) {
+      this.trunk.setPair(k, 1, 0, k / GRAND_LIMB_SLOTS, TRUNK_ALBEDO)
+    }
+
+    if (has) {
       // Two trees at once: the old one settles in half 0, the new one grows in half 1.
       this.build(w, 0, 1, 1)
       this.marks.commit(GRAND_CROWN_MARKS * 2)
@@ -1868,7 +1906,7 @@ export class GrandTree {
    * walk line and the destination, and a coordinate in a description is a landmark that
    * happened (SCHEMA.md §2.4).
    */
-  private build(w: ResolvedWorld, a0: number, a1: number, half: number): void {
+  private build(w: ResolvedWorld, a0: number, a1: number, half: number, diffColour = false): void {
     const markOffset = half * GRAND_CROWN_MARKS
     const height = w.grand.height
     const [gx, gz] = GRAND_TREE_XZ
@@ -2061,6 +2099,10 @@ export class GrandTree {
         const sp = Math.sin(phi)
         const size = lerp(coreSize, rimSize, Math.pow(rad, 1.5)) * (0.7 + 0.6 * sU)
         const c = anchoredMarkColor(hueU * CROWN_HUE_COMPRESS, satU, lightU)
+        // The same dab's colour in the world being tended FROM — `fillCrown`'s pair, which
+        // this builder was the one crown in the file not to have. Equal to `c` whenever the
+        // palette has not moved, so `mix(a, a, r) = a` and nothing shifts.
+        const cFrom = diffColour ? anchoredMarkColorFrom(hueU * CROWN_HUE_COMPRESS, satU, lightU) : c
         const lit = anchorU < (c.bloom ? ANCHOR_SHARE_BLOOM : ANCHOR_SHARE_FOLIAGE)
         const lumenMark = anchorU < GRAND_LUMEN_MARK_SHARE
         const ember = lumenMark
@@ -2074,7 +2116,13 @@ export class GrandTree {
         // A crown that arrives dab by dab, in the order its own stream drew them — the
         // armature's tufts filling twig by twig, outward from the bole, which is how a
         // canopy read from underneath actually closes over you.
-        this.colours[m] = c.linear
+        //
+        // CACHED FOR HALF 0 ONLY, because that is the only thing it is ever read as. A
+        // stature revision builds the ARRIVING tree into half 1, and letting it overwrite
+        // the cache would leave `markColor` describing a tree that is not in the slots it
+        // names — harmless today, since nothing reads it in that window, and exactly the
+        // kind of "harmless" that becomes a bug the next time this method grows a branch.
+        if (half === 0) this.colours[m] = c.linear
         m++
         const px = lobe.x + lobe.r * rad * sp * Math.cos(theta)
         const py = lobe.y + lobe.h * rad * Math.cos(phi)
@@ -2097,7 +2145,9 @@ export class GrandTree {
           rotU * 3,
           rotU * 6,
           rotU * 2,
-          c.linear,
+          // A is the world being tended FROM, B is the one being tended TO — the order
+          // `set`/`setPair` have carried everywhere else in this file since Phase 4.
+          cFrom.linear,
           ember,
           lerp(CROWN_FEATHER_CORE, CROWN_FEATHER_RIM, Math.pow(rad, 1.5)),
           lumenMark ? EMBER_LUMA_CAP_LUMINOUS : EMBER_LUMA_CAP,

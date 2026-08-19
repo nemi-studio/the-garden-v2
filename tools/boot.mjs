@@ -345,11 +345,21 @@ export async function bootWorld(page, opts = {}) {
   const fixture =
     !o.stage && o.fixture && o.fixture !== DEFAULTS.fixture ? `&fixture=${encodeURIComponent(o.fixture)}` : ''
   const seed = o.seed ? `&seed=${encodeURIComponent(o.seed)}` : ''
+  // AN EXPLICIT SCHEMA (Phase 3A's `?schema=`, wired to the harness). A tool that needs a
+  // garden the fixture corpus does not contain has had this URL available since 3A and no
+  // way to ask `bootWorld` for it — `tools/landmark.mjs` needs the AUTHORED world with one
+  // palette leaf moved, which is not a fixture and should not become one.
+  //
+  // Appended only when a caller passes it, so every invocation that predates this line
+  // produces character-for-character the URL it produced before. The fixture guard below is
+  // unaffected: `?schema=` overlays the world, `selection.fixture` still names the corpus
+  // entry it was overlaid onto, and a tool that asked for both still gets both checked.
+  const schema = o.schema ? `&schema=${encodeURIComponent(JSON.stringify(o.schema))}` : ''
   // THE PAINT LEVERS (paint proofing). A comma-separated `lever:stop` list read once at
   // module load by `src/paint.ts`, every lever defaulting to OFF — so an absent `--paint` is
   // not "paint at zero", it is a build in which no paint node was ever constructed.
   const paint = o.paint ? `&paint=${encodeURIComponent(o.paint)}` : ''
-  const url = `${BASE_URL}/?harness=1&dpr=${o.dpr}${realtime}${look}${stage}${fixture}${seed}${paint}`
+  const url = `${BASE_URL}/?harness=1&dpr=${o.dpr}${realtime}${look}${stage}${fixture}${seed}${schema}${paint}`
   const attempt = async () => {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45_000 })
     await page.waitForFunction(
