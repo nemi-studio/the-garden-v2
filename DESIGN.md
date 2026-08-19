@@ -310,8 +310,27 @@ scope, so importing a component costs nothing.
 | **checkbox** | `checkbox()` | `CheckboxHandle` | A real `<input type=checkbox>` made invisible, not replaced. Whole row is the hit target. Indeterminate supported. |
 | **select** | `select()` | `SelectHandle` | Not a styled `<select>` — a native one draws its list with the OS, which on this product is a light grey Mac menu over a night garden. `role=combobox` + `listbox`. |
 | **menu / popover** | `menu()` `popover()` | `MenuHandle` | `popover()` is the mechanism (open, Escape, outside press, roving focus, focus restored); `menu()` and `select()` both consume it, so they are provably the same keyboard. |
-| **panel / dialog** | `panel()` `dialog()` | `HTMLElement` / `DialogHandle` | One surface, two ways of standing. A dialog *is* a panel that has stood up. Native `<dialog>` + `showModal()`. `scrim: 'blur'` (default) takes the screen; `scrim: 'clear'` keeps it, for a dialog laid over the living world. `register` picks the title's voice; `divider: false` drops the hairlines inside — under the header and over the footer — for a panel that is one continuous thing to read rather than a bar, a working area and a row of actions. |
+| **panel / dialog** | `panel()` `dialog()` | `HTMLElement` / `DialogHandle` | One surface, two ways of standing. A dialog *is* a panel that has stood up. Native `<dialog>` + `showModal()`. `scrim: 'blur'` (default) takes the screen; `scrim: 'clear'` keeps it, for a dialog laid over the living world. `register` picks the title's voice; `divider: false` drops the hairlines inside; `density: 'roomy'` steps every edge and the body gap up the space scale. |
 | **toast** | `toast()` | `ToastHandle` | Bottom centre, newest nearest the edge. Each owns its own timer; the dwell pauses while you read it. |
+
+### A panel has two densities
+
+`default` is a working panel — a form is easier to read tight, because the eye travels
+between a label and its control rather than around them. `roomy` is for a panel that is not
+work: one you are meant to sit in for a moment before going somewhere. Measured, `default` →
+`roomy`: body padding 16 → 32, body gap 16 → 24, header `16 16 12` → `32 32 24`, corner 10 →
+12. The corner moves with the rest because a tight radius on a generous box reads as a card
+somebody stretched.
+
+It is a **density and not a padding**, and the distinction is what makes it a system change
+rather than a one-off. `.gd-panel` declares four aliases — `--gd-panel-pad`, `-pad-tight`, `-gap`, `-radius` — and
+the header, body, gap, footer and corner all read those instead of the scales directly.
+`.gd-panel--roomy` re-points the four at higher rungs of the same scales. So the edges cannot
+get out of step with each other, and **no new length enters the system**: every alias resolves
+to a `--gd-space-*` that was already there.
+
+The width is untouched by it on purpose. A density grows the breathing room, not the
+footprint — the content column narrows by exactly the air it gained.
 
 ### A panel's title has three voices
 
@@ -388,7 +407,9 @@ into the product on its own must still get the tokens its components resolve aga
 
 ### The welcome
 
-`dialog({ register: 'greeting', scrim: 'clear' })` + `keycap()` + `button()`. **There is not
+`dialog({ register: 'greeting', divider: false, density: 'roomy', scrim: 'clear' })` +
+`keycap()` + `button()`. Four options and no CSS — every one of them is a decision the
+component knows how to carry. **There is not
 one type declaration in `welcome.css`** — no face, no size, no leading, no colour. Every one
 of those comes from a text role in `base.css` or from a component, and what is left in the
 surface is a two-column grid, a row of caps and a closing line that spans.

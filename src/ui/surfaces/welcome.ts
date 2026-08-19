@@ -134,13 +134,6 @@ export function welcome(options: WelcomeOptions): boolean {
   closing.className = 'gd-label gd-welcome__closing'
   closing.textContent = CLOSING
 
-  const opening = document.createElement('p')
-  // `.gd-label` and not `.gd-body`: the same size as the rows beside it, at the tight
-  // leading. The surface names a ROLE; it does not name a size, which is the whole of
-  // DESIGN.md's rule about what a surface may add.
-  opening.className = 'gd-label gd-welcome__opening'
-  opening.textContent = 'There was nothing to set up. It is already growing around you.'
-
   // THE SYSTEM'S BUTTON, exactly as the export panel wears it: the default variant, one size
   // up. The first version made it `primary` and then stretched it across the footer from
   // this surface's own stylesheet — a surface adding a style, which is the one thing
@@ -153,7 +146,10 @@ export function welcome(options: WelcomeOptions): boolean {
     title: 'The garden is growing around you',
     register: 'greeting',
     divider: false,
-    body: [opening, keys, closing],
+    // It should feel as spacious as the thing it opens onto. A density on the component,
+    // not a padding in this file — see `PanelOptions.density`.
+    density: 'roomy',
+    body: [keys, closing],
     footer: [enter],
     // No close cross: there is one way in and it is the button. Every other way out is
     // wired below, and all of them run the same handover.

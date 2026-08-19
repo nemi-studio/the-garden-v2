@@ -33,10 +33,20 @@
    dialog — the one that must NOT take the world away — still has something between its
    words and the grass. */
 .gd-panel {
+  /* ── THE PANEL'S OWN SPACING, IN THREE ALIASES ──────────────────────────
+     Header, body, gap and footer all read these rather than the scale directly, so a
+     density is one place to change and cannot leave one edge behind. They are aliases and
+     not new values: every one of them points at `--gd-space-*`, which is still the only
+     place a length in this system comes from. */
+  --gd-panel-pad: var(--gd-space-4);
+  --gd-panel-pad-tight: var(--gd-space-3);
+  --gd-panel-gap: var(--gd-space-4);
+  --gd-panel-radius: var(--gd-radius-glass);
+
   display: flex;
   flex-direction: column;
   border: var(--gd-hairline) solid var(--gd-glass-border);
-  border-radius: var(--gd-radius-glass);
+  border-radius: var(--gd-panel-radius);
   background: var(--gd-glass);
   backdrop-filter: blur(var(--gd-blur-glass));
   box-shadow: var(--gd-shadow-glass);
@@ -49,7 +59,7 @@
   grid-template-columns: 1fr auto;
   align-items: start;
   gap: var(--gd-space-3);
-  padding: var(--gd-space-4) var(--gd-space-4) var(--gd-space-3);
+  padding: var(--gd-panel-pad) var(--gd-panel-pad) var(--gd-panel-pad-tight);
   border-bottom: var(--gd-hairline) solid var(--gd-glass-border);
 }
 
@@ -102,9 +112,24 @@
 .gd-panel__body {
   display: flex;
   flex-direction: column;
-  gap: var(--gd-space-4);
-  padding: var(--gd-space-4);
+  gap: var(--gd-panel-gap);
+  padding: var(--gd-panel-pad);
   overflow-y: auto;
+}
+
+/* ROOMY. One step up the space scale on every edge, the gap with them, and the corner with
+   those — a roomier panel wears a softer corner, because a tight radius on a generous box
+   reads as a card someone stretched. All four are the NEXT STEP of a scale that already
+   existed (`--gd-radius-glass` 10 → `--gd-radius-lg` 12); the density introduces no value of
+   its own, it only points at different rungs.
+
+   The WIDTH is untouched on purpose: this grows the breathing room, not the footprint, so
+   the content column narrows by exactly the air it gained. */
+.gd-panel--roomy {
+  --gd-panel-pad: var(--gd-space-6);
+  --gd-panel-pad-tight: var(--gd-space-5);
+  --gd-panel-gap: var(--gd-space-5);
+  --gd-panel-radius: var(--gd-radius-lg);
 }
 
 /* Actions, hard right, primary last — the reading order of a sentence that ends in a verb. */
@@ -113,7 +138,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--gd-space-2);
-  padding: var(--gd-space-3) var(--gd-space-4) var(--gd-space-4);
+  padding: var(--gd-panel-pad-tight) var(--gd-panel-pad) var(--gd-panel-pad);
   border-top: var(--gd-hairline) solid var(--gd-glass-border);
 }
 

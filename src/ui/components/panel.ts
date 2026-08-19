@@ -49,6 +49,18 @@ export interface PanelOptions {
    * is a panel that has not decided.
    */
   readonly divider?: boolean
+  /**
+   * HOW MUCH AIR IT HOLDS. `default` is a working panel: a form is easier to read tight,
+   * because the eye travels between a label and its control rather than around them.
+   * `roomy` is for a panel that is not work — one you are meant to sit in for a moment
+   * before going somewhere.
+   *
+   * It is a DENSITY and not a padding: it re-points the panel's own spacing aliases at
+   * higher steps of the same scale, so header, body, gap and footer all move together and
+   * neither this component nor any surface names a new size. `--gd-space-*` is still the
+   * only place a length comes from.
+   */
+  readonly density?: 'default' | 'roomy'
   /** The mono line under the title: what this panel is looking at. */
   readonly subtitle?: string
   /** The contents. Placed in a column with the system's field gap between children. */
@@ -107,6 +119,7 @@ function shell(options: PanelOptions, extra?: HTMLElement): HTMLElement[] {
 export function panel(options: PanelOptions): HTMLElement {
   const el = document.createElement('section')
   el.className = 'gd-panel gd-root'
+  if (options.density === 'roomy') el.classList.add('gd-panel--roomy')
   el.append(...shell(options))
   return el
 }
@@ -138,6 +151,7 @@ export function dialog(options: DialogOptions): DialogHandle {
 
   const el = document.createElement('dialog')
   el.className = 'gd-dialog gd-panel gd-root'
+  if (options.density === 'roomy') el.classList.add('gd-panel--roomy')
   if (options.scrim === 'clear') el.classList.add('gd-dialog--clear')
 
   const close = dismissible

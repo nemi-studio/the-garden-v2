@@ -42,11 +42,6 @@
   margin: 0;
 }
 
-/* Tight to the list above it — it is the same voice continuing, not a new block. */
-.gd-welcome__opening {
-  margin: 0;
-}
-
 /* THE CLOSING LINE IS NOT A CONSEQUENCE. It runs the full width rather than sitting in the
    second column, because indenting it there would make it read as the answer to a key
    nobody pressed. */
