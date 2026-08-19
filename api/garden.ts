@@ -44,6 +44,7 @@ import { applyGardenFloor, type FloorIssue } from '../src/world/floor.ts'
 import { encodeGarden } from '../src/world/share.ts'
 import { applyPatch, diffFields, patchFromChanges } from '../src/world/patch.ts'
 import type { GardenSchema } from '../src/world/schema.ts'
+import { facingFrom, standingFrom, type Standing } from '../src/world/facing.ts'
 import {
   GARDENER_MODEL,
   GARDENER_PROMPT_VERSION,
@@ -380,7 +381,18 @@ interface ModelAnswer {
  */
 type Task =
   | { readonly kind: 'grow'; readonly prose: string }
-  | { readonly kind: 'tend'; readonly prose: string; readonly current: GardenSchema }
+  | {
+      readonly kind: 'tend'
+      readonly prose: string
+      readonly current: GardenSchema
+      /**
+       * Which way the person speaking is facing, as four compass points — or `undefined`,
+       * which is every client before today and every tool in `tools/`. It reaches the user
+       * turn and nothing else: not the schema, not the floor, not the link, not the world
+       * ([LAWS §20](LAWS.md)).
+       */
+      readonly standing?: Standing
+    }
 
 function requestBody(task: Task, deps: GardenerDeps, withFallbacks: boolean): unknown {
   const tending = task.kind === 'tend'
@@ -394,7 +406,9 @@ function requestBody(task: Task, deps: GardenerDeps, withFallbacks: boolean): un
     messages: [
       {
         role: 'user',
-        content: tending ? tendTurn(serializeSchema(task.current), task.prose) : userTurn(task.prose),
+        content: tending
+          ? tendTurn(serializeSchema(task.current), task.prose, task.standing)
+          : userTurn(task.prose),
       },
     ],
     output_config: {
@@ -677,7 +691,18 @@ export async function handleGardenRequest(req: Request, overrides: Partial<Garde
   // THE ONE BRANCH IN THIS FILE. A body carrying a garden is a TEND; a body without one is
   // Phase 3B's request and takes Phase 3B's path, character for character.
   const current = currentFrom(parsed)
-  const task: Task = current ? { kind: 'tend', prose: got.prose, current } : { kind: 'grow', prose: got.prose }
+  // WHICH WAY THEY ARE LOOKING, and only that. Absent on every request this endpoint has
+  // ever served until today, and absent is not a default — see `facingFrom`. It is read
+  // only on the tend branch because a grow has nobody standing anywhere.
+  const facing = facingFrom(parsed)
+  const task: Task = current
+    ? {
+        kind: 'tend',
+        prose: got.prose,
+        current,
+        ...(facing !== undefined ? { standing: standingFrom(facing) } : {}),
+      }
+    : { kind: 'grow', prose: got.prose }
   const seed = seedFrom(parsed)
 
   let answer: ModelAnswer

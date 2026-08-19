@@ -45,6 +45,7 @@ import { setWorld, world, worldFor } from './world/garden'
 import { validateSchema } from './world/validation'
 import { drawSeed, wakingPose } from './world/spawn'
 import { applyGardenFloor } from './world/floor'
+import { facingOfPose } from './world/facing'
 import { formatIssues, selectWorld, type Selection } from './world/fixtures'
 import { SWATCH_ID, swatchWorld } from './world/swatch'
 import { payloadFromHash, type Garden } from './world/share'
@@ -320,7 +321,16 @@ function tending(
 ): (said: string) => Promise<{ ok: boolean; reason?: string }> {
   return async (said) => {
     api.consider()
-    const current = { schema: world().schema, seed: world().seed }
+    // READ BEFORE THE CALL GOES OUT, not after it lands. "Behind me" means behind where they
+    // were standing when they said it, and a seven-second answer is long enough to have
+    // turned around in — so the facing is captured with the sentence, exactly as the schema
+    // and the seed are.
+    const pose = api.getPose()
+    const current = {
+      schema: world().schema,
+      seed: world().seed,
+      facing: facingOfPose(pose.position, pose.target),
+    }
     const answer = await askGardener(said, current)
 
     if ('reason' in answer) {

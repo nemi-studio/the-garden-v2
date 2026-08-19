@@ -121,6 +121,18 @@ export const TENDS: readonly TendPrompt[] = [
       'groves.character',
       'groves.scale',
       'groves.corridor',
+      // WIDENED 2026-08-19, and the re-record at prompt 4.3 is what asked the question.
+      //
+      // "Wilder" licenses BOTH HALVES OF THE WORD. `species.blooms` is how many bloom
+      // patches there are and this is how much of the anchor table their hues own — a formal
+      // parterre going over grows more flowers AND reads more flowery, and this list already
+      // admitted the first. Admitting one and refusing the other was drawing a line inside a
+      // single word.
+      //
+      // The test for this row is its own `forWhat`: not that few fields move, but that every
+      // field that moves is one you could point at the words for. You can point at "wilder"
+      // for this one. See DECISIONS, 2026-08-19.
+      'palette.blooms',
     ],
   },
   {

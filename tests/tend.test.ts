@@ -28,7 +28,7 @@ import { AUTHORED_SCHEMA, RANGES, type GardenSchema } from '../src/world/schema.
 import { PATCH_SCHEMA, PROMPT_BANDS, PROMPT_GRASS } from '../src/gardener/gardenerPrompt.ts'
 import { FLOOR_LIVE_MARKS, GROUND_MARKS, RS_GRID, groundMarksAt, isUsableWavelength } from '../src/world/floor.ts'
 import { handleGardenRequest, PROSE_SEED, __resetLimiter } from '../api/garden.ts'
-import { RECORDINGS, TEND_RECORDINGS, answerOf, mockTender, patchOf, patchingGardener } from './gardener/mock.ts'
+import { RECORDINGS, TEND_RECORDINGS, answerOf, assertRequest, mockTender, patchOf, patchingGardener } from './gardener/mock.ts'
 import { TENDS, type TendBase } from './gardener/tends.ts'
 import { decodeGarden } from '../src/world/share.ts'
 
@@ -226,6 +226,102 @@ test('a body with a schema is a TEND: the patch format is required and the diff 
   assert.ok(back.ok)
   assert.equal(back.garden.seed, SEED)
   assert.equal(back.garden.schema.species.blooms, body.schema.species.blooms)
+})
+
+/**
+ * A gardener that answers with a fixed patch AND hands back the request it was given, so a
+ * test can read what actually went on the wire rather than what was meant to.
+ */
+function spyingGardener(changes: ReadonlyArray<readonly [string, string]>) {
+  const seen: Array<ReturnType<typeof assertRequest>> = []
+  const fetch = (async (i: any, init: any) => {
+    seen.push(assertRequest(String(i), init))
+    return new Response(
+      JSON.stringify({
+        id: 'msg_x',
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'text', text: JSON.stringify({ changes: changes.map(([field, value]) => ({ field, value })) }) }],
+        stop_reason: 'end_turn',
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )
+  }) as typeof globalThis.fetch
+  return { fetch, seen }
+}
+
+const PATCH: ReadonlyArray<readonly [string, string]> = [['note', 'Put the light behind me.']]
+
+test('A FACING REACHES THE USER TURN, as the four compass points a sentence can name', async () => {
+  __resetLimiter()
+  const spy = spyingGardener(PATCH)
+  // Due north — the shipped entry facing rounds here, so this is the direction a visit
+  // opens looking down.
+  await handleGardenRequest(
+    post({ prose: 'Put the light behind me.', schema: base(), seed: SEED, facing: 0 }),
+    deps(spy.fetch),
+  )
+  assert.equal(spy.seen.length, 1)
+  assert.deepEqual(spy.seen[0].standing, { ahead: 'n', behind: 's', left: 'w', right: 'e' })
+})
+
+test('no facing means no block — every client before today, and every tool in tools/', async () => {
+  __resetLimiter()
+  const spy = spyingGardener(PATCH)
+  await handleGardenRequest(post({ prose: 'Put the light behind me.', schema: base(), seed: SEED }), deps(spy.fetch))
+  assert.equal(spy.seen[0].standing, null, 'a request that named no facing was sent one anyway')
+})
+
+test('a facing that is not a number is not a facing, and is never a default north', async () => {
+  __resetLimiter()
+  // The untrusted-input rule, at the endpoint rather than at the unit: this arrives from a
+  // rig over a network and `facingFrom` is the only thing between it and the prompt.
+  for (const facing of ['nw', null, {}, [0], 'NaN']) {
+    const spy = spyingGardener(PATCH)
+    await handleGardenRequest(
+      post({ prose: 'Put the light behind me.', schema: base(), seed: SEED, facing }),
+      deps(spy.fetch),
+    )
+    assert.equal(spy.seen[0].standing, null, `facing ${JSON.stringify(facing)} produced a block`)
+  }
+})
+
+test('LAWS §20: A FACING REACHES THE PROMPT AND NOTHING ELSE — not the schema, not the link', async () => {
+  __resetLimiter()
+  // The load-bearing test of the whole change. Two identical tends, one of them carrying a
+  // facing, answered with the identical patch: every byte the endpoint RETURNS must match.
+  // If a facing ever reached the schema, the floor or the codec, the share strings diverge
+  // here — and a garden would have started recording where somebody was standing, which is
+  // the line §20 draws and the thing B was held to avoid.
+  const withFacing = spyingGardener(PATCH)
+  const a = await handleGardenRequest(
+    post({ prose: 'Put the light behind me.', schema: base(), seed: SEED, facing: 2.5 }),
+    deps(withFacing.fetch),
+  )
+  __resetLimiter()
+  const without = spyingGardener(PATCH)
+  const b = await handleGardenRequest(
+    post({ prose: 'Put the light behind me.', schema: base(), seed: SEED }),
+    deps(without.fetch),
+  )
+  const [ja, jb] = [(await a.json()) as any, (await b.json()) as any]
+
+  assert.notEqual(withFacing.seen[0].standing, null, 'the facing never reached the prompt at all')
+  assert.equal(without.seen[0].standing, null)
+  assert.equal(ja.share, jb.share, 'the facing changed the share link')
+  assert.deepEqual(ja.schema, jb.schema, 'the facing changed the garden')
+  assert.equal(ja.seed, jb.seed)
+  assert.deepEqual(ja.changed, jb.changed)
+})
+
+test('a GROW carries no standing block, whatever the body says', async () => {
+  __resetLimiter()
+  const rec = RECORDINGS.get('the-path-home')
+  if (!rec) return
+  // A grow has nobody standing in anything. `assertRequest` throws on a standing block in a
+  // grow, so this passing IS the assertion.
+  const res = await handleGardenRequest(post({ prose: rec.prompt, facing: 1.2 }), deps(mockTender()))
+  assert.equal(((await res.json()) as any).ok, true)
 })
 
 test('a body with no schema is a GROW, and Phase 3B\'s response is unchanged', async () => {

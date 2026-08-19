@@ -85,14 +85,28 @@ const asNotes = (issues: ReadonlyArray<Issue | FloorIssue>): Note[] =>
  */
 export async function askGardener(
   prose: string,
-  current?: { schema: unknown; seed: string },
+  current?: { schema: unknown; seed: string; facing?: number },
 ): Promise<{ result: EntryResult; changed: readonly string[] } | { reason: GardenReason }> {
   let res: Response
   try {
     res = await fetch('/api/garden', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(current ? { prose, schema: current.schema, seed: current.seed } : { prose }),
+      body: JSON.stringify(
+        current
+          ? {
+              prose,
+              schema: current.schema,
+              seed: current.seed,
+              // WHICH WAY THEY WERE LOOKING WHEN THEY SAID IT. One number, and it is the
+              // only thing about the person that leaves this machine: not where they are
+              // standing, not where they have walked. `facing` resolves "behind me" into a
+              // compass point the schema already has and reaches nothing else — LAWS §20's
+              // corollary, and `src/world/facing.ts` is why it is a facing and not a pose.
+              ...(current.facing !== undefined ? { facing: current.facing } : {}),
+            }
+          : { prose },
+      ),
     })
   } catch {
     return { reason: { code: 'network', message: 'The gardener could not be reached.' } }

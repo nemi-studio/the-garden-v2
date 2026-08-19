@@ -2,41 +2,41 @@
   "id": "more-blooms",
   "forWhat": "THE CANONICAL MINIMAL DIFF. \"More blooms\" must not touch the trees. If one assertion in this file survives, it is this one.",
   "said": "More flowers.",
-  "base": "{\"schemaVersion\":1,\"id\":\"path-home-through-the-woods\",\"title\":\"A wooded walk at last light, with the gate lamp waiting at the end of it\",\"note\":\"A path leading home through the woods at the end of the day. You pass under the trees for a while and then you can see the lamp at the gate.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":0.8},\"species\":{\"grass\":0.9,\"tufts\":0.7,\"trees\":1.2,\"blooms\":0.4},\"groves\":{\"character\":\"wooded\",\"scale\":1.4,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"sage-warm\",\"accent\":\"gold\",\"blooms\":\"occasional\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"dusky-rose\"}]}",
-  "promptVersion": "4.2",
+  "base": "{\"schemaVersion\":1,\"id\":\"path-home-through-the-woods\",\"title\":\"A wooded walk at day's end, with the gate lamp waiting past the last of the trees\",\"note\":\"A path leading home through the woods at the end of the day. You pass under the trees for a while and then you can see the lamp at the gate.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":0.9},\"species\":{\"grass\":0.9,\"tufts\":0.7,\"trees\":1.2,\"blooms\":0.4},\"groves\":{\"character\":\"wooded\",\"scale\":1.3,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"sage-warm\",\"accent\":\"gold\",\"blooms\":\"occasional\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}",
+  "promptVersion": "4.3",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-17T22:20:33.038Z",
+  "recordedAt": "2026-08-19T09:55:45.593Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Ce96hZobNGQisG5LR6PTf",
+    "id": "msg_011CeBuXWEyp9oPUFMZVqNX3",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"changes\":[{\"field\":\"species.blooms\",\"value\":\"0.8\"},{\"field\":\"palette.blooms\",\"value\":\"frequent\"},{\"field\":\"note\",\"value\":\"More flowers.\"}]}"
+        "text": "{\"changes\":[{\"field\":\"species.blooms\",\"value\":\"0.7\"},{\"field\":\"palette.blooms\",\"value\":\"frequent\"},{\"field\":\"note\",\"value\":\"More flowers.\"}]}"
       }
     ],
     "stop_reason": "end_turn",
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 390,
-      "cache_creation_input_tokens": 7903,
+      "input_tokens": 372,
+      "cache_creation_input_tokens": 8388,
       "cache_read_input_tokens": 0,
       "cache_creation": {
-        "ephemeral_5m_input_tokens": 7903,
+        "ephemeral_5m_input_tokens": 8388,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 390,
+          "input_tokens": 372,
           "output_tokens": 65,
           "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 7903,
+          "cache_creation_input_tokens": 8388,
           "cache_creation": {
-            "ephemeral_5m_input_tokens": 7903,
+            "ephemeral_5m_input_tokens": 8388,
             "ephemeral_1h_input_tokens": 0
           },
           "type": "message"

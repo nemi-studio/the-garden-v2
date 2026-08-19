@@ -2,38 +2,38 @@
   "id": "take-the-trees",
   "forWhat": "a REMOVAL, and the floor case that comes with it: taking every tree out means something else must stand (floor rule 3), so `species.tufts` moving here is the floor and not the gardener.",
   "said": "Take the trees away.",
-  "base": "{\"schemaVersion\":1,\"id\":\"thirty-years-untended\",\"title\":\"A garden gone under itself — thirty summers of tangle, and one lamp still burning somewhere past the thicket.\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.4,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.8,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\",\"bloomColour\":\"dusty-pink\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}",
-  "promptVersion": "4.2",
+  "base": "{\"schemaVersion\":1,\"id\":\"thirty-years-untended\",\"title\":\"A garden gone back to wilderness, every path closed over by thirty years of growing\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.35,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.7,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\",\"bloomColour\":\"mixed\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"pale-green\"}]}",
+  "promptVersion": "4.3",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-17T22:20:58.130Z",
+  "recordedAt": "2026-08-19T09:56:14.415Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Ce96jZq8a21KoxeAbRbLa",
+    "id": "msg_011CeBuZYJosyy7RHZje3DWN",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"changes\":[{\"field\":\"species.trees\",\"value\":\"0\"},{\"field\":\"groves.character\",\"value\":\"none\"},{\"field\":\"groves.corridor\",\"value\":\"false\"},{\"field\":\"grandTree.present\",\"value\":\"false\"},{\"field\":\"note\",\"value\":\"Take the trees away.\"},{\"field\":\"title\",\"value\":\"A tangle with nothing overhead — thirty summers of grass and bramble, and one lamp burning past it all.\"}]}"
+        "text": "{\"changes\":[{\"field\":\"note\",\"value\":\"Take the trees away.\"},{\"field\":\"species.trees\",\"value\":\"0\"},{\"field\":\"groves.character\",\"value\":\"none\"},{\"field\":\"groves.corridor\",\"value\":\"false\"},{\"field\":\"grandTree.present\",\"value\":\"false\"},{\"field\":\"title\",\"value\":\"A thirty-year tangle of grass and bush, every tree gone from it\"}]}"
       }
     ],
     "stop_reason": "end_turn",
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 398,
+      "input_tokens": 403,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 7903,
+      "cache_read_input_tokens": 8388,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 398,
-          "output_tokens": 143,
-          "cache_read_input_tokens": 7903,
+          "input_tokens": 403,
+          "output_tokens": 131,
+          "cache_read_input_tokens": 8388,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -42,7 +42,7 @@
           "type": "message"
         }
       ],
-      "output_tokens": 143,
+      "output_tokens": 131,
       "output_tokens_details": {
         "thinking_tokens": 0
       },

@@ -2,24 +2,19 @@
   "id": "smoky-ember-dusk",
   "forWhat": "the ember sky register and the warm foliage register, with hazy air.",
   "prompt": "The last of the light, warm and smoky, like there has been a fire somewhere. Dry, dusty, yellowish leaves and a heavy orange sky.",
-  "promptVersion": "4.2",
+  "promptVersion": "4.3",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-17T22:19:58.677Z",
+  "recordedAt": "2026-08-19T09:38:49.493Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Ce96euiKhE4Q931Kgg9Bb",
+    "id": "msg_011CeBtELgfSkbvTEP1rxDGH",
     "type": "message",
     "role": "assistant",
     "content": [
       {
-        "type": "thinking",
-        "thinking": "",
-        "signature": "CAISmAQKhwEIEBgCKkBZcqT8UrAdgn/eC90A6u5kK5wVAG/x7dUvSn1iv4FgT1wbzQWIIblQ706Z72ZHzl3ZbqdZmfKlPa2sp6vYjDW5Mg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDIWrBuLgIKhRm/QgShoMs6pGhMZTwxlq1N7OIjBf12hWneTEESRpvbSFiHj/E0n3p4mCLC/lhd23Nocjrjqb2Ljp6ru+NDkMysZehkUqvQIeenKkHBug7MOxLJHSzqP3DKHFPH/qMMOy27H6al0TbEg2zCzguVHN1WmCcETOn3v4HQKYWI1eo0+KJFPqJSV61FnhSAhfzqyapmdVT40KLgbSTyLKTcqdpwlaHXAUt6TObRXDyThIlg213B+yks6Qn7/V2son+zfpQSF/cPHUWFEQDa2yssPWs1y+pwDZJHIguTG1V2Jjm3s3sZbDWjYluoYIPzePmXuq88mWsY52mTd8a/Q8EDo2fAVXCndV7Aqa0g87VAoH9YQDAhOO6cuTnG3y1KK91OGSSlGazvHu+j2wxQR3vLevTDS6ANXYNF9xnRH8oaIYxNHo3EGXb1xTvvC5YPs7BmA9/1We6jQFF5bSOOeTG3hgAiff+ycTQtabihL4Uupys1HDyBlDD74QaWUTZ+fMzMR9SFVnkxgB"
-      },
-      {
         "type": "text",
-        "text": "{\"id\":\"smoke-and-yellow-leaves\",\"title\":\"A dry garden holding the last smoky light, its leaves gone to dust and ochre under an orange sky\",\"note\":\"The last of the light, warm and smoky, like there has been a fire somewhere. Dry, dusty, yellowish leaves and a heavy orange sky.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.1},\"species\":{\"grass\":0.85,\"tufts\":0.5,\"trees\":0.8,\"blooms\":0.25},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"golden\",\"accent\":\"gold\",\"bloomColour\":\"gold\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"w\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"dusky-rose\"}]}"
+        "text": "{\"id\":\"smoke-and-dry-gold\",\"title\":\"Dust in the air and yellowed leaves under a heavy orange sky, the light going out slowly.\",\"note\":\"The last of the light, warm and smoky, like there has been a fire somewhere. Dry, dusty, yellowish leaves and a heavy orange sky.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.05},\"species\":{\"grass\":0.7,\"tufts\":0.6,\"trees\":0.7,\"blooms\":0.25},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"golden\",\"accent\":\"gold\",\"bloomColour\":\"gold\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"w\",\"temperature\":\"warm-gold\"},{\"bearing\":\"ne\",\"temperature\":\"dusky-rose\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -28,7 +23,7 @@
     "usage": {
       "input_tokens": 83,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 9082,
+      "cache_read_input_tokens": 9567,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -36,8 +31,8 @@
       "iterations": [
         {
           "input_tokens": 83,
-          "output_tokens": 487,
-          "cache_read_input_tokens": 9082,
+          "output_tokens": 327,
+          "cache_read_input_tokens": 9567,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -46,9 +41,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 487,
+      "output_tokens": 327,
       "output_tokens_details": {
-        "thinking_tokens": 158
+        "thinking_tokens": 0
       },
       "service_tier": "standard",
       "inference_geo": "global"

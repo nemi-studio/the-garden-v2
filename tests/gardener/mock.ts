@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { CORPUS, type Recording } from './corpus.ts'
 import { TENDS, type TendRecording } from './tends.ts'
+import { COMPASS } from '../../src/world/schema.ts'
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'recorded')
 
@@ -63,7 +64,7 @@ const ok = (body: unknown): Response =>
 export function assertRequest(
   url: string,
   init: RequestInit | undefined,
-): { prose: string; garden: string | null; body: any } {
+): { prose: string; garden: string | null; standing: Record<string, string> | null; body: any } {
   if (url !== 'https://api.anthropic.com/v1/messages') throw new Error(`unexpected url ${url}`)
   if (!init || init.method !== 'POST') throw new Error('expected POST')
   const h = (init.headers ?? {}) as Record<string, string>
@@ -84,17 +85,46 @@ export function assertRequest(
   // BEFORE the branch, because that identity is what makes a tend read the cache entry a
   // grow wrote — GARDENER.md §6.2's $0.011 depends on it and nothing else checks it.
   const grow = /<description>\n([\s\S]*)\n<\/description>/.exec(content)
-  if (grow) return { prose: grow[1], garden: null, body }
+  if (grow) {
+    // A GROW HAS NOBODY STANDING ANYWHERE, and Phase 3B's request is unchanged character for
+    // character. A standing block on this branch would mean the endpoint had started sending
+    // a facing to a call that has no visitor in it.
+    if (/<standing>/.test(content)) throw new Error('a grow carries a standing block')
+    return { prose: grow[1], garden: null, standing: null, body }
+  }
 
   const said = /<said>\n([\s\S]*)\n<\/said>/.exec(content)
   const garden = /<garden>\n([\s\S]*)\n<\/garden>/.exec(content)
   if (!said || !garden) throw new Error('the user turn carries neither a description nor a garden and a sentence')
+
+  // THE STANDING BLOCK IS OPTIONAL AND ITS SHAPE IS NOT. A tend from a client that sent no
+  // facing carries none — that is every recorded fixture and every tool — and a tend that
+  // carries one must carry all four directions, each a compass stop. A block the model
+  // cannot read off is worse than no block: it answers anyway, from the sentence alone,
+  // and nothing downstream can tell that it did.
+  const standingRaw = /<standing>\n([\s\S]*?)\n<\/standing>/.exec(content)
+  let standing: Record<string, string> | null = null
+  if (standingRaw) {
+    standing = {}
+    for (const line of standingRaw[1].split('\n')) {
+      const m = /^(\S+)\s+(\S+)$/.exec(line)
+      if (!m) throw new Error(`unreadable line in the standing block: ${JSON.stringify(line)}`)
+      standing[m[1]] = m[2]
+    }
+    for (const dir of ['ahead', 'behind', 'left', 'right']) {
+      if (!standing[dir]) throw new Error(`the standing block names no "${dir}"`)
+    }
+    if (Object.keys(standing).length !== 4) throw new Error('the standing block names more than four directions')
+    for (const [dir, c] of Object.entries(standing)) {
+      if (!COMPASS.includes(c as never)) throw new Error(`standing.${dir} is "${c}", which is not a compass stop`)
+    }
+  }
   // A tend must be constrained by the PATCH format, or the minimal-diff law is a hope.
   // Detected structurally: the patch schema is the one whose answer is a list of changes.
   if (!body.output_config.format.schema.properties?.changes) {
     throw new Error('a tend was sent the whole-document response schema, not the patch schema')
   }
-  return { prose: said[1], garden: garden[1], body }
+  return { prose: said[1], garden: garden[1], standing, body }
 }
 
 /**

@@ -3161,3 +3161,91 @@ Approved as delivered: **the grain-1 filled crown is the default, and there are 
 No subject-dependent grain, no "draft" contour, no toggle. If a framing needs a coarser grain it
 takes one because it reached past one tree and says so in its own `<desc>`, which is the only
 place that decision has ever been allowed to live.
+
+---
+
+## 2026-08-19 · IN RANGE IS NOT ANSWERABLE — "behind me", and the question that was never asked
+
+The bar has shipped *"Put the light behind me"* as one of ten rotating suggestions since
+Phase 4 ([`src/bar.ts`](src/bar.ts)). `tests/gardener/tends.ts` has carried `light-behind` for
+just as long, asserting `poles[0].bearing` moves. It moved. The gate was green throughout.
+
+**Nothing anywhere asked what it moved TO, and nothing could.** The request carried a garden, a
+sentence and a seed. It did not carry which way the person speaking was facing, so the gardener
+was being asked a question whose answer was not in the room. It answered anyway — that is what a
+model does — and a minimal-diff gate reported a field moving.
+
+### The third form of §11's failure
+
+[LAWS §11](LAWS.md) has now been met three times from three directions:
+
+| | the instrument said | the visitor got |
+|---|---|---|
+| Phase 3A | `palette.register` is WIRED | a field that prose could not reach |
+| 2026-08-18 | `palette.register` is REACHABLE | green, when they asked for gold — the stop was not in the table |
+| **today** | `poles[0].bearing` is **in range** | a bearing chosen without the fact that decides it |
+
+*Wired ≠ reachable. Reachable ≠ in range.* And now: **in range ≠ answerable.** The field
+existed, all eight stops existed, and the information that picks between them did not travel.
+Every gate this project owns was looking at the schema; the missing thing was in the request.
+
+### Measured, and the measurement is a subtraction
+
+`tools/compass.mjs`, eight sentences × four facings × two arms, 64 live calls, prompt 4.3,
+$0.66. The two arms differ in exactly one thing — whether `facing` is in the body — so it is
+one decision compared two ways ([LAWS §11](LAWS.md)).
+
+| arm | HIT — the bearing the sentence means | blind — the bearing that ignores the facing |
+|---|---:|---:|
+| **before** (no facing sent) | **25%** | 38% |
+| **after** (facing sent) | **100%** (31/31) | 13% |
+
+**The blind column is what makes the first column mean anything.** Told only that the light is
+at `n`, a gardener asked for it to go "behind me" answers `s` — the far side of the garden —
+whichever way the visitor is looking. That is not a wrong reading, it is the only reading
+available, and at one facing in eight it is also the right one. So a single-facing test cannot
+tell a gardener that read the block from one that inverted a bearing. Four facings separate
+them completely: the correct answer moves with the visitor and the inversion does not move at
+all.
+
+The `after` arm's residual 13% is not noise and was predicted before the run: with facings
+{n, e, sw, se} against a destination at `n`, there are exactly **four** rows where the correct
+answer and the blind answer coincide — the three "behind" sentences at facing `n`, and
+`on-my-right` at facing `e`. 4/31. The arithmetic closes.
+
+One call in 64 returned `upstream-timeout` and is counted as unanswered rather than as a miss.
+
+### What was built, and the line it is on the permitted side of
+
+[LAWS §20](LAWS.md) was written first, and deliberately before the thing it governs:
+
+> **A description may say where the LAND is disposed. It may never say where a THING stands.**
+
+Its corollary is what licenses this change: **knowing where a visitor stands is not the same as
+writing it down.** A facing is CONTEXT to an endpoint, it lands in a field that already existed,
+and it reaches the schema, the codec, the link and the world in exactly no places. That is a
+test rather than a claim — `tests/tend.test.ts` runs two identical tends, one with a facing and
+one without, and asserts the returned `share` string is byte-identical.
+
+### Three things deliberately not done
+
+- **No position.** The rig has an (x, z) and it would have cost one more number. There is no
+  field in the schema a position could land in, so sending one would invite an answer this
+  world cannot hold. The side effect is a real property: the endpoint learns which way somebody
+  was looking and never where they were standing.
+- **No bounded local marks.** Option B from the HERE report — an anchor carried in the codec —
+  is held, and §20 exists so that if it is ever built it arrives against a rule instead of
+  writing one. The trigger stated in advance: *if the ordinary-language corpus leaves "more
+  trees here" unanswered.*
+- **The tend corpus stays facing-less.** `tools/record.mjs` sends no facing, so
+  `tests/gardener/tends.ts` goes on testing the minimal-diff law against the no-block reading —
+  which the prompt now teaches explicitly, because every tool in `tools/` and every client
+  before today is in exactly that position. The bearing is `compass.mjs`'s question, not the
+  tend corpus's.
+
+### A gap noticed and handed over, not fixed
+
+`BINDINGS` in `tests/gardener.test.ts` binds ten enums between the prompt and `schema.ts`.
+**`BLOOM_COLOUR` is not among them** — so a stop added to that table is not required to appear
+in the prompt, and would ship unreachable by prose with every gate green. That is the 2026-08-18
+finding's own shape and this is only a note: it belongs to whoever owns that table next.

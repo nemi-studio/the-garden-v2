@@ -2,17 +2,22 @@
   "id": "light-behind",
   "forWhat": "a bearing change on the destination — the discrete pole revision, which the transition choreographs as a light going out and another kindling rather than as a light travelling.",
   "said": "Put the light behind me.",
-  "base": "{\"schemaVersion\":1,\"id\":\"old-moonlit-orchard\",\"title\":\"A thinning orchard under a full moon, one old tree still keeping the path\",\"note\":\"An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.1},\"species\":{\"grass\":0.7,\"tufts\":0.4,\"trees\":0.6,\"blooms\":0.3},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"blooms\":\"rare\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"clear\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}",
-  "promptVersion": "4.2",
+  "base": "{\"schemaVersion\":1,\"id\":\"cold-moon-orchard\",\"title\":\"An old orchard gone blue under the moon, one elder tree still keeping the path\",\"note\":\"An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1},\"species\":{\"grass\":0.75,\"tufts\":0.4,\"trees\":0.55,\"blooms\":0.2},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"blooms\":\"rare\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}",
+  "promptVersion": "4.3",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-17T22:20:39.861Z",
+  "recordedAt": "2026-08-19T09:55:53.545Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Ce96iHQdY3ZqYgsBMh5Q6",
+    "id": "msg_011CeBuY6T2N5DBJ4maSDHWV",
     "type": "message",
     "role": "assistant",
     "content": [
+      {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAISlAIKhwEIEBgCKkA7MVZn8P0Npv/KBHlnyxFeHG315JhGyxWtxiHOrZTxaTxErSoyleJUWMgAw9bOEISNkOQgTkMBrw1hGA6nw327Mg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDB1+M37R74fkNvN5whoMfN/MoU2U2zW5+MXXIjB1nDRjTSNDZSA98XPcbqeopRXRyyDG1pofypkDDtZ7dwQmzmoxH6LxS/uFn3B+qtsqOnan6cUfVhC5/0OZ6C6LYQn99vuRBPHvX9vp4ojPYKppwijWHjPOZHSuzB6OYutoVPvzhzej+iBlwLIYAQ=="
+      },
       {
         "type": "text",
         "text": "{\"changes\":[{\"field\":\"poles\",\"value\":\"s:moon-white\"},{\"field\":\"note\",\"value\":\"Put the light behind me.\"}]}"
@@ -24,7 +29,7 @@
     "usage": {
       "input_tokens": 379,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 7903,
+      "cache_read_input_tokens": 8388,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -32,8 +37,8 @@
       "iterations": [
         {
           "input_tokens": 379,
-          "output_tokens": 48,
-          "cache_read_input_tokens": 7903,
+          "output_tokens": 64,
+          "cache_read_input_tokens": 8388,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -42,9 +47,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 48,
+      "output_tokens": 64,
       "output_tokens_details": {
-        "thinking_tokens": 0
+        "thinking_tokens": 16
       },
       "service_tier": "standard",
       "inference_geo": "global"

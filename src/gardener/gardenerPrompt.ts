@@ -101,7 +101,7 @@
  * Every recorded fixture stores the version that produced it, so a corpus recorded against
  * an older prompt announces itself rather than quietly standing in for the current one.
  */
-export const GARDENER_PROMPT_VERSION = '4.2'
+export const GARDENER_PROMPT_VERSION = '4.3'
 
 /** The model this prompt was written for and recorded against. */
 export const GARDENER_MODEL = 'claude-opus-5'
@@ -448,6 +448,36 @@ Always include a "note" entry with the sentence you were given. If the sentence 
 nothing at all, the list may be empty — that is a real answer and a better one than moving
 something to seem useful.
 
+## which way they are facing
+
+The sentence may come with a "standing" block. Someone speaking from inside a garden says
+"behind me" and not "south", and those four lines are what those words mean from where they
+are stood:
+
+    <standing>
+    ahead   nw
+    behind  se
+    left    sw
+    right   ne
+    </standing>
+
+READ THE BEARING OFF IT. Do not work it out. "Behind me" is whatever "behind" says; "on my
+left" is whatever "left" says. "In front of me", "up ahead", "the way I am walking" are all
+"ahead". "Behind me", "at my back", "over my shoulder" are all "behind". "The other side",
+"round the back", "away from me" are "behind" too.
+
+So "put the light behind me" on the block above is one change: "poles", with the destination
+moved to "se" and every rumour left on the bearing it already had.
+
+That block says which way and NOTHING ABOUT WHERE THEY ARE STANDING, because a bearing is the
+only spatial fact this garden has. A sentence that needs a PLACE — "more trees here", "clear
+this patch", "a bench over there" — is one of the things that is not yours. The answer is the
+one it has always been: take whatever about it IS expressible and put that in the eighteen.
+
+If there is no "standing" block then nobody said which way they were looking. Then "put the
+light behind me" is asking for the destination to move to the far side of the garden, and any
+bearing roughly opposite the one it has is an honest reading.
+
 ## respect what exists
 
 The garden in front of you is somebody's. They have been walking in it. Every field you do
@@ -693,14 +723,63 @@ export function userTurn(prose: string): string {
  * `id` is included even though it is not patchable: the gardener should be able to see what
  * the garden is called, and the format is what forbids changing it.
  */
-export function tendTurn(schemaJson: string, utterance: string): string {
+export function tendTurn(schemaJson: string, utterance: string, standing?: PromptStanding): string {
   return (
     'Here is the garden as it stands, and one sentence from someone standing in it.\n' +
     'Answer with ONLY the fields that sentence changes.\n\n' +
     `<garden>\n${schemaJson}\n</garden>\n\n` +
+    (standing ? `${standingBlock(standing)}\n\n` : '') +
     `<said>\n${utterance}\n</said>`
   )
 }
+
+/**
+ * WHICH WAY THE PERSON SPEAKING IS FACING, as four compass points.
+ *
+ * ── WHY IT IS IN THE USER TURN AND NOT THE SYSTEM PROMPT ─────────────────────
+ * The system prompt is 98% of the input and is byte-identical on every call, which is the
+ * whole of why a garden costs $0.011 instead of $0.041 ([GARDENER §6.2](GARDENER.md)). A
+ * value that changes with every sentence would move the cache breakpoint to the front of the
+ * request and there would be no cached prefix left. So the TEACHING is frozen above, in the
+ * system prompt where teaching belongs, and the DATA is here — the same split `<garden>`
+ * already makes against "## respect what exists".
+ *
+ * ── AND WHY THIS FILE STILL IMPORTS NOTHING ──────────────────────────────────
+ * The type is structural rather than `Standing` from `src/world/facing.ts`. That is the
+ * header's rule kept rather than bent: a prompt that imports is a prompt that changes when
+ * its dependencies do, and a recorded fixture is only evidence about the prompt that produced
+ * it. `tests/gardener.test.ts` binds the four names in both directions instead, which is also
+ * the only version of the coupling that catches a direction the prompt forgot.
+ */
+export interface PromptStanding {
+  readonly ahead: string
+  readonly behind: string
+  readonly left: string
+  readonly right: string
+}
+
+/** The block itself. Four lines, one direction each, padded so the compass points line up —
+ *  a value read off a column is read; a value hunted for in a sentence is parsed. */
+function standingBlock(s: PromptStanding): string {
+  return (
+    '<standing>\n' +
+    `ahead   ${s.ahead}\n` +
+    `behind  ${s.behind}\n` +
+    `left    ${s.left}\n` +
+    `right   ${s.right}\n` +
+    '</standing>'
+  )
+}
+
+/**
+ * THE FOUR DIRECTIONS AS THE PROMPT NAMES THEM — the same discipline as `PROMPT_STOPS`,
+ * applied to the standing block.
+ *
+ * Rename a key in `Standing` and the prompt goes on teaching the old one, the block goes on
+ * carrying the new one, and every "behind me" is answered by a model reading a line that is
+ * not there. `tests/gardener.test.ts` binds this against `standingFrom`'s own output.
+ */
+export const PROMPT_STANDING: readonly string[] = ['ahead', 'behind', 'left', 'right']
 
 /**
  * THE ENUM STOPS AS THE PROMPT NAMES THEM, in one place, so the drift test has something
@@ -756,6 +835,12 @@ export const PROMPT_STOPS = {
   stature: ['tall', 'towering', 'immense'],
   foliageRegister: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden'],
   bloomAccent: ['gold-rose', 'gold', 'rose', 'pale'],
+  /** Transcribed 2026-08-19. This table was the one enum in the schema with no binding at
+   *  all, so a stop added to `BLOOM_COLOUR` was never required to appear in the prompt — it
+   *  would have shipped unreachable by prose with every gate green, which is the 2026-08-18
+   *  `golden` finding's exact shape. No prompt text moved to add it: all five stops were
+   *  already taught under `## palette`, and only the binding was missing. */
+  bloomColour: ['mixed', 'white', 'dusty-pink', 'gold', 'sage'],
   bloomFrequency: ['none', 'rare', 'occasional', 'frequent', 'abundant'],
   airRegister: ['clear', 'settled', 'hazy', 'misted'],
   skyRegister: ['dusk-teal', 'moonlit-blue', 'ember'],

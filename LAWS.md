@@ -54,6 +54,13 @@ Nothing asserted it. A software rasteriser passed the GPU gate, rendered a diffe
 and would have written it under the same filename as a frame drawn on Metal. §19 asserts the
 adapter at `launch()` and refuses anything else by name.
 
+§20 is added 2026-08-19 and is not a new discipline: it is [§12](#12--the-arity-is-engine-owned-the-acceptance-is-prose-addressable)
+answered in the one dimension §12 never mentioned. §12 settled how MUCH a description may
+say and left WHERE unanswered, because until a visitor could speak to a garden from inside it
+nobody had asked. §20 draws the line before the question is answered rather than after, so
+that the field which would carry a place — if one is ever built — arrives against a rule
+instead of writing one.
+
 A law is not a style preference. Breaking one of these does not make the picture worse in
 a way you can see and then decide about — it makes a guarantee somewhere else silently
 false.
@@ -1038,3 +1045,53 @@ from evidence that was not.
 [§17](#17--the-identity-epoch) means it, and it is a hard stop rather than a constant to
 widen. The working-discipline form of this law lives in
 [`CLAUDE.md`](CLAUDE.md) §4; this is the authority.
+
+---
+
+## §20 · A DESCRIPTION SAYS WHERE THE LAND IS DISPOSED, NEVER WHERE A THING STANDS
+
+*(new 2026-08-19 — and it is [§12](#12--the-arity-is-engine-owned-the-acceptance-is-prose-addressable)
+extended into space rather than excepted from it)*
+
+[§12](#12--the-arity-is-engine-owned-the-acceptance-is-prose-addressable) settled what a
+description may say about HOW MUCH grows: a multiplier on an acceptance test, never a count.
+It said nothing about WHERE, because for three phases nothing could ask — prose arrived from
+a text box with no one standing anywhere. Phase 4 put the text box in the world, and the
+first sentence a person says from inside a garden is a sentence with a *here* in it.
+
+The schema has no notion of place and that is not an omission. Every named place in this
+world — the waking place, the corridor grove, the landmark — is a seed-independent constant
+in [`config.ts`](src/world/config.ts), and the schema's whole vocabulary about the last two is
+two booleans. [`SCHEMA.md` §3](SCHEMA.md) cut `grandTree.position` with the sentence this law
+generalises:
+
+> A coordinate in a schema is a landmark that happened.
+
+> **A description may say where the LAND is disposed. It may never say where a THING stands.**
+
+An acceptance test is already a function of position — `groveAt` blends an authored disc into
+a seeded field and has since Phase 2. So a *position-varying acceptance* is inside §12, not an
+exception to it: it changes whether a mark that was already placed is kept, it draws no extra
+value from any stream, and it cannot allocate. A **thing** is different in kind. A tree, a
+bench, a pond, a wall is an object with a count, and a count is what §12 forbids in any
+dimension.
+
+**What this permits, if it is ever built.** A bounded region the land is disposed toward —
+`groves.corridor` with its centre carried rather than hardcoded. The three §12 consequences
+survive it whole: the suffix streams do not move, no description allocates, and "denser than
+the field can express" is still a clamp with a reason.
+
+**What it forbids, permanently.** *"Put a tree there."* Also `grandTree.position`, and for a
+reason that does not generalise to the clause above: the entry composition is BUILT from
+`GRAND_TREE_XZ` ([`config.ts`](src/world/config.ts)), so a description that could move the
+landmark could move the frame every visit opens on.
+
+### The corollary, which is what this law is actually for today
+
+**Knowing where a visitor stands is not the same as writing it down.** The gardener may be
+TOLD which way somebody is facing — that is how *"put the light behind me"* resolves to a
+compass point the schema already has — and none of it reaches the schema, the codec, the link
+or the world. Context to an endpoint is not a field, and the test of the difference is
+whether the answer can be written in the eighteen leaves that already exist. Deixis that
+resolves into an existing field is reading a sentence. Deixis that needs a new field to land
+in is a place, and a place is what the line above governs.

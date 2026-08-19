@@ -23,13 +23,17 @@ import {
   GARDENER_PROMPT_VERSION,
   GARDENER_SYSTEM,
   PATCH_SCHEMA,
+  PROMPT_STANDING,
   PROMPT_STOPS,
   RESPONSE_SCHEMA,
+  tendTurn,
   userTurn,
 } from '../src/gardener/gardenerPrompt.ts'
+import { standingFrom } from '../src/world/facing.ts'
 import {
   AIR_REGISTER,
   BLOOM_ACCENT,
+  BLOOM_COLOUR,
   BLOOM_FREQUENCY,
   COMPASS,
   COVER,
@@ -93,6 +97,10 @@ const BINDINGS: ReadonlyArray<[keyof typeof PROMPT_STOPS, readonly string[]]> = 
   ['stature', STATURE],
   ['foliageRegister', FOLIAGE_REGISTER],
   ['bloomAccent', BLOOM_ACCENT],
+  // Added 2026-08-19. Its absence was noticed while wiring the facing and handed over rather
+  // than fixed; it is fixed here because the colour lane is about to add a stop to this very
+  // table, and an unbound table is exactly how a stop ships that no sentence can reach.
+  ['bloomColour', BLOOM_COLOUR],
   ['bloomFrequency', BLOOM_FREQUENCY],
   ['airRegister', AIR_REGISTER],
   ['skyRegister', SKY_REGISTER],
@@ -228,6 +236,43 @@ test('the user turn carries the description and nothing else', () => {
   // per request. If the prompt text ever leaked into the user turn the cache would miss
   // every time and nobody would notice except the bill.
   assert.ok(t.length < 400)
+})
+
+test('THE FOUR DIRECTIONS THE PROMPT TEACHES ARE THE FOUR THE BLOCK CARRIES', () => {
+  // The transcription binding, in both directions, exactly as `PROMPT_STOPS` is bound. The
+  // prompt imports nothing, so `standingFrom`'s keys and the names taught in the system text
+  // are two independent lists that have to agree — and the drift that matters is silent:
+  // rename `left` and the prompt goes on teaching a line the block no longer carries, every
+  // "on my left" is answered off a missing value, and nothing fails.
+  const produced = Object.keys(standingFrom(0)).sort()
+  assert.deepEqual([...PROMPT_STANDING].sort(), produced, 'PROMPT_STANDING and standingFrom disagree')
+  for (const dir of PROMPT_STANDING) {
+    assert.ok(GARDENER_SYSTEM.includes(dir), `the prompt text never mentions "${dir}"`)
+  }
+})
+
+test('the prompt teaches the standing block as a lookup, and teaches its absence too', () => {
+  assert.ok(GARDENER_SYSTEM.includes('<standing>'), 'the prompt never shows the block it will be sent')
+  assert.ok(GARDENER_SYSTEM.includes('READ THE BEARING OFF IT'))
+  // The half that keeps every client that sends no facing honest — which is every tool in
+  // `tools/`, every recorded fixture, and every request this endpoint served before today.
+  assert.ok(GARDENER_SYSTEM.includes('If there is no "standing" block'))
+  // And the half that keeps LAWS §20 on the right side of the line: a bearing is sayable, a
+  // place is not, and the prompt has to refuse the second in its own voice.
+  assert.ok(GARDENER_SYSTEM.includes('NOTHING ABOUT WHERE THEY ARE STANDING'))
+  assert.ok(GARDENER_SYSTEM.includes('more trees here'), 'the prompt does not name the sentence it must decline')
+})
+
+test('the tend turn carries the block only when there is a facing to carry', () => {
+  const bare = tendTurn('{}', 'Put the light behind me.')
+  assert.ok(!bare.includes('<standing>'), 'a tend with no facing invented one')
+  assert.ok(bare.includes('<said>\nPut the light behind me.\n</said>'))
+
+  const stood = tendTurn('{}', 'Put the light behind me.', standingFrom(0))
+  assert.ok(stood.includes('<standing>\nahead   n\nbehind  s\nleft    w\nright   e\n</standing>'))
+  // The sentence still arrives last. The model reads the garden, then where they are stood,
+  // then what they said — and what they said is the thing it answers.
+  assert.ok(stood.indexOf('<standing>') < stood.indexOf('<said>'))
 })
 
 test('the artifact is versioned, and the version is a string a fixture can carry', () => {

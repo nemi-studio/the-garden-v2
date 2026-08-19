@@ -2,14 +2,14 @@
   "id": "nothing-to-do",
   "forWhat": "A SENTENCE THAT ASKS FOR NOTHING. The garden must not be re-read and re-proposed. Everything outside the two prose lines must come back bit-identical — the strongest form of the minimal-diff law there is.",
   "said": "It is perfect.",
-  "base": "{\"schemaVersion\":1,\"id\":\"the-one-ancient-tree\",\"title\":\"A wide meadow with a single ancient tree holding the middle of it\",\"note\":\"A meadow with one enormous ancient tree in the middle of it. Nothing else is anywhere near that size.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.6},\"species\":{\"grass\":1,\"tufts\":0.4,\"trees\":0.15,\"blooms\":0.5},\"groves\":{\"character\":\"rare\",\"scale\":0.7,\"corridor\":false},\"grandTree\":{\"present\":true,\"stature\":\"immense\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\",\"bloomColour\":\"mixed\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}",
-  "promptVersion": "4.2",
+  "base": "{\"schemaVersion\":1,\"id\":\"the-one-great-tree\",\"title\":\"A wide meadow holding a single ancient tree, and nothing else that tall.\",\"note\":\"A meadow with one enormous ancient tree in the middle of it. Nothing else is anywhere near that size.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.6},\"species\":{\"grass\":0.95,\"tufts\":0.5,\"trees\":0.25,\"blooms\":0.5},\"groves\":{\"character\":\"rare\",\"scale\":0.8,\"corridor\":false},\"grandTree\":{\"present\":true,\"stature\":\"immense\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\",\"bloomColour\":\"mixed\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}",
+  "promptVersion": "4.3",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-17T22:21:16.724Z",
+  "recordedAt": "2026-08-19T09:56:36.851Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Ce96m2fCefbd3Z6y45NFT",
+    "id": "msg_011CeBubHVsbvNFWH2Y5Toxo",
     "type": "message",
     "role": "assistant",
     "content": [
@@ -22,18 +22,18 @@
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 366,
+      "input_tokens": 370,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 7903,
+      "cache_read_input_tokens": 8388,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 366,
+          "input_tokens": 370,
           "output_tokens": 27,
-          "cache_read_input_tokens": 7903,
+          "cache_read_input_tokens": 8388,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,

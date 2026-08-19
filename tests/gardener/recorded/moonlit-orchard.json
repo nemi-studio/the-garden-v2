@@ -2,24 +2,24 @@
   "id": "moonlit-orchard",
   "forWhat": "cold and lonely: one pole, moonlit sky, cool foliage, a landmark. The single-destination case.",
   "prompt": "An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.",
-  "promptVersion": "4.2",
+  "promptVersion": "4.3",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-17T22:18:45.638Z",
+  "recordedAt": "2026-08-19T09:37:41.881Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011Ce96ZMLmiVy8C3AyfEeaQ",
+    "id": "msg_011CeBt9MRBPK4vypn9ye7Et",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "thinking",
         "thinking": "",
-        "signature": "CAIS9gUKhwEIEBgCKkAlH3QKX750jCLq1F9ghelYLg4easDbh0Tzwxqe/RllzYBNoN7FoMsmWM1eYLLeeoOH3AbI8one3Xe9696SxHLBMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDMBVXgOtmPTkVhK3PhoMB3cLXYKTh/hnM+zkIjDv5w7ddz6Nnlhz/U0DOkEnOd51kCvx3hPYJCecyojT1PWRbdBeSdvhlpF6fWBOn/sqmwQ+0Toyi/DghVJON4pfDwoSnCOtS3LoghfVoCQAERe88w4OVnoHlaURISgH63PrX9zDjgBCzc4f7bniSK0M1wuOdmxqmh8sbeKfBIz85bwpNn+3ramjr5XRF+rA5n08grEEJm39Wizz1mel/ZXaQBlsmXbk336eQ4mz2muMm50e4Uvu4Oz0227J0ZXDTY1TIwkqpfSwarK00gHyjfoOIew29QUkvbg8q9jqLY2zUoGCrrZcOnCOOnfAL6gdABy35PPBSgE6u0YB2/a/SZDJKfGJkNAlUV5zZZMCpDyWCfquW3QlVHwpCXeHpw/uRnfUatr3ySbLvIfg4SdM3Fp3AY+LQS151SxT8hdxNRnV8syIjHNUMT7zUphCpJoHAce1Q0yaJ2MpLxQMXvk74YI7P8wtbzupRsKAqymv2Hx1sO9+5Cf5OS4aOBxkEtSkQueK9N/TOyMo+QelY5SfG7vZzudE5StF0IcFXvr1KLZae/M7jMiC+dowl0/InxbA+aRB0yQ0MtHg2tPa3hmgLH4bb2/yWtgyR7hQFCtGxa0g56OpfMQ3mGlgyGaTckwIJ1NsyugSWLtUJLO7pkGHwfQXmsRWfj8F7NZoLctL/h7SRjhzQDT4M1rB/F59VTTPcBO9twTWBO65WcSNr3vhDoRorjhNx3WYe9pgASfFsjraL3A9tVXyYME36VFGzxGJdSpeyxddgu05ws6zwvTROxgB"
+        "signature": "CAISygIKhwEIEBgCKkCLE1TgW5WhwqAQiTJJnB0vQHK/o7HsCMdy7r22e3fMDqJUyc4Qjgyy+be/DKqTDpz6ry9qIsiLs+PUbUXQJao+Mg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDI4glzsmJJMW+SyU0RoMShHyXJ39JGuqy/dFIjA/MLBMUQ5ebCiaAJIq0Fp04w+zNddyHf0MPAqgfys8iYSp3ppycVUvpcMdjroqiQkqcKhWcwjImRNMGzhRGYb9LRYMD6au7z3OBMpDtw/q/iCFO/ZQ1W4qfg0L9g7RqGtbHO7hv8Q23G0Wq0LNAeKeTHYN3gYnnwl8nGxMoHXUYX1zPwshzZGk43YGd7NBsHE8ohGnplVBTKGsd/bdBSt6yiUYAQ=="
       },
       {
         "type": "text",
-        "text": "{\"id\":\"old-moonlit-orchard\",\"title\":\"A thinning orchard under a full moon, one old tree still keeping the path\",\"note\":\"An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.1},\"species\":{\"grass\":0.7,\"tufts\":0.4,\"trees\":0.6,\"blooms\":0.3},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"bloomColour\":\"white\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"clear\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}"
+        "text": "{\"id\":\"cold-moon-orchard\",\"title\":\"An old orchard gone blue under the moon, one elder tree still keeping the path\",\"note\":\"An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.0},\"species\":{\"grass\":0.75,\"tufts\":0.4,\"trees\":0.55,\"blooms\":0.2},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"bloomColour\":\"white\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -27,28 +27,28 @@
     "stop_details": null,
     "usage": {
       "input_tokens": 81,
-      "cache_creation_input_tokens": 9082,
+      "cache_creation_input_tokens": 9567,
       "cache_read_input_tokens": 0,
       "cache_creation": {
-        "ephemeral_5m_input_tokens": 9082,
+        "ephemeral_5m_input_tokens": 9567,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
           "input_tokens": 81,
-          "output_tokens": 536,
+          "output_tokens": 340,
           "cache_read_input_tokens": 0,
-          "cache_creation_input_tokens": 9082,
+          "cache_creation_input_tokens": 9567,
           "cache_creation": {
-            "ephemeral_5m_input_tokens": 9082,
+            "ephemeral_5m_input_tokens": 9567,
             "ephemeral_1h_input_tokens": 0
           },
           "type": "message"
         }
       ],
-      "output_tokens": 536,
+      "output_tokens": 340,
       "output_tokens_details": {
-        "thinking_tokens": 236
+        "thinking_tokens": 42
       },
       "service_tier": "standard",
       "inference_geo": "global"
