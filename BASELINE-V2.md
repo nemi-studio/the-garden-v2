@@ -3778,4 +3778,32 @@ byte for byte, as booting that world cold.
 | `tools/nokeys.mjs` | clean |
 | `tools/vocabulary.mjs` | **do-nothing 13% → 0%** |
 
-Cost: 32 recording calls plus three thirty-sentence measurement runs, about **$2.10** all in.
+Cost: 32 recording calls plus four thirty-sentence measurement runs, about **$2.55** all in.
+
+### 23.9 · Verified live on the deployed path — `garden.nemi.studio`, 2026-08-20
+
+Not the dev server. The three findings, by name, through the endpoint a visitor reaches:
+
+| said | moved | the garden's reply |
+|---|---|---|
+| **"Purple trees."** | `palette.register = plum` | *"purple, in this garden's plum, which is an aubergine at this light."* |
+| **"White blossom."** | `palette.bloomColour = white`, `palette.blooms = frequent`, `species.blooms = 1.2` | *(nothing — it did exactly what was asked, and an exact answer needs no narration)* |
+| **"A bit of wind."** | nothing | *"This garden has no wind."* |
+
+**The honesty check, recomputed rather than trusted.** Each reply's schema was diffed against
+the garden that was sent, here, and compared with the endpoint's own `changed`: identical in
+all three. Then across the whole thirty-sentence production run — eighteen replies carried a
+sentence, thirteen of them naming a neighbour — **every one named a field that had genuinely
+moved. Zero false notes.**
+
+And the column itself, re-run against production rather than against a dev server:
+
+| | production `4.4` |
+|---|---:|
+| MOVED | 25 |
+| SAID | 5 |
+| **NOTHING** | **0 / 30** |
+
+Identical to the local after-column, sentence for sentence. `"Add a pond."` reaches the
+backstop on production too — the third run in a row, so it is a property of the prompt and not
+a flake, and it is the one thing this lane leaves short.
