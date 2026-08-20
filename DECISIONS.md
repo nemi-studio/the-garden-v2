@@ -3249,3 +3249,137 @@ one without, and asserts the returned `share` string is byte-identical.
 **`BLOOM_COLOUR` is not among them** — so a stop added to that table is not required to appear
 in the prompt, and would ship unreachable by prose with every gate green. That is the 2026-08-18
 finding's own shape and this is only a note: it belongs to whoever owns that table next.
+
+---
+
+## 2026-08-19 · THE RANGE LANE — a missing stop is a wrong answer, not a silence
+
+Calvin, tending: *"cherry blossom works but white blossom does nothing; golden trees works but
+purple trees does nothing. The gardener is too literal — anything off its exact vocabulary
+fails SILENTLY."* And separately: *the great tree does not take the colour change.*
+
+Three reports, four causes, and the word in the brief that turned out to be wrong is
+**silently**.
+
+### The before-column disagreed with the diagnosis, and it was right to
+
+Thirty ordinary visitor sentences through the real endpoint (`tools/vocabulary.mjs`, new). Four
+in thirty moved nothing and said nothing — and **not one of them was a colour.** They were
+`wind`, `a bench`, `birds`, `a pond`: objects and motion this world does not have.
+
+Every colour sentence moved a field. The gardener found `palette.register` every time, first
+try, unprompted. What separated the ones Calvin calls "works" from the ones he calls "does
+nothing" was not whether a field moved; it was **how far the paint moved**:
+
+    "Blue trees."                  → blue-green   17°   ← "does nothing"
+    "Purple trees."                → blue-green   28°   ← "does nothing"
+    "Silver leaves."               → blue-green   38°   ← "does nothing"
+    "Golden trees."                → golden       67°   ← "works"
+    "Everything copper and rust."  → golden       73°   ← "works"
+
+Both reports were true simultaneously: the schema was answering and the picture was not. The
+general form, and it is the one worth keeping:
+
+> **A missing stop does not read as silence. It reads as a wrong answer quietly given.**
+
+It is invisible to every instrument this project had. `reach.mjs` asks whether a field moves the
+picture — green. The gates ask whether the answer is legal — green. The tend corpus asks whether
+the right field moved — green. Only a measurement in DEGREES OF PAINT, made in a visitor's own
+words, can see it. LAWS §11 gets a third term beside its two: *wired ≠ reachable*, *reachable ≠
+in range*, and now **in range ≠ far enough to see**.
+
+### Eight stops, and the field is now full
+
+`copper`, `plum`, `dusk-blue`, and `plum` again in the bloom table. Appended, so no saved index
+moves; three bits already held eight and now use all eight, so `SHARE_VERSION` stays 1 and the
+layout is unchanged rather than merely compatible. A ninth is a fourth bit, and
+`tests/share.test.ts` pins the count so whoever tries finds out there.
+
+`copper` is the one that needs defending, because `golden` already answers "copper and rust" at
+73°. It earns its slot on the SECOND sentence: a visitor who says "gold" and then *"no — more
+copper"* had nowhere to go, and being asked twice with nothing to move is exactly the repeat
+failure TENDING §6 names, pointed at the colour table instead of at the wavelength.
+
+### The analytic number was frightening and the frame number was not
+
+Plum foliage is **24% below** `deep-green` in mean mark albedo. That is physics — only green
+carries luminance in quantity — and it is unfixable, because giving a register its own lightness
+band is precisely what LAWS §9 forbids. The lane wrote that down as a probable blocker.
+
+Measured on the FRAME (`tools/registerstrip.mjs`, new), it is **0.6 of a point** of mid-tone
+mass, and every stop clears the charter's dusk targets. The frame's tonal mass is carried by the
+sky, the haze and the light, none of which a foliage register touches.
+
+**An analytic swing in albedo is not a swing in the picture**, and the lane's own written worry
+is corrected in place rather than deleted. What is real and stated: the three new stops sit
+exactly ON the `p50 ≥ 55` target at `grove-walk`, where the older five have a point in hand.
+
+That tool also had to learn the difference between coverage and magnitude. `changed` at
+tolerance 0 counts every pixel that moved by one unit, so it put `blue-green` (16.1%) beside
+`golden` (21.7%) — two stops a visitor calls "nothing" and "works". Mean delta separates them:
+6.6 against 11.3. A new stop has to clear the second column, not the first.
+
+### White blossom was never a colour stop, and the scoped one was not built
+
+The brief proposed `blossom-white` as a register. A register colours the GROUND as well as the
+crowns, so a pale register is a pale field — straw under straw — and nobody who says "white
+blossom" is picturing that.
+
+A tree in blossom is a crown carrying pale BLOOM-anchored dabs, and the share of a crown that
+carries them is `palette.blooms`: about 6% at `occasional`, about a third at `abundant`. Both
+fields already existed and the prompt taught neither of them as being about crowns — it
+described blooms only as "small patches of flowers". **One paragraph of prompt, no schema
+change.** `cherry-blossom` worked all along only because the model reached `blooms: frequent`
+unaided, which is an 8/8 resting on nothing in the sense the `golden` lane meant it.
+
+### Never silent, never false — two mechanisms, not one
+
+Three answers and no fourth: do it, land on the nearest thing and say so, or say this world has
+none of it. A required `reach: { asked, landed }` on the patch — required with sentinels, because
+§8.1's two live 400s establish that optionality is the grammar expense.
+
+The model never writes the sentence. It supplies the visitor's own word and the field; the
+description comes from a voice table beside the hues it describes. And the endpoint checks the
+field against the REAL DIFF before anything is shown — a note about a field that did not move is
+dropped, because a false note is worse than no note.
+
+**The voice table's first draft was true and unreadable**, which is its own kind of not
+answering: entries carrying articles composed into *"sacred, in this garden's a softened
+distance."* Four of those went out in the first live run. They are bare noun phrases now and a
+test pins it, but the real check is saying the sentence out loud rather than reading the cell.
+
+### What is still short
+
+*"Add a pond."* reaches the backstop on two separate runs, and the prompt names a pond in its own
+generosity list. The visitor gets a sentence rather than silence — which is the guarantee — and
+not a garden, which was the ambition. Recorded rather than rounded away: the do-nothing rate is
+0/30 and the backstop fired once, and those are two different facts.
+
+### Two holes closed in passing, and they are the same hole
+
+`gardens.mjs` booted the GROWN gardens only. Every stop this lane adds is reached by a TEND —
+because a colour finding comes from somebody standing in a garden asking it to change — so three
+registers and a bloom colour would have shipped with the charter checks run on none of them.
+That is 2026-08-18's *a stop no end-to-end gate boots is a stop nobody will notice breaking*,
+with the word "grown" quietly in front of it. 91 checks → **224**.
+
+And `BLOOM_COLOUR` had no coverage row, so a stop added to it was never required to be REACHED
+by a recording. The facing lane closed the other half the day before by requiring it to be
+NAMED by the prompt. Named and reached are different claims, and a table needs both.
+
+### The landmark, shipped separately as `bedd931`
+
+Two defects in one method, one cause: **half 0 was treated as a cache of a world that had moved
+on**. A palette revision never reached the great tree, and a stature revision arrived over four
+seconds and then went away again at the settle. A cold boot was always right, which is why no
+gate had it — and no gate could, because nothing in `tools/` drove a tend. `tools/landmark.mjs`
+does. All four revisions now arrive byte-identical to a cold boot.
+
+### And the lane stopped in the middle, on purpose
+
+It opened while the facing lane was live in the same working tree, and the first schema edit
+red-gated that lane's stop-coverage test within minutes. Backed out, written up, and held until
+`73f41be` landed — CLAUDE.md's footprint rule doing exactly what the `marks.ts` collision was
+written to prevent. The measurement taken during that window is labelled in
+`shots/lanes/range/FINDINGS.md` as having run against an in-flight prompt and was re-run against
+production afterwards; the numbers in BASELINE-V2 §23 are the second run.

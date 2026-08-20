@@ -280,9 +280,17 @@ async function main() {
   for (const p of prompts) {
     const started = Date.now()
     let r = await one(p)
+    // TRANSIENT, AND THEREFORE RETRIED ONCE. A rail needs its window waited out; an upstream
+    // timeout needs nothing but asking again. Neither is a fact about the gardener's
+    // vocabulary, and a run that reported one as a NOTHING would be reporting the network as
+    // a silent no-op — the exact confusion this tool exists to remove.
     if (r.outcome === 'ERROR' && /rate-limited/.test(r.detail ?? '')) {
       console.log(`  … ${p.id.padEnd(18)} rate-limited — waiting out the window and asking once more`)
       await sleep(RAIL_WAIT_MS)
+      r = await one(p)
+    } else if (r.outcome === 'ERROR' && /timeout|unreachable|busy/.test(r.detail ?? '')) {
+      console.log(`  … ${p.id.padEnd(18)} ${r.detail} — asking once more`)
+      await sleep(PACE_MS)
       r = await one(p)
     }
     rows.push(r)

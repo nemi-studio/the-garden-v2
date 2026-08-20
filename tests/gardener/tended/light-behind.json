@@ -2,43 +2,43 @@
   "id": "light-behind",
   "forWhat": "a bearing change on the destination — the discrete pole revision, which the transition choreographs as a light going out and another kindling rather than as a light travelling.",
   "said": "Put the light behind me.",
-  "base": "{\"schemaVersion\":1,\"id\":\"cold-moon-orchard\",\"title\":\"An old orchard gone blue under the moon, one elder tree still keeping the path\",\"note\":\"An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1},\"species\":{\"grass\":0.75,\"tufts\":0.4,\"trees\":0.55,\"blooms\":0.2},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"blooms\":\"rare\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}",
-  "promptVersion": "4.3",
+  "base": "{\"schemaVersion\":1,\"id\":\"old-orchard-under-full-moon\",\"title\":\"An old orchard thinning to silence, one ancient tree still holding the path under a cold moon.\",\"note\":\"An old orchard under a full moon. The trees are thinning out and there is one much older one still standing near the path. Everything is cold and blue and very quiet.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1},\"species\":{\"grass\":0.6,\"tufts\":0.4,\"trees\":0.5,\"blooms\":0.2},\"groves\":{\"character\":\"rare\",\"scale\":1.3,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"blue-green\",\"accent\":\"pale\",\"blooms\":\"rare\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"moonlit-blue\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"moon-white\"}]}",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:55:53.545Z",
+  "recordedAt": "2026-08-19T21:38:05.092Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBuY6T2N5DBJ4maSDHWV",
+    "id": "msg_011CeCq5ma31oduHjvf9nvpc",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "thinking",
         "thinking": "",
-        "signature": "CAISlAIKhwEIEBgCKkA7MVZn8P0Npv/KBHlnyxFeHG315JhGyxWtxiHOrZTxaTxErSoyleJUWMgAw9bOEISNkOQgTkMBrw1hGA6nw327Mg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDB1+M37R74fkNvN5whoMfN/MoU2U2zW5+MXXIjB1nDRjTSNDZSA98XPcbqeopRXRyyDG1pofypkDDtZ7dwQmzmoxH6LxS/uFn3B+qtsqOnan6cUfVhC5/0OZ6C6LYQn99vuRBPHvX9vp4ojPYKppwijWHjPOZHSuzB6OYutoVPvzhzej+iBlwLIYAQ=="
+        "signature": "CAISmwIKjgEIEBgCKkA9oBRxeoAQ3JcqCxbsLrtU6fENM9IC+DuflTzOeiwZF/wFsVdv8OMlBhb78SjOCuj7LSYXXHVZiU8IcRMBLf4RMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWaoAbzEmNQGEgzjVjWzV8fUXX29KgUaDKD7wl8H4WYqmUz/GCIwgRgTHWOH/3HxjdEXxOSALzn5uuG47MVOjxFNkLD6SNcKNxko8tz4GYC4JiEq+L6EKjpcdcvCeu1VHb0dbvSlQfPO8KjdSf3og0Wd5T7aO3BES6J/xZYuMhUJoUk4gUwK8CYPCtOa31fDmen5GAE="
       },
       {
         "type": "text",
-        "text": "{\"changes\":[{\"field\":\"poles\",\"value\":\"s:moon-white\"},{\"field\":\"note\",\"value\":\"Put the light behind me.\"}]}"
+        "text": "{\"reach\":{\"asked\":\"\",\"landed\":\"exact\"},\"changes\":[{\"field\":\"poles\",\"value\":\"s:moon-white\"},{\"field\":\"note\",\"value\":\"Put the light behind me.\"}]}"
       }
     ],
     "stop_reason": "end_turn",
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 379,
+      "input_tokens": 386,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 8388,
+      "cache_read_input_tokens": 11024,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 379,
-          "output_tokens": 64,
-          "cache_read_input_tokens": 8388,
+          "input_tokens": 386,
+          "output_tokens": 83,
+          "cache_read_input_tokens": 11024,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -47,7 +47,7 @@
           "type": "message"
         }
       ],
-      "output_tokens": 64,
+      "output_tokens": 83,
       "output_tokens_details": {
         "thinking_tokens": 16
       },

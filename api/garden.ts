@@ -42,7 +42,8 @@ import { GARDENER_RAIL, RAIL_WINDOW_MS } from '../src/rails.ts'
 import { serializeSchema, validateSchema, type Issue } from '../src/world/validation.ts'
 import { applyGardenFloor, type FloorIssue } from '../src/world/floor.ts'
 import { encodeGarden } from '../src/world/share.ts'
-import { applyPatch, diffFields, patchFromChanges } from '../src/world/patch.ts'
+import { applyPatch, diffFields, patchFromChanges, reachFromAnswer } from '../src/world/patch.ts'
+import { reachNote, REACH_BACKSTOP } from '../src/world/reach.ts'
 import type { GardenSchema } from '../src/world/schema.ts'
 import { facingFrom, standingFrom, type Standing } from '../src/world/facing.ts'
 import {
@@ -185,6 +186,20 @@ export interface GardenOk {
   /** TEND ONLY · the leaf paths at which the revision differs from the garden that was
    *  sent. Absent on a grow, where the answer is the whole garden. */
   readonly changed?: readonly string[]
+  /**
+   * TEND ONLY · one clause for the person who spoke, or absent.
+   *
+   * Present when the sentence landed on a NEIGHBOUR rather than on the thing it named
+   * ("purple, in this garden's plum."), when it asked for something this world does not have
+   * ("This garden has no wind."), or — as a backstop — when nothing moved at all and nothing
+   * else explained why. Absent when the gardener simply did what was asked, which is the
+   * common case and needs no narration.
+   *
+   * COMPOSED HERE, from a table in `src/world/reach.ts`, and never written by the model:
+   * the gardener supplies the visitor's own word and the field it used, and the description
+   * of what this world actually did comes from the repository. See that file's header.
+   */
+  readonly said?: string
 }
 
 export interface GardenFail {
@@ -768,6 +783,32 @@ export async function handleGardenRequest(req: Request, overrides: Partial<Garde
     ...floored.issues.map((i: FloorIssue) => ({ path: i.path, message: i.message, got: i.got, used: i.used })),
   ]
 
+  /**
+   * ── WHAT THE GARDEN SAYS BACK, AND THE TWO THINGS THAT KEEP IT HONEST ──────
+   *
+   * Measured before this lane, over thirty ordinary visitor sentences: four in thirty moved
+   * nothing and said nothing. A silent no-op is the one answer a garden may never give
+   * somebody who spoke to it — they cannot tell it from a bug, from a slow frame, or from
+   * being ignored, and the next thing they do is say it again and get nothing twice.
+   *
+   *   1. IT IS CHECKED AGAINST THE REAL DIFF. `reachNote` is handed `changed`, so a note
+   *      naming a field that did not move is dropped rather than shown. The model chooses
+   *      which row of the voice table to read; the diff decides whether the row is true.
+   *   2. IT CANNOT INVENT A COLOUR. The descriptive half comes from `src/world/reach.ts`,
+   *      next to the hues it describes. The model contributes the visitor's own word.
+   *
+   * And when the world did not move at all and nothing above produced a sentence, the
+   * backstop fires — a deliberately poor sentence, counted by `tools/vocabulary.mjs`,
+   * because a backstop that read well is a backstop nobody hurries to stop needing.
+   */
+  const changed = task.kind === 'tend' ? diffFields(task.current, floored.schema) : undefined
+  let said: string | undefined
+  if (task.kind === 'tend' && changed) {
+    said = reachNote(reachFromAnswer(doc), changed, floored.schema) ?? undefined
+    const moved = changed.some((p) => p !== 'id' && p !== 'title' && p !== 'note')
+    if (!said && !moved) said = REACH_BACKSTOP
+  }
+
   let share: string
   try {
     share = encodeGarden({ schema: floored.schema, seed })
@@ -791,7 +832,11 @@ export async function handleGardenRequest(req: Request, overrides: Partial<Garde
       // is the only place that has both ends of the revision in its hands at once — and
       // because the engine reads it to decide which layers of the world a transition has to
       // rebuild at all (TENDING.md §4.7). On a grow it is absent: everything moved.
-      ...(task.kind === 'tend' ? { changed: diffFields(task.current, floored.schema) } : {}),
+      //
+      // Computed ONCE, above, because the reach note is checked against this same list and
+      // two calls to `diffFields` would be two answers to what moved.
+      ...(changed ? { changed } : {}),
+      ...(said ? { said } : {}),
     } satisfies GardenOk,
     200,
   )

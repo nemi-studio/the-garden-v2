@@ -348,7 +348,7 @@ function tending(
     currentGarden = answer.result.garden
     writeAddress(currentGarden, shortLinkIdFor)
     api.tend(answer.result.garden.schema)
-    showNotes(answer.result.notes)
+    showNotes(answer.result.notes, answer.said)
     // WHAT WAS SAID, KEPT — this is the sentence that goes at the top of every print. Only
     // recorded on success, so a print never carries a sentence the garden did not take.
     lastSaid = said

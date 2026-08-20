@@ -2,19 +2,19 @@
   "id": "smoky-ember-dusk",
   "forWhat": "the ember sky register and the warm foliage register, with hazy air.",
   "prompt": "The last of the light, warm and smoky, like there has been a fire somewhere. Dry, dusty, yellowish leaves and a heavy orange sky.",
-  "promptVersion": "4.3",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:38:49.493Z",
+  "recordedAt": "2026-08-19T21:37:18.700Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBtELgfSkbvTEP1rxDGH",
+    "id": "msg_011CeCq28ju1Qss4w392L36U",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"id\":\"smoke-and-dry-gold\",\"title\":\"Dust in the air and yellowed leaves under a heavy orange sky, the light going out slowly.\",\"note\":\"The last of the light, warm and smoky, like there has been a fire somewhere. Dry, dusty, yellowish leaves and a heavy orange sky.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.05},\"species\":{\"grass\":0.7,\"tufts\":0.6,\"trees\":0.7,\"blooms\":0.25},\"groves\":{\"character\":\"scattered\",\"scale\":1.2,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"golden\",\"accent\":\"gold\",\"bloomColour\":\"gold\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"w\",\"temperature\":\"warm-gold\"},{\"bearing\":\"ne\",\"temperature\":\"dusky-rose\"}]}"
+        "text": "{\"id\":\"smoke-and-dry-gold\",\"title\":\"Dry yellowish leaves under a heavy orange sky, the last warm light off somewhere burning\",\"note\":\"The last of the light, warm and smoky, like there has been a fire somewhere. Dry, dusty, yellowish leaves and a heavy orange sky.\",\"ground\":{\"cover\":\"sparse\",\"regionScale\":1.05},\"species\":{\"grass\":0.7,\"tufts\":0.5,\"trees\":0.7,\"blooms\":0.2},\"groves\":{\"character\":\"scattered\",\"scale\":1.1,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"golden\",\"accent\":\"gold\",\"bloomColour\":\"gold\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"w\",\"temperature\":\"warm-gold\"},{\"bearing\":\"ne\",\"temperature\":\"dusky-rose\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -23,7 +23,7 @@
     "usage": {
       "input_tokens": 83,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 9567,
+      "cache_read_input_tokens": 11895,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -32,7 +32,7 @@
         {
           "input_tokens": 83,
           "output_tokens": 327,
-          "cache_read_input_tokens": 9567,
+          "cache_read_input_tokens": 11895,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,

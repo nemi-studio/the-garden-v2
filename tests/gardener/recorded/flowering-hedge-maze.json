@@ -2,24 +2,19 @@
   "id": "flowering-hedge-maze",
   "forWhat": "the colour-clamp stress case from the prose side: abundant blooms on a rose accent.",
   "prompt": "A hedge maze absolutely covered in flowers. Deep pink and rose everywhere, spilling over the hedges. Close, enclosed, full of colour.",
-  "promptVersion": "4.3",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:38:27.504Z",
+  "recordedAt": "2026-08-19T21:36:58.523Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBtCeJWgx2Vd4c4pqJ7d",
+    "id": "msg_011CeCpze6gR1G5MFocFh5fB",
     "type": "message",
     "role": "assistant",
     "content": [
       {
-        "type": "thinking",
-        "thinking": "",
-        "signature": "CAIS0AIKhwEIEBgCKkAgUvr3sRSqRhBNtx+2P44qrH91bjMfrzfqe3cKVNy9Zk5DmDp6IKpK0kJNW1T5QtQOkzZkq6doAZ9vBksgFJLYMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDKz5x7NmcNQga4+d+BoMoOcZQX8bVmOHn4vvIjAjZOhUOWdfLU2IwbLoS7mS6vJrXqkhvZITuPl3mMxc+Gbl+4+HTaM3nZsbA6sCpJcqdoMtIFwAxLW+OxkGMczhBpbGF26W5B4fnPHj3ESZMAmXfcleIW+ZOaaGfX6S3E6riWPhsc79XZH78z9uiUNU66oGAMSE3Dk9MHUS4kUCo+1Iv507kftVbyhcyhPGuKxzCTHV7L6NHXPPhme4OXlcG9NH3luPv3UYAQ=="
-      },
-      {
         "type": "text",
-        "text": "{\"id\":\"the-rose-maze\",\"title\":\"A hedge maze drowned in deep pink, every turn walled in bloom\",\"note\":\"A hedge maze absolutely covered in flowers. Deep pink and rose everywhere, spilling over the hedges. Close, enclosed, full of colour.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":0.8,\"tufts\":1.5,\"trees\":0.9,\"blooms\":1.5},\"groves\":{\"character\":\"dense\",\"scale\":1.8,\"corridor\":true},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"rose\",\"bloomColour\": \"dusty-pink\",\"blooms\":\"abundant\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"dusky-rose\"},{\"bearing\":\"sw\",\"temperature\":\"warm-gold\"}]}"
+        "text": "{\"id\":\"the-rose-maze\",\"title\":\"A hedge maze drowning in deep pink, its walls spilling rose over every corner\",\"note\":\"A hedge maze absolutely covered in flowers. Deep pink and rose everywhere, spilling over the hedges. Close, enclosed, full of colour.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":0.9,\"tufts\":1.5,\"trees\":1.2,\"blooms\":1.5},\"groves\":{\"character\":\"dense\",\"scale\":1.9,\"corridor\":true},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"rose\",\"bloomColour\":\"dusty-pink\",\"blooms\":\"abundant\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"dusky-rose\"},{\"bearing\":\"sw\",\"temperature\":\"warm-gold\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -28,7 +23,7 @@
     "usage": {
       "input_tokens": 85,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 9567,
+      "cache_read_input_tokens": 11895,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -36,8 +31,8 @@
       "iterations": [
         {
           "input_tokens": 85,
-          "output_tokens": 376,
-          "cache_read_input_tokens": 9567,
+          "output_tokens": 328,
+          "cache_read_input_tokens": 11895,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -46,9 +41,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 376,
+      "output_tokens": 328,
       "output_tokens_details": {
-        "thinking_tokens": 47
+        "thinking_tokens": 0
       },
       "service_tier": "standard",
       "inference_geo": "global"

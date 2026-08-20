@@ -796,3 +796,78 @@ Everything else on §7's list stands, unchanged: no accounts, no database, no pe
 one model, one frozen prompt. And the key is still server-side and still proved so by
 `tools/nokeys.mjs` reading the shipped artifact on every build — the presentation lane added
 four client modules under `src/export/**` and the gate is green on all of them.
+
+---
+
+# THE GARDENER, RANGE LANE — a reasonable sentence must always do something
+
+*Appended at the range lane's close, prompt `4.4`. The evidence is
+[BASELINE-V2 §23](BASELINE-V2.md); this is what changed under the seam.*
+
+## 10 · The measurement that reframed the brief
+
+§5 says the mock corpus cannot tell you whether the PROMPT works, and names `tools/smoke.mjs`
+as the only thing that can. That was true and it was not enough: smoke asks whether a
+description becomes a garden. It cannot ask the question a person standing in one asks.
+
+[`tools/vocabulary.mjs`](tools/vocabulary.mjs) asks it. Thirty ordinary visitor sentences, said
+to the entry garden through the real endpoint, classified on the engine-visible diff. The
+number is the **do-nothing rate**: sentences after which nothing moved and nothing was said.
+
+**13% → 0%.** And the before-column found something the brief had not:
+
+> **A missing stop does not read as silence. It reads as a wrong answer quietly given.**
+
+Every colour sentence in the before-column moved a field. The gardener chose `palette.register`
+correctly, first try, unprompted, every time. The ones a visitor calls "it works" moved 67–79°
+of anchor hue; the ones they call "it does nothing" moved 17–38°. Both reports were true at
+once, and no instrument in this repository could see the difference until one measured paint
+rather than fields.
+
+That is the third term after LAWS §11's two, and it belongs beside them: *wired ≠ reachable by
+prose*, *reachable ≠ in range*, and now **in range ≠ far enough to see**.
+
+## 11 · Three answers, and there is no fourth
+
+    1. DO IT.                                    → no note; the common case
+    2. LAND ON THE NEAREST THING, AND SAY SO.    → "purple, in this garden's plum."
+    3. THIS WORLD HAS NONE OF IT.                → "This garden has no wind."
+
+Carried by a required `reach: { asked, landed }` on `PATCH_SCHEMA`. **Required with sentinels
+rather than optional**, because §8.1 records two live 400s establishing that optionality is the
+grammar expense here — an object with N optional keys is a grammar over every ordered subset of
+N keys. `landed: "exact"` is the nothing-to-report value and it costs the grammar nothing.
+
+It is on the PATCH only. A reach note is something you say to a person who asked for a change
+and got a neighbour; on a GROW there is no neighbour, because there was no garden yet.
+
+### 11.1 · Why the model does not write the sentence
+
+It writes two things and neither is a claim about the world: the visitor's own word (`asked`),
+and which field took the request (`landed`). The descriptive half comes from a voice table in
+[`src/world/reach.ts`](src/world/reach.ts), next to the hues it describes — so the composed
+sentence cannot claim a colour the world does not have.
+
+And **the endpoint checks the choice against the real diff.** A note naming a field that did
+not move is dropped rather than shown, because a false note is worse than no note. *Never
+silent, never false* is two separate mechanisms; this is the second.
+
+The backstop is the third: an empty diff with no sentence gets *"Nothing in this garden moved
+for that."* It is deliberately a poor sentence. Every time it fires the prompt failed to
+classify a request somebody made in good faith, and a backstop that read well is a backstop
+nobody hurries to stop needing.
+
+### 11.2 · What is still short, said plainly
+
+One sentence in thirty — *"Add a pond."* — reaches the backstop. The prompt names a pond in its
+own generosity list and the gardener did not take it, on two separate runs. The visitor gets a
+sentence rather than silence, which is the guarantee this lane makes; they do not get a garden,
+which is what it was aiming at.
+
+## 12 · What §7's "did not build" list says now
+
+Unchanged: no accounts, no database, no persistence, one model, one frozen prompt. The rails
+stand as §9 describes them — note that a thirty-sentence measurement run needs
+`GARDENER_DAILY_PER_VISITOR` raised, which is a statement about the ledger and not about the
+gardener, and `tools/vocabulary.mjs` says so in its own header rather than raising anything
+itself.

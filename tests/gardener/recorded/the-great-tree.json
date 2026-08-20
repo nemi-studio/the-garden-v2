@@ -2,19 +2,24 @@
   "id": "the-great-tree",
   "forWhat": "the landmark at its largest, on ordinary ground. Tests that \"singular\" reads as grandTree.",
   "prompt": "A meadow with one enormous ancient tree in the middle of it. Nothing else is anywhere near that size.",
-  "promptVersion": "4.3",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:38:34.142Z",
+  "recordedAt": "2026-08-19T21:37:04.971Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBtDETqXQi6gsLAro4sS",
+    "id": "msg_011CeCq18aCLpD1GmzG6KTox",
     "type": "message",
     "role": "assistant",
     "content": [
       {
+        "type": "thinking",
+        "thinking": "",
+        "signature": "CAIStAIKjgEIEBgCKkDKaTdy2Qto/onvnBZTct8PI781fOTdYrZda6vATZIJg3h8vwXlI1CsfIJm86SvTw/lLvYiM8vKMYQivxEuCLZiMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWaoAf3DmNQGEgw88xc8oS2onvOaUM0aDA9puvR63ZDednUsKSIwXYjn+be32aurlo4fRUXPQAroKMi4fjadAJaaP6QHxKHRvL1obyYB24tDHKhPa5Q1KlOwyvWN4XT7wdmEyvJpyRZOpRalBi4eOeF+2/Ih0Wl7MOOvDoS9uy4wl9j6JM2Cc1PuMkajanCKRGFbIq92hck4SEc9EHhVENp4Y9g8RvgPQQNpmhgB"
+      },
+      {
         "type": "text",
-        "text": "{\"id\":\"the-one-great-tree\",\"title\":\"A wide meadow holding a single ancient tree, and nothing else that tall.\",\"note\":\"A meadow with one enormous ancient tree in the middle of it. Nothing else is anywhere near that size.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.6},\"species\":{\"grass\":0.95,\"tufts\":0.5,\"trees\":0.25,\"blooms\":0.5},\"groves\":{\"character\":\"rare\",\"scale\":0.8,\"corridor\":false},\"grandTree\":{\"present\":true,\"stature\":\"immense\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"bloomColour\":\"mixed\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}"
+        "text": "{\"id\":\"the-one-old-tree\",\"title\":\"A wide meadow with a single ancient tree standing far above everything else\",\"note\":\"A meadow with one enormous ancient tree in the middle of it. Nothing else is anywhere near that size.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1.6},\"species\":{\"grass\":1.1,\"tufts\":0.5,\"trees\":0.25,\"blooms\":0.5},\"groves\":{\"character\":\"rare\",\"scale\":0.8,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"immense\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"bloomColour\":\"mixed\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"w\",\"temperature\":\"warm-gold\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -23,7 +28,7 @@
     "usage": {
       "input_tokens": 68,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 9567,
+      "cache_read_input_tokens": 11895,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -31,8 +36,8 @@
       "iterations": [
         {
           "input_tokens": 68,
-          "output_tokens": 289,
-          "cache_read_input_tokens": 9567,
+          "output_tokens": 313,
+          "cache_read_input_tokens": 11895,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -41,9 +46,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 289,
+      "output_tokens": 313,
       "output_tokens_details": {
-        "thinking_tokens": 0
+        "thinking_tokens": 29
       },
       "service_tier": "standard",
       "inference_geo": "global"

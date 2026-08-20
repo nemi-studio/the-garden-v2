@@ -42,6 +42,7 @@
  */
 
 import { cloneSchema, type GardenSchema } from './schema.ts'
+import { REACH_LANDINGS, type Reach } from './reach.ts'
 
 /**
  * A PATCH IS A LIST OF CHANGES — `[{field: "species.blooms", value: "1.1"}]` — and it took
@@ -98,6 +99,23 @@ const BOOLEAN = new Set(['groves.corridor', 'grandTree.present'])
  * Dropping it silently would be the same outcome with no sentence attached, and this
  * project's rule about a boundary is that a clamp is reported.
  */
+/**
+ * The `reach` object off an answer, or null.
+ *
+ * Same discipline as `patchFromChanges` beside it: a malformed one is DROPPED rather than
+ * repaired or thrown on, because the whole surface it feeds is a sentence the visitor may or
+ * may not be shown, and there is no version of "half a reach note" worth having. The shape
+ * is checked here; whether it is TRUE is `reachNote`'s question and it needs the diff to
+ * answer it.
+ */
+export function reachFromAnswer(doc: unknown): Reach | null {
+  const r = (doc as { reach?: unknown })?.reach
+  if (!isObject(r)) return null
+  const { asked, landed } = r as { asked?: unknown; landed?: unknown }
+  if (typeof landed !== 'string' || !REACH_LANDINGS.includes(landed)) return null
+  return { asked: typeof asked === 'string' ? asked : '', landed }
+}
+
 export function patchFromChanges(doc: unknown): SchemaPatch {
   const out: Record<string, unknown> = {}
   const changes = (doc as { changes?: unknown })?.changes

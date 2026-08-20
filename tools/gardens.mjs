@@ -59,10 +59,13 @@ import { reportAndExit } from './evidence.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const RECORDED = resolve(__dirname, '..', 'tests', 'gardener', 'recorded')
+const TENDED = resolve(__dirname, '..', 'tests', 'gardener', 'tended')
 
 const { validateSchema } = await import(resolve(__dirname, '..', 'src', 'world', 'validation.ts'))
 const { applyGardenFloor } = await import(resolve(__dirname, '..', 'src', 'world', 'floor.ts'))
 const { encodeGarden } = await import(resolve(__dirname, '..', 'src', 'world', 'share.ts'))
+const { applyPatch, patchFromChanges } = await import(resolve(__dirname, '..', 'src', 'world', 'patch.ts'))
+const { TENDS } = await import(resolve(__dirname, '..', 'tests', 'gardener', 'tends.ts'))
 
 const SEED = 'the-garden-v2'
 /** LAWS §6, and the only value target this file ASSERTS. Everything else it reports. */
@@ -79,17 +82,57 @@ function parseArgs(argv) {
   return args
 }
 
-/** Every recorded garden, put through the endpoint's own boundary — validate then floor —
- *  so what is gated is the world someone would actually be handed. */
+/** One recorded answer, through the endpoint's own boundary — validate then floor — so what
+ *  is gated is the world somebody would actually be handed. */
+const settle = (raw, from) => applyGardenFloor(validateSchema({ ...raw, schemaVersion: 1 }, from).schema).schema
+
+const gardenOf = (schema, id, source) => ({ id, source, schema, share: encodeGarden({ schema, seed: SEED }) })
+
+/**
+ * Every recorded garden — THE GROWN ONES AND THE TENDED ONES.
+ *
+ * ── WHY THE TENDS ARE HERE, AS OF THE RANGE LANE ─────────────────────────────
+ *
+ * They were not, and that was a hole with a familiar shape. This gate exists because *a stop
+ * no end-to-end gate boots is a stop nobody will notice breaking* (DECISIONS, 2026-08-18) —
+ * and it booted the thirteen GROWN gardens only, while a stop reached by a TEND was booted by
+ * nothing at all. `palette.register: plum` is reached by "Purple trees.", which is a tend,
+ * because a colour finding comes from somebody standing in a garden asking it to change. So
+ * three new stops would have shipped with the charter checks run on none of them.
+ *
+ * A tend's garden is its base with its patch applied, exactly as `tools/record.mjs` computes
+ * it: a recorded grow, or the RESULT of an earlier tend (`emptier-again` stands on `emptier`,
+ * `deeper-copper` on `turning`). The chain is walked in corpus order, which is the order it
+ * was recorded in.
+ */
 async function corpus() {
   const files = (await readdir(RECORDED)).filter((f) => f.endsWith('.json')).sort()
   const out = []
+  const grown = new Map()
   for (const f of files) {
     const doc = JSON.parse(await readFile(join(RECORDED, f), 'utf8'))
     const text = doc.response.content.find((b) => b.type === 'text')?.text
-    const v = validateSchema({ ...JSON.parse(text), schemaVersion: 1 })
-    const schema = applyGardenFloor(v.schema).schema
-    out.push({ id: doc.id, source: doc.source, schema, share: encodeGarden({ schema, seed: SEED }) })
+    const schema = settle(JSON.parse(text))
+    grown.set(doc.id, schema)
+    out.push(gardenOf(schema, doc.id, doc.source))
+  }
+
+  const tended = new Map()
+  for (const t of TENDS) {
+    const from = 'garden' in t.base ? grown.get(t.base.garden) : tended.get(t.base.tend)
+    if (!from) continue
+    let doc
+    try {
+      doc = JSON.parse(await readFile(join(TENDED, `${t.id}.json`), 'utf8'))
+    } catch {
+      continue
+    }
+    const text = doc.response.content.find((b) => b.type === 'text')?.text
+    // THE DEFAULTS ARE THE GARDEN BEING TENDED, which is the endpoint's own rule: a malformed
+    // revision degrades toward the world under your feet rather than toward the authored one.
+    const schema = settle(applyPatch(from, patchFromChanges(JSON.parse(text))), from)
+    tended.set(t.id, schema)
+    out.push(gardenOf(schema, `${t.id}(tend)`, doc.source))
   }
   return out
 }

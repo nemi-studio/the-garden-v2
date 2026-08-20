@@ -3613,3 +3613,169 @@ same way — and finalised. The grain-1 filled crown is the default and there ar
 What exists as evidence here is the before/after pair of v2 against itself, the four-ceiling
 weight table above, and the live pull. The v1 panel was a convenience for a judgement that had
 already been made by eye, which is the gate this lane was always going to be settled by.
+
+---
+
+## §23 · THE RANGE LANE — eight registers, nearest reach, and the landmark (2026-08-19)
+
+Calvin, tending: *"cherry blossom works but white blossom does nothing; golden trees works but
+purple trees does nothing"*, and separately *"a colour change lands on the meadow trees and
+leaves the great tree untouched"*. Three reports. Four causes, and only one of them was the
+one in the sentence.
+
+Prompt `4.3` → `4.4`, corpus re-recorded live (13 grow, 19 tend). Nothing in the authored world
+moved: `identity.mjs` is 26/26 byte-identical against epoch `flowers`.
+
+### 23.1 · The measurement, and what it changed about the question
+
+[`tools/vocabulary.mjs`](tools/vocabulary.mjs) is new: thirty ordinary visitor sentences
+([`tests/gardener/vocabulary.ts`](tests/gardener/vocabulary.ts)) said to the entry garden
+through the real endpoint, classified on the engine-visible diff with `id`/`title`/`note`
+stripped. Three outcomes — MOVED, SAID (nothing moved and the garden said why), and NOTHING.
+
+| | before (`4.3`) | after (`4.4`) |
+|---|---:|---:|
+| MOVED | 26 | 25 |
+| SAID | 0 | 5 |
+| **NOTHING — the do-nothing rate** | **4 / 30 = 13%** | **0 / 30 = 0%** |
+
+**The colour failures were never silent.** They were wrong answers quietly given, and the
+before-column says so in one table — the gardener found `palette.register` every time, on the
+first try, unprompted:
+
+| paint moved | sentence | before | after |
+|---:|---|---|---|
+| 17° → 39° | "Blue trees." | `blue-green` | **`dusk-blue`** |
+| 27° → 49° | "Lavender flowers." | `dusty-pink` | **`plum`** |
+| 28° → 81° | "Purple trees." | `blue-green` | **`plum`** |
+| 79° → 79° | "Make the leaves red." | `golden` | **`copper`** |
+| 73° → 85° | "Everything copper and rust." | `golden` | **`copper`** |
+| 67° → 67° | "Golden trees." | `golden` | `golden` *(control, unchanged)* |
+| 25° | "White blossom." | `bloomColour` only | **`bloomColour` + `blooms: frequent`** |
+
+The three sentences a visitor reports as WORKING moved 67–79°; the ones reported as DOING
+NOTHING moved 17–38°, having moved the right field just the same. Both reports were true. So:
+
+> **A missing stop does not read as silence. It reads as a wrong answer quietly given** — and
+> only a measurement in degrees of paint separates the two.
+
+### 23.2 · Eight registers, and the wire does not move
+
+`copper` `[20, 12, 32, 4]`, `plum` `[300, 318, 282, 336]`, `dusk-blue` `[224, 212, 238, 250]`,
+and `plum` `[292, 306, 278]` in the bloom table. Appended, so no saved index moves; three bits
+already held eight and now use all eight, so `SHARE_VERSION` stays 1 and the layout is
+*unchanged* rather than merely compatible.
+
+`copper` earns its slot on the SECOND sentence: `golden` already answers "copper and rust" at
+73°, but a visitor who says "gold" and then *"no — more copper"* had nowhere to go, which is
+the repeat failure TENDING §6 is about, pointed at the colour table.
+
+### 23.3 · The palette balance, measured against the charter — `tools/registerstrip.mjs`
+
+Every register, both poses, against BASELINE's own dusk targets (mid-tone ≥ 30%, p50 ≥ 55).
+`moved` is coverage against `deep-green`; **`by` is the mean pixel delta — the magnitude**.
+
+| register | pole-wide moved / by | mid% | p50 | grove-walk moved / by | mid% | p50 |
+|---|---:|---:|---:|---:|---:|---:|
+| deep-green | — | 52.5 | 67 | — | 36.4 | 56 |
+| sage-warm | 13.7% / 3.3 | 52.5 | 67 | 10.8% / 4.7 | 36.4 | 56 |
+| teal-cool | 13.2% / 2.9 | 52.5 | 67 | 10.6% / 4.2 | 36.3 | 56 |
+| blue-green | 16.1% / 4.4 | 52.4 | 67 | 12.3% / 6.6 | 36.2 | 56 |
+| golden | 21.7% / 8.4 | 52.6 | 67 | 15.0% / 11.3 | 36.5 | 56 |
+| **copper** | 22.5% / 8.7 | 52.2 | 67 | 15.5% / **11.6** | 36.0 | **55** |
+| **plum** | 22.9% / 8.3 | 52.1 | 67 | 15.9% / **11.2** | 35.8 | **55** |
+| **dusk-blue** | 19.8% / 5.7 | 52.1 | 67 | 14.3% / **8.7** | 35.8 | **55** |
+
+**Every stop clears the charter**, and the analytic worry this lane wrote down first was wrong
+in an instructive way. Plum foliage is 24% below `deep-green` in mean MARK ALBEDO — physics,
+since only green carries luminance in quantity, and unfixable because LAWS §9 forbids giving a
+register its own lightness band. It is **0.6 of a point** below in FRAME mid-tone mass, because
+the frame's mass is carried by the sky, the haze and the light, none of which a register
+touches. *An analytic swing in albedo is not a swing in the picture.*
+
+Stated because the margin is real: the three new stops sit **exactly on** the `p50 ≥ 55` target
+at `grove-walk`, where the five older ones have a point in hand. `grove-walk` is the tightest
+shot in the set and a darker register is what spends that point.
+
+Bloom `plum` moves more paint than any other bloom stop — **16.1** at `grove-walk` against
+`dusty-pink`'s 12.8.
+
+### 23.4 · White blossom was never a colour stop
+
+`bloomColour` alone repaints the small flower patches on the GROUND. The crowns carry bloom
+colour in proportion to `palette.blooms` — about 6% of a crown's dabs at `occasional`, about a
+third at `abundant` — so **a tree in blossom is the amount as well as the colour**, and the
+prompt taught neither field as being about crowns. `cherry-blossom` works today only because
+the model reached `blooms: frequent` unaided; `white-blossom` did not. One paragraph of prompt,
+no schema change, and the `blossom` tend asserts both fields move.
+
+### 23.5 · Nearest reach — never silent, never false
+
+Three answers and no fourth: **do it**, **land on the nearest thing and say so**, or **say this
+world has none of it**. Carried by a required `reach: { asked, landed }` on the patch — required
+with sentinels rather than optional, because GARDENER §8.1 records that optionality is the
+grammar expense.
+
+The sentence is composed in [`src/world/reach.ts`](src/world/reach.ts) from a voice table beside
+the hues it describes, never by the model, which contributes only the visitor's own word and the
+field. And it is checked against the real diff: **a note naming a field that did not move is
+dropped**, because a false note is worse than no note.
+
+    "purple, in this garden's plum, which is an aubergine at this light."
+    "silver leaves, in this garden's blue-green — the coldest the leaves will take."
+    "rain, in this garden's heaviest air."
+    "This garden has no wind."
+
+**The residual, stated:** one sentence in thirty — *"Add a pond."* — still falls through to the
+backstop, *"Nothing in this garden moved for that."* The prompt names a pond in its own
+generosity list and the gardener did not take it, twice. The visitor gets a sentence rather than
+silence, which is the guarantee; they do not get a garden, which is the ambition. The backstop
+is deliberately a poor sentence so that nobody stops noticing it.
+
+### 23.6 · The landmark was frozen, and it was two defects
+
+Shipped separately as `bedd931`. On a **cold boot** the great tree was always right. On the
+TEND path `GrandTree.retune` re-paired half 0 from the colours cached when the tree was BUILT
+and never called `build` again — so a palette revision never reached it, and a stature revision
+arrived and then went away again at the settle, because half 0 is the tree that left. One
+cause: half 0 was treated as a cache of a world that had moved on. Measured with the new
+[`tools/landmark.mjs`](tools/landmark.mjs), against a meadow control that arrives at 0.00%:
+
+| revision | before | after |
+|---|---:|---:|
+| "Golden trees." | 11.10% short | **0.00%** |
+| "Colder leaves." | 7.77% short | **0.00%** |
+| "White blossom." | 10.10% short | **0.00%** |
+| "Make the old tree bigger." | 30.88% short | **0.00%** |
+
+`tend A→B` now equals `cold A→C` exactly: tending a garden to a world produces the same picture,
+byte for byte, as booting that world cold.
+
+### 23.7 · Two holes closed in passing, both the same hole
+
+- **`gardens.mjs` booted the grown gardens only.** Every stop in this lane is reached by a
+  TEND, so three registers and a bloom colour would have shipped with the charter checks run on
+  none of them — the 2026-08-18 finding (*a stop no end-to-end gate boots is a stop nobody will
+  notice breaking*) with the word "grown" quietly in front of it. It now boots the tended
+  gardens too, walking each tend's base chain: **91 checks → 224.**
+- **`BLOOM_COLOUR` had no coverage row**, so a stop added to it was never required to be
+  REACHED by a recording. (The facing lane closed the other half the day before by requiring it
+  to be NAMED by the prompt. Named and reached are different claims.)
+
+### 23.8 · Gates
+
+| gate | result |
+|---|---|
+| `npm test` | **233/233** |
+| `tsc --noEmit` | clean |
+| `tools/identity.mjs --lane range` | **26/26 byte-identical** — the authored world is untouched |
+| `tools/verify.mjs --fixture authored` | **56/56** |
+| `tools/gardens.mjs` | **224/224** (13 grown + 19 tended) |
+| `tools/floor.mjs` | **13/13** |
+| `tools/reach.mjs` | **20/20 fields reach the world** |
+| `tools/landmark.mjs --lane range` | **4/4 arrive at 0.00%** |
+| `tools/registerstrip.mjs` | 8 registers + 6 bloom colours, every stop clears the charter |
+| `tools/nokeys.mjs` | clean |
+| `tools/vocabulary.mjs` | **do-nothing 13% → 0%** |
+
+Cost: 32 recording calls plus three thirty-sentence measurement runs, about **$2.10** all in.

@@ -2,20 +2,20 @@
   "id": "one-light",
   "forWhat": "the pole COUNT falling — three ranks to one. Two lights must go out and the destination must stay.",
   "said": "Just one light. Take the others away.",
-  "base": "{\"schemaVersion\":1,\"id\":\"the-three-lamp-crossroads\",\"title\":\"A meadow where three roads meet, and three lamps keep their separate distances.\",\"note\":\"A garden at a crossroads with three lamps standing at different distances — one warm and close, one cold and far off, one a faint rose colour behind you.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1},\"species\":{\"grass\":0.9,\"tufts\":0.6,\"trees\":0.7,\"blooms\":0.5},\"groves\":{\"character\":\"scattered\",\"scale\":1,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\",\"bloomColour\":\"mixed\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"},{\"bearing\":\"e\",\"temperature\":\"cold-blue\"},{\"bearing\":\"s\",\"temperature\":\"dusky-rose\"}]}",
-  "promptVersion": "4.3",
+  "base": "{\"schemaVersion\":1,\"id\":\"the-three-lamp-crossroads\",\"title\":\"A crossing of paths where three lamps hold the dusk at three different distances.\",\"note\":\"A garden at a crossroads with three lamps standing at different distances — one warm and close, one cold and far off, one a faint rose colour behind you.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":1},\"species\":{\"grass\":0.9,\"tufts\":0.6,\"trees\":0.7,\"blooms\":0.5},\"groves\":{\"character\":\"scattered\",\"scale\":1,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"blooms\":\"occasional\",\"bloomColour\":\"mixed\"},\"mood\":{\"air\":\"settled\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"},{\"bearing\":\"e\",\"temperature\":\"cold-blue\"},{\"bearing\":\"s\",\"temperature\":\"dusky-rose\"}]}",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:55:58.686Z",
+  "recordedAt": "2026-08-19T21:38:09.393Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBuYLqxfHxoVDDGYTHib",
+    "id": "msg_011CeCq63cSFtj4D2r5fvYzy",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"changes\":[{\"field\":\"poles\",\"value\":\"n:warm-gold\"},{\"field\":\"note\",\"value\":\"Just one light. Take the others away.\"},{\"field\":\"title\",\"value\":\"A meadow with one lamp left standing, and the other roads gone dark.\"}]}"
+        "text": "{\"reach\":{\"asked\":\"\",\"landed\":\"exact\"},\"changes\":[{\"field\":\"poles\",\"value\":\"n:warm-gold\"},{\"field\":\"title\",\"value\":\"A crossing of paths with one warm lamp left standing in the dusk.\"},{\"field\":\"note\",\"value\":\"Just one light. Take the others away.\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -24,7 +24,7 @@
     "usage": {
       "input_tokens": 428,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 8388,
+      "cache_read_input_tokens": 11024,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -32,8 +32,8 @@
       "iterations": [
         {
           "input_tokens": 428,
-          "output_tokens": 86,
-          "cache_read_input_tokens": 8388,
+          "output_tokens": 105,
+          "cache_read_input_tokens": 11024,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -42,7 +42,7 @@
           "type": "message"
         }
       ],
-      "output_tokens": 86,
+      "output_tokens": 105,
       "output_tokens_details": {
         "thinking_tokens": 0
       },

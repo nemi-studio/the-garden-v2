@@ -56,9 +56,31 @@ const $ = (id: string): HTMLElement | null => document.getElementById(id)
 
 /** The quiet line that says what the boundary or the floor moved. Never an error, never a
  *  modal — the garden is already open behind it. */
-export function showNotes(notes: readonly Note[]): void {
+export function showNotes(notes: readonly Note[], said?: string): void {
   const box = $('notes')
-  if (!box || notes.length === 0) return
+  if (!box) return
+
+  /**
+   * TWO KINDS OF SENTENCE SHARE THIS LINE, AND `said` OUTRANKS THE OTHER.
+   *
+   * A clamp note is the machinery reporting on itself — *the gardener's regionScale was
+   * adjusted to fit this world* — and it is addressed to nobody in particular. `said` is the
+   * GARDEN answering the person who just spoke to it: *purple, in this garden's plum.* When
+   * both exist the second is the one that was asked for, and stacking them would bury it
+   * under a maintenance message.
+   *
+   * The clamp note is not lost by this, it is deprioritised: it fires on its own whenever a
+   * sentence landed exactly and the boundary still had to move something, which is the case
+   * it was written for.
+   */
+  if (said) {
+    box.textContent = said
+    box.classList.add('on')
+    setTimeout(() => box.classList.remove('on'), 9000)
+    return
+  }
+
+  if (notes.length === 0) return
   const which = [...new Set(notes.map((n) => n.path))]
   box.textContent =
     which.length === 1
@@ -86,7 +108,7 @@ const asNotes = (issues: ReadonlyArray<Issue | FloorIssue>): Note[] =>
 export async function askGardener(
   prose: string,
   current?: { schema: unknown; seed: string; facing?: number },
-): Promise<{ result: EntryResult; changed: readonly string[] } | { reason: GardenReason }> {
+): Promise<{ result: EntryResult; changed: readonly string[]; said?: string } | { reason: GardenReason }> {
   let res: Response
   try {
     res = await fetch('/api/garden', {
@@ -117,6 +139,7 @@ export async function askGardener(
     schema?: unknown
     seed?: string
     changed?: readonly string[]
+    said?: string
     notes?: ReadonlyArray<{ path: string; message: string }>
     reasons?: ReadonlyArray<{ code: string; message: string }>
   }
@@ -144,6 +167,11 @@ export async function askGardener(
       notes: [...asNotes(v.issues), ...asNotes(f.issues), ...(body.notes ?? []).map((n) => ({ path: n.path, message: n.message }))],
     },
     changed: body.changed ?? [],
+    // ONE CLAUSE FROM THE GARDEN, or nothing. Composed by the endpoint from a table in
+    // `src/world/reach.ts` and never by the model — see `GardenOk.said`. Passed through
+    // rather than interpreted: this function's job is to return a world, and this is the
+    // world speaking about what it did with the sentence.
+    said: typeof body.said === 'string' ? body.said : undefined,
   }
 }
 

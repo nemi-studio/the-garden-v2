@@ -161,17 +161,39 @@ use, so an immense tree is proportionally slimmer in the crown and thicker in th
 
 | field | type | stops | authored |
 |---|---|---|---|
-| `register` | enum | `deep-green` `sage-warm` `teal-cool` `blue-green` `golden` | `deep-green` |
+| `register` | enum | `deep-green` `sage-warm` `teal-cool` `blue-green` `golden` `copper` `plum` `dusk-blue` | `deep-green` |
 | `accent` | enum | `gold-rose` `gold` `rose` `pale` | `gold-rose` |
-| `bloomColour` | enum | `mixed` `white` `dusty-pink` `gold` `sage` | `mixed` |
+| `bloomColour` | enum | `mixed` `white` `dusty-pink` `gold` `sage` `plum` | `mixed` |
 | `blooms` | enum | `none` `rare` `occasional` `frequent` `abundant` | `occasional` |
 
-`golden` is the one stop in `register` that is not a green, and it is the answer to prose about
-the colour of leaves — autumn, turning, coppery, russet. It is **dark ochre and bronze at this
-hour rather than bright gold**, because the clamp below is not negotiable, and it colours the
-GROUND with the crowns: `register` names the world's foliage register, not one species'. See
-[BASELINE-V2 §21](BASELINE-V2.md) for why it took a live visitor to find that the field every
-gate called healthy could not answer the sentence.
+**`register` holds eight stops and four of them are not greens.** `golden` is bronze and ochre,
+`copper` is rust one step past it, `plum` is a dusk-violet that renders as an aubergine, and
+`dusk-blue` is slate and indigo past the cyans. None of them is the bright version of its own
+name, because the clamp below is not negotiable — and every one of them colours the GROUND with
+the crowns, because `register` names the world's foliage register and not one species'.
+
+Three bits, eight stops, and the field is now **full**: a ninth is a fourth bit and a wire
+layout change (`share.ts`, and `tests/share.test.ts` pins the count).
+
+Why there are eight rather than five is measured rather than argued, and the measurement
+corrected the shape of the question. `golden` was added when a live visitor found that
+*"make the trees golden"* returned a slightly yellower green. Thirty ordinary sentences later
+([BASELINE-V2 §23](BASELINE-V2.md)) the residue was precise: the gardener chose the RIGHT FIELD
+every time, and the sentences a person calls "it works" moved 67–79° of anchor hue while the
+ones they call "it does nothing" moved 17–38°. So the failure mode has a name now —
+
+> **A missing stop does not read as silence. It reads as a wrong answer quietly given.**
+
+— and it needs a measurement in degrees of paint to see at all, which is why
+[`tools/vocabulary.mjs`](tools/vocabulary.mjs) reports one and
+[`tools/registerstrip.mjs`](tools/registerstrip.mjs) reports its pixel equivalent.
+
+**A pale `blossom` register was scoped and deliberately not built.** A register colours the
+ground, so a pale register is a pale field — straw under straw — and nobody who says "white
+blossom" means that. A tree in blossom is a crown carrying pale BLOOM-anchored dabs, which
+`bloomColour` and `blooms` already express together: at `occasional` about 6% of a crown's dabs
+take the bloom floors, at `abundant` about a third. The fix was one paragraph of prompt, not a
+stop.
 
 The schema selects **which hues are in the anchor table and how much of the table they
 own**. It cannot touch `SAT_FLOOR`, `SAT_CEILING`, `LIGHT_FLOOR`, `LIGHT_CEILING` or any of

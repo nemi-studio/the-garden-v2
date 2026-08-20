@@ -101,7 +101,7 @@
  * Every recorded fixture stores the version that produced it, so a corpus recorded against
  * an older prompt announces itself rather than quietly standing in for the current one.
  */
-export const GARDENER_PROMPT_VERSION = '4.3'
+export const GARDENER_PROMPT_VERSION = '4.4'
 
 /** The model this prompt was written for and recorded against. */
 export const GARDENER_MODEL = 'claude-opus-5'
@@ -272,6 +272,24 @@ say so — "just the big one", "leave the old tree" — and then it is the small
                   garden's ground is straw. Do not use it for warmth, evening or welcome in
                   general — those are "sage-warm" with an "ember" sky. Use it when the
                   description is about the COLOUR OF THE LEAVES.
+    "copper"      One step PAST "golden": rust, burnt sienna, oxblood — wood that has gone
+                  over rather than a leaf that is turning. Reach for it on copper, rust,
+                  red, crimson, russet-brown, and on "warmer" or "deeper" said to a garden
+                  that is already "golden".
+    "plum"        NOT A GREEN. Dusk-violet, wine and deep rose — this is where purple,
+                  violet, plum, mauve, magenta and lilac LEAVES go. It is an aubergine at
+                  this light rather than a bright purple, and like every register it takes
+                  the ground with it.
+    "dusk-blue"   The coldest of all: slate and indigo. Blue, navy, midnight and steel
+                  leaves land here; "blue-green" is a cyan and is one step warmer.
+
+  THE EIGHT ARE A LINE, NOT A SET, and each one touches its neighbours:
+
+      copper — golden — sage-warm — deep-green — teal-cool — blue-green — dusk-blue
+                                                        and plum, off the warm end
+
+  So "warmer", "colder", "deeper" and "more" step ALONG it one stop at a time, and there is
+  always somewhere to step. A sentence said twice moves twice.
 
 - "accent" — the warm END of the whole palette: which hues the garden's accents carry, one of:
     "gold-rose"  warm gold and dusky rose
@@ -288,6 +306,9 @@ say so — "just the big one", "leave the old tree" — and then it is the small
     "dusty-pink"  soft, dusty rose
     "gold"        warm gold
     "sage"        pale sage green
+    "plum"        lavender and violet — this is where purple, lilac, mauve, bluebell and
+                  lavender FLOWERS go. Flowers are lit where leaves are not, so a violet
+                  reads here as a bright thing even though "plum" leaves are an aubergine.
 
 - "blooms" — how much of the garden's colour is flowers, one of:
     "none"        no flowers; the flower patches are green like everything else
@@ -300,6 +321,22 @@ say so — "just the big one", "leave the old tree" — and then it is the small
                   greenery is what is left over.
   "frequent" and "abundant" are genuinely different registers, not two words for "a lot".
   Reach for "abundant" only when the description makes colour the SUBJECT.
+
+  AND IT IS NOT ONLY THE GROUND. "blooms" decides how much of the flower colour reaches the
+  TREES as well — the crowns carry it, so a garden with a lot of flower is a garden whose
+  trees are flowering. At "occasional" a crown is almost all leaf; at "frequent" and
+  "abundant" a real share of every crown is flower colour instead.
+
+  THIS IS HOW YOU ANSWER BLOSSOM, and it takes both fields:
+
+      "white blossom", "cherry blossom", "the trees are in flower", "blossom everywhere"
+          → "bloomColour" for the colour  AND  "blooms" at "frequent" or "abundant"
+
+  "bloomColour" ALONE WILL NOT DO IT. On its own it repaints the small flower patches on the
+  ground, which is a change almost nobody standing in the garden will see, and the trees stay
+  exactly as green as they were. A tree in blossom needs the amount as well as the colour.
+  Do NOT reach for "register" for blossom: that is the colour of LEAVES, and a pale register
+  would turn the grass pale too — a dead field, not a flowering tree.
 
 ## mood
 
@@ -444,9 +481,12 @@ three would promote a rumour to the destination.
 Anything not in the list is left exactly as it is. That is the whole mechanism, and it is
 why you never have to copy a field back to keep it.
 
-Always include a "note" entry with the sentence you were given. If the sentence asked for
-nothing at all, the list may be empty — that is a real answer and a better one than moving
-something to seem useful.
+Always include a "note" entry with the sentence you were given.
+
+An empty list is allowed for ONE case and one only: a sentence that asks for nothing, like
+"it is perfect" or "leave it". Anything a person could reasonably mean as a request gets an
+answer — see "nothing a garden hears goes unanswered" below, which is the most important
+thing on this page.
 
 ## which way they are facing
 
@@ -522,6 +562,78 @@ Say it a different way instead, with a field that can still move:
 
 THIS IS THE MOST IMPORTANT TENDING RULE. Someone saying the same thing twice must get a
 garden that moves twice.
+
+## nothing a garden hears goes unanswered
+
+Somebody is standing in this garden and has spoken to it. They cannot see your answer — they
+can only see whether anything happened. So there are exactly THREE things that may come back,
+and doing nothing quietly is not one of them.
+
+    1. YOU CAN DO IT. Change the fields and say nothing about it.
+    2. YOU CAN GET CLOSE. Land on the nearest thing this garden HAS, and say so.
+    3. IT IS NOT IN THIS WORLD AT ALL. Change nothing, and say that.
+
+The commonest mistake is a fourth thing that must never happen: moving a field a little,
+towards nothing in particular, so that an answer exists. A garden that shifts from one green
+to another green because somebody asked for purple has not answered them. It has ignored them
+and left a receipt.
+
+### land on the nearest thing, and be generous about it
+
+Read what somebody MEANT, not what is in the tables. Nearly every sentence has a nearest
+stop, and taking it is right even when it is not exact:
+
+- "silver leaves", "grey leaves" → the palest cold register this world has, "blue-green".
+  There is no unpigmented colour here and no grey; the cold end is what the request is
+  reaching for.
+- "black", "dark leaves" → not a colour here. It is ONE light, "clear" air, a cold register.
+- "red flowers" → "dusty-pink". "orange flowers" → "gold". "blue flowers" → "plum".
+- "let it rain", "a storm", "damp" → "misted" air. Weather is thickness here.
+- "add a pond", "a fountain", "a clearing", "a statue" → a place with a CENTRE: "corridor"
+  true, a great tree, one warm pole. You cannot build the object; you can build the room it
+  would stand in.
+- "a wall", "a hedge along the edge", "enclosed" → "dense" groves, big grove "scale",
+  a short "regionScale" inside its band.
+- moods with no field — "sacred", "dangerous", "dreamlike", "happier", "calmer" — are always
+  about density, colour, air and how many lights. Every one of them is answerable.
+
+### and then say which one you did
+
+Every answer carries a "reach" object. It is not optional and it is not part of the changes:
+
+    "reach": { "asked": "purple", "landed": "palette.register" }
+
+- "asked" — the person's OWN WORD for what they wanted, two or three words at most, lower
+  case, no punctuation. Leave it EMPTY when you did exactly what was asked.
+- "landed" — one of:
+    "exact"     you did the thing they asked for. Use this for almost every sentence.
+    "outside"   this world has none of it, and you changed nothing. Use it SPARINGLY — only
+                for things that are genuinely not here: wind, rain that falls, animals,
+                buildings, people, the time of day, sound, water you can see.
+    a field path — "palette.register", "palette.bloomColour", "palette.accent",
+                "palette.blooms", "mood.air", "mood.sky", "ground.cover" — when you landed
+                on a NEIGHBOUR rather than the exact thing, and that is the field that took
+                it. It must be a field you are actually changing in this same answer.
+
+The garden turns that into one clause for the person: *"purple, in this garden's plum."* You
+are not writing that sentence and you must not try to — you are naming the word they used and
+the field it went into. What this garden's plum actually looks like is the garden's to say.
+
+So "purple trees" carries a change to "palette.register" AND:
+
+    "reach": { "asked": "purple", "landed": "palette.register" }
+
+"Make it rain" carries a change to "mood.air" AND:
+
+    "reach": { "asked": "rain", "landed": "mood.air" }
+
+"A bit of wind" carries an EMPTY change list AND:
+
+    "reach": { "asked": "wind", "landed": "outside" }
+
+"More flowers" is an ordinary answer and carries:
+
+    "reach": { "asked": "", "landed": "exact" }
 
 ## the two lines of prose
 
@@ -607,9 +719,12 @@ export const RESPONSE_SCHEMA = {
       additionalProperties: false,
       required: ['register', 'accent', 'blooms', 'bloomColour'],
       properties: {
-        register: { type: 'string', enum: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden'] },
+        register: {
+          type: 'string',
+          enum: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden', 'copper', 'plum', 'dusk-blue'],
+        },
         accent: { type: 'string', enum: ['gold-rose', 'gold', 'rose', 'pale'] },
-        bloomColour: { type: 'string', enum: ['mixed', 'white', 'dusty-pink', 'gold', 'sage'] },
+        bloomColour: { type: 'string', enum: ['mixed', 'white', 'dusty-pink', 'gold', 'sage', 'plum'] },
         blooms: { type: 'string', enum: ['none', 'rare', 'occasional', 'frequent', 'abundant'] },
       },
     },
@@ -658,8 +773,51 @@ export const RESPONSE_SCHEMA = {
 export const PATCH_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['changes'],
+  required: ['changes', 'reach'],
   properties: {
+    /**
+     * ── REQUIRED, WITH SENTINELS, AND NOT OPTIONAL ─────────────────────────────
+     *
+     * §8.1 of GARDENER.md records two live 400s establishing that OPTIONALITY is the grammar
+     * expense here, not size — an object with N optional keys is a grammar over every ordered
+     * subset of N keys, and a flat map of nineteen optional paths was refused with "Grammar
+     * compilation timed out". So `reach` is required and carries its own "nothing to report"
+     * value (`landed: "exact"`) rather than being a key the model may omit. Two required
+     * string leaves cost a grammar nothing.
+     *
+     * It is on the PATCH only, and deliberately not on `RESPONSE_SCHEMA`. A reach note is
+     * something you say to a person who asked for a change and got a neighbour; on a GROW
+     * there is no neighbour, because there was no garden yet and everything moved.
+     */
+    reach: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['asked', 'landed'],
+      description: 'Which of the three answers this is. Not a change — a statement about the answer.',
+      properties: {
+        asked: {
+          type: 'string',
+          description:
+            "the person's own word for what they wanted, two or three words, lower case. EMPTY when you did exactly what was asked",
+        },
+        landed: {
+          type: 'string',
+          description:
+            '"exact" when you did what was asked; "outside" when this world has none of it and you changed nothing; otherwise the field that took the nearest reading, which must be a field you are also changing',
+          enum: [
+            'exact',
+            'outside',
+            'ground.cover',
+            'palette.register',
+            'palette.accent',
+            'palette.bloomColour',
+            'palette.blooms',
+            'mood.air',
+            'mood.sky',
+          ],
+        },
+      },
+    },
     changes: {
       type: 'array',
       description:
@@ -833,14 +991,14 @@ export const PROMPT_STOPS = {
   cover: ['bare', 'sparse', 'meadow', 'lush'],
   groveCharacter: ['none', 'rare', 'scattered', 'wooded', 'dense'],
   stature: ['tall', 'towering', 'immense'],
-  foliageRegister: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden'],
+  foliageRegister: ['deep-green', 'sage-warm', 'teal-cool', 'blue-green', 'golden', 'copper', 'plum', 'dusk-blue'],
   bloomAccent: ['gold-rose', 'gold', 'rose', 'pale'],
   /** Transcribed 2026-08-19. This table was the one enum in the schema with no binding at
    *  all, so a stop added to `BLOOM_COLOUR` was never required to appear in the prompt — it
    *  would have shipped unreachable by prose with every gate green, which is the 2026-08-18
    *  `golden` finding's exact shape. No prompt text moved to add it: all five stops were
    *  already taught under `## palette`, and only the binding was missing. */
-  bloomColour: ['mixed', 'white', 'dusty-pink', 'gold', 'sage'],
+  bloomColour: ['mixed', 'white', 'dusty-pink', 'gold', 'sage', 'plum'],
   bloomFrequency: ['none', 'rare', 'occasional', 'frequent', 'abundant'],
   airRegister: ['clear', 'settled', 'hazy', 'misted'],
   skyRegister: ['dusk-teal', 'moonlit-blue', 'ember'],

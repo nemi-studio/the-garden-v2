@@ -202,6 +202,62 @@ export const TENDS: readonly TendPrompt[] = [
     mayChange: ['palette.register', 'palette.accent', 'palette.blooms', 'palette.bloomColour', 'mood.air', 'mood.sky'],
   },
   {
+    id: 'purple',
+    base: { garden: 'the-path-home' },
+    forWhat:
+      "THE SENTENCE THE RANGE LANE WAS OPENED BY. `palette.register` was the right field and the gardener always found it; with four greens and a gold in the table the nearest stop to purple was a BLUE-GREEN, and the live answer moved 28° of anchor hue — a green garden that stayed green while reporting a change. Calvin's report and the gate were both correct at the same time, which is the whole finding. `plum` is where it lands now, and the reply says so in a clause because landing next door silently is the other half of the same failure.",
+    said: 'Purple trees.',
+    mustChange: ['palette.register'],
+    /** Same shape as `turning`'s, and the same assertion inside it: `species.*` and `groves.*`
+     *  are absent, because a sentence about the colour of leaves must not thin the trees. */
+    mayChange: ['palette.register', 'palette.accent', 'palette.blooms', 'palette.bloomColour', 'mood.air', 'mood.sky'],
+  },
+  {
+    id: 'deeper-copper',
+    base: { tend: 'turning' },
+    forWhat:
+      'THE SECOND SENTENCE, which is the only reason `copper` exists. `golden` already answers "copper and rust" on the first ask — so this is a garden that has ALREADY turned, told to go further, and before this lane there was nowhere warmer to go and the honest answer was no answer. It is the repeat case TENDING.md §6 is about, pointed at the colour table instead of at the wavelength: said twice, the garden must move twice.',
+    said: 'Deeper — more copper than gold.',
+    mustChange: ['palette.register'],
+    mayChange: ['palette.register', 'palette.accent', 'palette.blooms', 'palette.bloomColour', 'mood.sky'],
+  },
+  {
+    id: 'bluer',
+    base: { garden: 'moonlit-orchard' },
+    forWhat:
+      'the cold end, and the smallest move in the whole before-measurement: "Blue trees." landed on `blue-green` 17° from where it started, because `blue-green`\'s dominant anchor is 186° — a cyan. `dusk-blue` is a true blue and shares 212° with its neighbour, so this also checks that the two read as ADJACENT rather than as a jump.',
+    said: 'Make the leaves blue.',
+    mustChange: ['palette.register'],
+    mayChange: ['palette.register', 'palette.accent', 'palette.blooms', 'palette.bloomColour', 'mood.air', 'mood.sky'],
+  },
+  {
+    id: 'lavender',
+    base: { garden: 'the-cottage-border' },
+    forWhat:
+      'the same gap one field down. `bloomColour` had white, pink, gold and sage and nothing between 108° and 348°, so "Lavender flowers." answered `dusty-pink` — pink, for the commonest flower colour in any garden anybody has stood in. It is said to the corpus\'s flower garden because that is where somebody would say it.',
+    said: 'Lavender flowers.',
+    mustChange: ['palette.bloomColour'],
+    mayChange: ['palette.bloomColour', 'palette.accent', 'palette.blooms', 'species.blooms'],
+  },
+  {
+    id: 'blossom',
+    /**
+     * SAID TO A GARDEN WHOSE FLOWERS ARE NOT ALREADY WHITE, and the first base was wrong for
+     * a reason worth keeping: `the-path-home` is already `bloomColour: white`, so the gardener
+     * named that field, correctly, and the DIFF could not show it. This corpus asserts on the
+     * diff and not on the patch on purpose (see the header) — which means a base has to be a
+     * garden the sentence can actually move, or the assertion is about the base rather than
+     * about the answer. `overgrown-ruin` is `mixed` at `occasional` and carries the most trees
+     * in the corpus, which is also the right place to be told about blossom.
+     */
+    base: { garden: 'overgrown-ruin' },
+    forWhat:
+      'THE FIRST FINDING, AND IT IS NOT A COLOUR STOP AT ALL. "White blossom." did nothing visible because the gardener answered `bloomColour` alone, which repaints the small flower patches on the GROUND while the trees stay exactly as green as they were. A tree in blossom is a crown carrying pale bloom-anchored dabs, and the share of a crown that carries them is `palette.blooms` — 6% at `occasional`, a third at `abundant`. So the assertion is that BOTH fields move: the colour and the amount. Fixed in one prompt line rather than in the schema, and this is what holds that line down.',
+    said: 'White blossom.',
+    mustChange: ['palette.bloomColour', 'palette.blooms'],
+    mayChange: ['palette.bloomColour', 'palette.blooms', 'palette.accent', 'species.blooms', 'species.trees'],
+  },
+  {
     id: 'nothing-to-do',
     base: { garden: 'the-great-tree' },
     forWhat:

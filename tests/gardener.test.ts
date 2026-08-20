@@ -414,6 +414,7 @@ test('every enum stop appears in at least one recorded answer, or is a declared 
     register: new Set(),
     accent: new Set(),
     bloomFrequency: new Set(),
+    bloomColour: new Set(),
     air: new Set(),
     sky: new Set(),
     bearing: new Set(),
@@ -432,6 +433,7 @@ test('every enum stop appears in at least one recorded answer, or is a declared 
     seen.register.add(s.palette.register)
     seen.accent.add(s.palette.accent)
     seen.bloomFrequency.add(s.palette.blooms)
+    seen.bloomColour.add(s.palette.bloomColour)
     seen.air.add(s.mood.air)
     seen.sky.add(s.mood.sky)
     for (const p of s.poles) {
@@ -449,6 +451,12 @@ test('every enum stop appears in at least one recorded answer, or is a declared 
     ...missing('groveCharacter', GROVE_CHARACTER, seen.groveCharacter),
     ...missing('stature', STATURE, seen.stature),
     ...missing('register', FOLIAGE_REGISTER, seen.register),
+    // ADDED WITH THE RANGE LANE. `BLOOM_COLOUR` was the one enum with no coverage row at
+    // all, so a stop added to it was never required to be REACHED by a recording — the
+    // 2026-08-18 `golden` finding's exact shape, one table over. (The facing lane closed
+    // the other half of the same hole by adding it to BINDINGS, which requires it to be
+    // NAMED by the prompt. Named and reached are different claims and this is the second.)
+    ...missing('bloomColour', BLOOM_COLOUR, seen.bloomColour),
     ...missing('accent', BLOOM_ACCENT, seen.accent),
     ...missing('blooms', BLOOM_FREQUENCY, seen.bloomFrequency),
     ...missing('air', AIR_REGISTER, seen.air),

@@ -51,13 +51,66 @@ export const STATURE: readonly Stature[] = ['tall', 'towering', 'immense']
  * visitor's own words finds the last one — `tools/reach.mjs` reported this field reaching the
  * world for the whole of Phase 3A onward, correctly, and a green garden went on being green.
  */
-export type FoliageRegister = 'deep-green' | 'sage-warm' | 'teal-cool' | 'blue-green' | 'golden'
+/**
+ * ── AND THEN THE SAME FAILURE AGAIN, THREE STOPS FURTHER OUT ─────────────────
+ *
+ * `golden` closed the warm end and the field went on being short everywhere else. Thirty
+ * ordinary visitor sentences, live, against production (`tools/vocabulary.mjs`; the table is
+ * BASELINE-V2 §23) found the shape of it, and it is not the shape the word "silent" suggests:
+ *
+ *     "Blue trees."                 → palette.register: blue-green   ·  17° of anchor hue
+ *     "White blossom."              → palette.bloomColour: white     ·  25°
+ *     "Lavender flowers."           → palette.bloomColour: dusty-pink·  27°
+ *     "Purple trees."               → palette.register: blue-green   ·  28°
+ *     "Silver leaves."              → palette.register: blue-green   ·  38°
+ *     "Golden trees."               → palette.register: golden       ·  67°
+ *     "Everything copper and rust." → palette.register: golden       ·  73°
+ *     "Make the leaves red."        → palette.register: golden       ·  79°
+ *
+ * The gardener answered the right field every time, on the first try, unprompted. The three
+ * sentences a visitor reports as WORKING are the three that moved 67–79° of paint; the ones
+ * reported as DOING NOTHING moved 17–38°, having moved `palette.register` just the same.
+ * **Both reports were true.** The schema was answering and the picture was not, because
+ * between 212° and 26° — two thirds of the colour wheel — this table held nothing, and the
+ * nearest stop to purple was a blue-green.
+ *
+ * So it is not a fourth failure mode. It is `golden`'s, with the boundary drawn where the
+ * evidence puts it: **a missing stop does not read as silence. It reads as a wrong answer
+ * quietly given**, and only a measurement in degrees of paint tells the two apart. That is
+ * why `tools/vocabulary.mjs` reports a hue column beside its do-nothing count, and why
+ * `tools/registerstrip.mjs` reports mean pixel delta beside its coverage.
+ *
+ * ── EIGHT STOPS, AND THE WIRE DOES NOT MOVE ──────────────────────────────────
+ * `golden` cost this field its third bit in `share.ts`, which bought room for eight and used
+ * five. These three fill it exactly: APPENDED, so no saved index moves, and `SHARE_VERSION`
+ * stays 1 because the layout is unchanged rather than merely compatible. There is no ninth
+ * stop without a fourth bit, and that is the right place for the next lane to have to stop.
+ *
+ * ── WHAT IS NOT HERE ─────────────────────────────────────────────────────────
+ * A `blossom` register was scoped and deliberately not built. A foliage register colours the
+ * GROUND as well as the crowns (`GMARK_HUE_COMPRESS`), so a pale register is a pale FIELD —
+ * straw under straw — which is not what anybody who says "white blossom" is picturing. A tree
+ * in blossom is a crown carrying pale BLOOM-anchored dabs, which `bloomColour` and `blooms`
+ * already express together and which the prompt now teaches. See `BLOOM_FREQUENCY`.
+ */
+export type FoliageRegister =
+  | 'deep-green'
+  | 'sage-warm'
+  | 'teal-cool'
+  | 'blue-green'
+  | 'golden'
+  | 'copper'
+  | 'plum'
+  | 'dusk-blue'
 export const FOLIAGE_REGISTER: readonly FoliageRegister[] = [
   'deep-green',
   'sage-warm',
   'teal-cool',
   'blue-green',
   'golden',
+  'copper',
+  'plum',
+  'dusk-blue',
 ]
 
 /** Which three bloom hues are in the anchor table. */
@@ -85,9 +138,14 @@ export const BLOOM_ACCENT: readonly BloomAccent[] = ['gold-rose', 'gold', 'rose'
  * `white` is the honest name for what this palette can reach at the pale end: near-neutral
  * hues carried at foliage saturation, which render as cream rather than as paper. There is no
  * true white in a clamp whose whole purpose is that nothing in this garden is unpigmented.
+ *
+ * `plum` is the same gap the register above had, one table down and found the same way:
+ * *"Lavender flowers."* answered `dusty-pink` and moved 27° of paint, because between `sage`
+ * at 108° and `dusty-pink` at 348° there was nothing at all, and violet is the commonest
+ * flower colour in any garden anybody has stood in.
  */
-export type BloomColour = 'mixed' | 'white' | 'dusty-pink' | 'gold' | 'sage'
-export const BLOOM_COLOUR: readonly BloomColour[] = ['mixed', 'white', 'dusty-pink', 'gold', 'sage']
+export type BloomColour = 'mixed' | 'white' | 'dusty-pink' | 'gold' | 'sage' | 'plum'
+export const BLOOM_COLOUR: readonly BloomColour[] = ['mixed', 'white', 'dusty-pink', 'gold', 'sage', 'plum']
 
 /** The three bloom anchors each stop resolves to. `mixed` is a sentinel — `garden.ts` uses the
  *  accent's own triple for it, which is what keeps the authored world identical. */
@@ -100,6 +158,16 @@ export const BLOOM_COLOUR_HUES: Readonly<Record<Exclude<BloomColour, 'mixed'>, r
   gold: [42, 36, 48],
   /** v1's `paleGreen` 120 pulled to this world's own pale-green anchor and its neighbours. */
   sage: [108, 116, 100],
+  /**
+   * Lavender, and the violets either side of it — `#ab4aba` at the middle of the band.
+   *
+   * The BLOOM clamp lifts value where the foliage clamp does not (light 0.40–0.62 against
+   * 0.17–0.46, saturation 0.34–0.55 against 0.16–0.42), so a violet reads as a LIT thing
+   * here where the same hue in `FOLIAGE_HUES` is an aubergine. That difference is the whole
+   * reason `plum` is worth having in both tables rather than in one: a garden of plum
+   * FOLIAGE is a dark garden, and plum FLOWERS in it are the light.
+   */
+  plum: [292, 306, 278],
 }
 
 /** How much of the anchor table the bloom hues own. */
@@ -303,6 +371,64 @@ export const FOLIAGE_HUES: Readonly<Record<FoliageRegister, readonly [number, nu
    * rather than by hue — which is how paleGreen 108 has always separated from the foliage.
    */
   golden: [50, 38, 62, 26],
+
+  // ── THE THREE THAT FILL THE FIELD ────────────────────────────────────────────
+  //
+  // Every one of them is a FAMILY of four for the reason `golden` is: a canopy that is
+  // exactly one number reads as printed, and the spread is what makes it a garden rather
+  // than a paint chip. Each overlaps its neighbour at one anchor, so the table is a
+  // continuum a sentence can step along rather than a set of islands — "warmer" out of
+  // `golden` has somewhere to go now, and so does "colder" out of `blue-green`.
+  //
+  // THE WARM ANCHORS OVERLAP THE BLOOM ACCENT AND THAT IS STILL SAFE. Membership is by
+  // POSITION in the anchor table, never by hue value, so a leaf at 12° takes the foliage
+  // floors and a petal at 28° takes the bloom floors and the two separate by VALUE — the
+  // same way `paleGreen` 108 has always separated from the foliage.
+
+  /**
+   * PAST GOLD, AND IT EARNS ITS SLOT ON THE SECOND SENTENCE RATHER THAN THE FIRST.
+   *
+   * `golden` already answers "copper and rust" at 73° of paint, so this is not here because
+   * the warm end was unreachable. It is here because a visitor who says "gold" and then
+   * *"no — more copper"* got NOTHING the second time, and being asked twice and having
+   * nothing to move is the exact failure TENDING.md §6 is about.
+   *
+   * Burnt sienna, rust, an amber-brown and an oxblood. Darkest `#3e1c19`, brightest
+   * `#a77944`, and the dominant anchor is `#684939` — a wood that has gone over rather than
+   * a leaf that is turning. It colours the ground with the crowns exactly as `golden` does.
+   */
+  copper: [20, 12, 32, 4],
+
+  /**
+   * THIS WORLD'S PURPLE, WHICH IS NOT POSTER PURPLE AND COULD NOT BE.
+   *
+   * The stop the whole lane was opened by: *"Purple trees."* had nowhere to land and got a
+   * blue-green 28° away. Dusk-violet, wine, blue-violet and a deep rose — darkest `#33193e`,
+   * brightest `#886388`, dominant `#683968`.
+   *
+   * IT IS A DARKER GARDEN AND THAT IS PHYSICS, NOT AUTHORING. Only green carries luminance
+   * in quantity (0.7152 of it), so plum foliage sits about 24% below `deep-green` in mean
+   * mark albedo and no choice of hue recovers it — the brightest purple at this clamp is
+   * still a purple. Giving the register its own lightness band is what LAWS §9 exists to
+   * forbid, so the honest move is to state it and MEASURE THE FRAME rather than the mark:
+   * `tools/registerstrip.mjs` reports mid-tone mass and p50 against LOOK §6's dusk targets,
+   * and the frame's mass turns out to be carried by the sky, the haze and the light — none
+   * of which a foliage register touches. The numbers are in BASELINE-V2 §23.
+   */
+  plum: [300, 318, 282, 336],
+
+  /**
+   * THE COLD END, PAST THE CYANS.
+   *
+   * `blue-green`'s dominant is 186° — a cyan-teal — and *"Blue trees."* landed on it 17° from
+   * where it started, the smallest move in the whole measurement. A true dusk blue is 220°
+   * and up. Sharing 212° with `blue-green` is deliberate: it makes this a NEIGHBOUR of the
+   * coldest green rather than a jump, so "colder" steps into it and "warmer" steps back out.
+   *
+   * Darkest `#191a3e`, brightest `#637488`, dominant `#394568` — slate and indigo, and the
+   * same luminance caveat `plum` carries.
+   */
+  'dusk-blue': [224, 212, 238, 250],
 }
 
 export const BLOOM_HUES: Readonly<Record<BloomAccent, readonly [number, number, number]>> = {

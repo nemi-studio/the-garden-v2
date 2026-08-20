@@ -2,19 +2,19 @@
   "id": "overgrown-ruin",
   "forWhat": "wild and abandoned: lush cover, dense groves, a short region wavelength. The high-content end.",
   "prompt": "Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.",
-  "promptVersion": "4.3",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:37:49.862Z",
+  "recordedAt": "2026-08-19T21:36:20.921Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBt9sipn3K1Gj6eCkVqL",
+    "id": "msg_011CeCpwspM7JKNiUt5G2fne",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"id\":\"thirty-years-untended\",\"title\":\"A garden gone back to wilderness, every path closed over by thirty years of growing\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.35,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.7,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"bloomColour\":\"mixed\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"pale-green\"}]}"
+        "text": "{\"id\":\"thirty-years-untended\",\"title\":\"A garden gone back to wildness, every path swallowed by thirty summers of growth\",\"note\":\"Somewhere that used to be a garden and has not been tended in thirty years. Everything has grown over everything else. Wild, tangled, closed in.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":1.4,\"blooms\":0.8},\"groves\":{\"character\":\"dense\",\"scale\":1.8,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"gold-rose\",\"bloomColour\":\"mixed\",\"blooms\":\"occasional\"},\"mood\":{\"air\":\"hazy\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"},{\"bearing\":\"se\",\"temperature\":\"pale-green\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -23,7 +23,7 @@
     "usage": {
       "input_tokens": 80,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 9567,
+      "cache_read_input_tokens": 11895,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -31,8 +31,8 @@
       "iterations": [
         {
           "input_tokens": 80,
-          "output_tokens": 321,
-          "cache_read_input_tokens": 9567,
+          "output_tokens": 322,
+          "cache_read_input_tokens": 11895,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -41,7 +41,7 @@
           "type": "message"
         }
       ],
-      "output_tokens": 321,
+      "output_tokens": 322,
       "output_tokens_details": {
         "thinking_tokens": 0
       },

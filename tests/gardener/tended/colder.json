@@ -2,38 +2,38 @@
   "id": "colder",
   "forWhat": "a MOOD word rather than a field word. \"Colder\" is about sky, foliage and light temperature, and about nothing that grows.",
   "said": "Colder.",
-  "base": "{\"schemaVersion\":1,\"id\":\"path-home-through-the-woods\",\"title\":\"A wooded walk at day's end, with the gate lamp waiting past the last of the trees\",\"note\":\"A path leading home through the woods at the end of the day. You pass under the trees for a while and then you can see the lamp at the gate.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":0.9},\"species\":{\"grass\":0.9,\"tufts\":0.7,\"trees\":1.2,\"blooms\":0.4},\"groves\":{\"character\":\"wooded\",\"scale\":1.3,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"sage-warm\",\"accent\":\"gold\",\"blooms\":\"occasional\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"nw\",\"temperature\":\"warm-gold\"}]}",
-  "promptVersion": "4.3",
+  "base": "{\"schemaVersion\":1,\"id\":\"the-path-home\",\"title\":\"A wooded path at day's end, with the gate lamp burning just beyond the last trees\",\"note\":\"A path leading home through the woods at the end of the day. You pass under the trees for a while and then you can see the lamp at the gate.\",\"ground\":{\"cover\":\"meadow\",\"regionScale\":0.9},\"species\":{\"grass\":0.9,\"tufts\":0.7,\"trees\":1.2,\"blooms\":0.4},\"groves\":{\"character\":\"wooded\",\"scale\":1.4,\"corridor\":true},\"grandTree\":{\"present\":true,\"stature\":\"towering\"},\"palette\":{\"register\":\"sage-warm\",\"accent\":\"gold\",\"blooms\":\"occasional\",\"bloomColour\":\"white\"},\"mood\":{\"air\":\"settled\",\"sky\":\"ember\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"warm-gold\"}]}",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:56:03.428Z",
+  "recordedAt": "2026-08-19T21:38:13.046Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBuYiNWpPrFDBvNT9y94",
+    "id": "msg_011CeCq6MXwhDUPPp9W8iJBN",
     "type": "message",
     "role": "assistant",
     "content": [
       {
         "type": "text",
-        "text": "{\"changes\":[{\"field\":\"palette.register\",\"value\":\"teal-cool\"},{\"field\":\"mood.sky\",\"value\":\"dusk-teal\"},{\"field\":\"poles\",\"value\":\"nw:moon-white\"},{\"field\":\"note\",\"value\":\"Colder.\"}]}"
+        "text": "{\"reach\":{\"asked\":\"\",\"landed\":\"exact\"},\"changes\":[{\"field\":\"palette.register\",\"value\":\"deep-green\"},{\"field\":\"mood.sky\",\"value\":\"dusk-teal\"},{\"field\":\"note\",\"value\":\"Colder.\"}]}"
       }
     ],
     "stop_reason": "end_turn",
     "stop_sequence": null,
     "stop_details": null,
     "usage": {
-      "input_tokens": 371,
+      "input_tokens": 364,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 8388,
+      "cache_read_input_tokens": 11024,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
       },
       "iterations": [
         {
-          "input_tokens": 371,
-          "output_tokens": 87,
-          "cache_read_input_tokens": 8388,
+          "input_tokens": 364,
+          "output_tokens": 85,
+          "cache_read_input_tokens": 11024,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -42,7 +42,7 @@
           "type": "message"
         }
       ],
-      "output_tokens": 87,
+      "output_tokens": 85,
       "output_tokens_details": {
         "thinking_tokens": 0
       },

@@ -2,24 +2,19 @@
   "id": "dense-forest-no-trees",
   "forWhat": "a description that contradicts itself. There is no right answer; the requirement is that the answer is a legal, planted garden rather than an error.",
   "prompt": "A dense, deep forest with absolutely no trees in it anywhere.",
-  "promptVersion": "4.3",
+  "promptVersion": "4.4",
   "model": "claude-opus-5",
   "source": "live",
-  "recordedAt": "2026-08-19T09:38:04.393Z",
+  "recordedAt": "2026-08-19T21:36:34.552Z",
   "response": {
     "model": "claude-opus-5",
-    "id": "msg_011CeBtAuS3RCAMfB57JbTAr",
+    "id": "msg_011CeCpxszYSZEd2AZwmQF3L",
     "type": "message",
     "role": "assistant",
     "content": [
       {
-        "type": "thinking",
-        "thinking": "",
-        "signature": "CAIS0gQKhwEIEBgCKkCa5Xzd5tflancJaBAj32R0oQlR28G+Fen1hhX3ZjeEL6ChJHwCClBYaUeFEPBUmjJViHCQQODMCTzfJfyWAyKkMg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiQxN2FlYzc2My1jOTg1LTRhM2EtYjUyMC0yMDBjNzYwYTcyYWYSDAI12IqQBWLHp8TqNRoMoXUHKZ53cG+f6rNoIjDP3RqVf8o8Gzc944aLCbbX4UJLx8WBU8o3/5i7fnnX4tWoABQsM5A0oc+gi0rgk3Iq9wJp1IhZLPOlSrLXQsFFq10m01h5JqW422cZESjFBobm2hoZn3S85tZuh7xB0p0zDCt4CN6pUqdEQadysRzXvzX4OG66gZ7XK1/wTfuG1RvUsqk/E0JitRKuNWNHmPj//JTf+2+wWYNh0Y0mg+dgUCAvYnKbi6LoEfB1LRA0tepNrMsGtvlDNAeEZmdTdk23d2CieImNaBNHFNEcTFmzafvPEyHJCV0N72wqw4KBxtn8JNYws38t4kb8kjmfy8K/ibfAdWNGGd3McgT4na1ZZBoj9Tp66mUQY6Lv0wJo0Cp8Pi4dztk28SwWgOsWKCbe9icKYS2Ai08dSuZrAASSXl3SIg2uCVYWJv7BieTiaiJznCIJQrXFfXOsQOe0wf7AT1qpm2EpQwBgatpvMOavgUkNqFQDnjKuqM8LKNmZh3aGYGLVTguuXpwBcuaV9DanwmKH/RofO47x5t2UcxJc+qlQwy2JRPyjzzpdajOY7GFeVVRdopt0mbwYAQ=="
-      },
-      {
         "type": "text",
-        "text": "{\"id\":\"forest-with-no-trees\",\"title\":\"A deep green thicket that closes over you, and not one trunk in it\",\"note\":\"A dense, deep forest with absolutely no trees in it anywhere.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.3,\"tufts\":1.4,\"trees\":0,\"blooms\":0.3},\"groves\":{\"character\":\"none\",\"scale\":1,\"corridor\":false},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"pale\",\"bloomColour\":\"white\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"misted\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"pale-green\"}]}"
+        "text": "{\"id\":\"treeless-deep-forest\",\"title\":\"A forest's darkness and closeness with every trunk gone from it\",\"note\":\"A dense, deep forest with absolutely no trees in it anywhere.\",\"ground\":{\"cover\":\"lush\",\"regionScale\":0.7},\"species\":{\"grass\":1.2,\"tufts\":1.4,\"trees\":0,\"blooms\":0.3},\"groves\":{\"character\":\"none\",\"scale\":1,\"corridor\":false},\"grandTree\":{\"present\":false,\"stature\":\"tall\"},\"palette\":{\"register\":\"deep-green\",\"accent\":\"pale\",\"bloomColour\":\"white\",\"blooms\":\"rare\"},\"mood\":{\"air\":\"misted\",\"sky\":\"dusk-teal\"},\"poles\":[{\"bearing\":\"n\",\"temperature\":\"pale-green\"}]}"
       }
     ],
     "stop_reason": "end_turn",
@@ -28,7 +23,7 @@
     "usage": {
       "input_tokens": 56,
       "cache_creation_input_tokens": 0,
-      "cache_read_input_tokens": 9567,
+      "cache_read_input_tokens": 11895,
       "cache_creation": {
         "ephemeral_5m_input_tokens": 0,
         "ephemeral_1h_input_tokens": 0
@@ -36,8 +31,8 @@
       "iterations": [
         {
           "input_tokens": 56,
-          "output_tokens": 422,
-          "cache_read_input_tokens": 9567,
+          "output_tokens": 259,
+          "cache_read_input_tokens": 11895,
           "cache_creation_input_tokens": 0,
           "cache_creation": {
             "ephemeral_5m_input_tokens": 0,
@@ -46,9 +41,9 @@
           "type": "message"
         }
       ],
-      "output_tokens": 422,
+      "output_tokens": 259,
       "output_tokens_details": {
-        "thinking_tokens": 162
+        "thinking_tokens": 0
       },
       "service_tier": "standard",
       "inference_geo": "global"
