@@ -3383,3 +3383,51 @@ red-gated that lane's stop-coverage test within minutes. Backed out, written up,
 written to prevent. The measurement taken during that window is labelled in
 `shots/lanes/range/FINDINGS.md` as having run against an in-flight prompt and was re-run against
 production afterwards; the numbers in BASELINE-V2 §23 are the second run.
+
+## THE MARK AND THE PREVIEW — the name is the ink (2026-08-25)
+
+The favicon pair arrived named `favicon-light.svg` and `favicon-dark.svg`, and the names
+describe **the ink, not the scheme**: `-light` is `#EBEBEB` and `-dark` is `#101010`. So the
+wiring in `index.html` is crossed on purpose — `-dark` to `prefers-color-scheme: light`,
+`-light` to `dark` — and there is a comment at the site saying so, because the intuitive
+wiring is the broken one and it breaks *silently*. A white mark on a white tab bar is not a
+wrong colour, it is an absence, and an absence is what a missing favicon also looks like.
+Nobody files that bug; they assume the icon was never wired.
+
+Verified on the deployed path rather than reasoned about: under an emulated light scheme the
+matching links are `favicon.png, favicon-dark.svg`, and under dark they are
+`favicon.png, favicon-light.svg`. Both marks were then rendered from the LIVE URLs at 16 and
+32 px onto real tab-bar greys and read as the sprout in both.
+
+### Two things the fallback cannot do, stated rather than left to be discovered
+
+`favicon.png` carries the **dark-mode** ink — white, on transparent. It leads the list so that
+a browser understanding neither SVG icons nor `media` has something to take, but what it takes
+is right in dark mode and invisible in light. Safari is the case that matters: it ignores
+`media` on icon links. The fix is not a third file — it is one SVG carrying its own internal
+`@media (prefers-color-scheme: dark)`, which needs no `media` attribute and so cannot be
+ignored. Left undone because the asset is the designer's to cut, not this lane's.
+
+Second, the artwork's bounding box is 443×240 inside a 512 square — the mark fills 47 % of the
+height and is centred in it. At a 16 px tab that is roughly 16×7 effective pixels, which is
+legible but quiet. Trimming the viewBox to the mark's bounds would roughly double its presence
+in the tab and costs nothing anywhere else.
+
+### The preview, and the one thing that would have made it blank
+
+Absolute URLs throughout. A scraper has no document base to resolve against, so a root-relative
+`/og.jpg` in `og:image` is a preview with no image on every platform that reads it — the single
+most common way this tag is shipped broken. `og.jpg` was already 1200×630, the 1.91:1 that
+Facebook, LinkedIn, Slack, Discord and X all crop to natively, so the frame that ships is the
+frame that shows.
+
+Six crawler user-agents were run against production — `facebookexternalhit`, `Twitterbot`,
+`Slackbot`, `LinkedInBot`, `Discordbot`, `WhatsApp` — and all six get `200` on both the HTML
+and the image. Worth having checked rather than assumed: this project sits behind Vercel, and
+bot mitigation that serves a challenge to a scraper is invisible from a browser.
+
+`/g/<id>` inherits all of it through the existing rewrite, which is the URL that actually gets
+shared. Its `og:url` reports the root — deliberate, since the fragment carrying the garden is
+never sent to a server and there is nothing per-garden for a scraper to have read anyway.
+A per-garden preview would need the short-link store rendering real meta server-side, and that
+is a lane, not a tag.
