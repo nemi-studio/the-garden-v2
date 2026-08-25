@@ -4,26 +4,37 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!--
-      THE MARK. Three files, and the names describe the INK rather than the scheme — which is
-      the opposite of how they read, so the mapping below is deliberately crossed and must
-      stay crossed:
+      THE MARK. Four declarations, and the LAST one is the one that matters.
 
-        favicon-light.svg   #EBEBEB  near-white ink  → legible on a DARK tab bar
-        favicon-dark.svg    #101010  near-black ink  → legible on a LIGHT tab bar
-        favicon.png         #EBEBEB  near-white ink on transparent — the same ink as -light
+      `favicon.svg` carries both inks and switches between them with a
+      `prefers-color-scheme` query INSIDE the file. That is the difference that makes it the
+      default: a `media` attribute out here is a hint to the browser's icon picker and the
+      picker may decline to read it, whereas a query in there is CSS resolved at paint time
+      and there is nothing to decline. Verified in all three engines — Chromium, Gecko and
+      WebKit each render #101010 under a light scheme and #EBEBEB under a dark one.
 
-      Wiring `-light` to `prefers-color-scheme: light` is the intuitive reading and it paints a
-      white mark onto a white tab bar. Blank, not wrong-coloured, so nothing looks broken and
-      nobody files it. That is why this comment exists rather than a tidier pair of names.
+      It is declared LAST on purpose. A browser that ignores `media` sees four candidates and
+      takes the final one; if the pair came last, such a browser would land on a fixed ink and
+      show a blank tab in one scheme. Measured rather than assumed: Firefox skips the media
+      pair entirely and requests `favicon.png` and `favicon.svg`. Ordering is load-bearing —
+      moving `favicon.svg` up re-opens the bug it was written to close.
 
-      The PNG is first so that a browser which understands neither SVG icons nor `media` has
-      something to take; the SVGs follow and win wherever the media query is honoured. Note
-      that the PNG carries the DARK-MODE ink, so a browser that ignores `media` and falls back
-      to it shows a white mark — right in dark mode, invisible in light. See DECISIONS.
+      The pair stays wired for browsers that DO honour `media`, and their names describe the
+      INK rather than the scheme, so the mapping is crossed and must stay crossed:
+      `-light` is #EBEBEB (for dark tab bars), `-dark` is #101010 (for light ones).
+
+      `favicon.png` leads as the raster floor for anything with no SVG icon support at all.
+      It carries the DARK-MODE ink, so it is right in dark mode and invisible in light — an
+      accepted gap, because every engine that gets that far reads the SVG instead.
+
+      All three SVGs share one viewBox, trimmed to the mark's measured bounds
+      (441.34 x 239.62 via getBBox). The mark is 1.84:1 and cannot fill a square without
+      being stretched into a different mark, so the vertical gaps are the artwork's own.
     -->
     <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
     <link rel="icon" href="/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <title>The Garden</title>
     <meta name="description" content="Describe a garden in a sentence and walk into it. Real light, unreal garden — and every garden is a link." />

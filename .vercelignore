@@ -1,0 +1,10 @@
+# Uploaded-deploy exclusions, for `vercel deploy` from a workstation.
+#
+# This project normally ships through the git integration, which clones what git tracks and
+# never sees any of this. The CLI is the other door: it walks the working DIRECTORY, and this
+# directory holds 990 MB of rendered frames that .gitignore keeps out of the repo but does not
+# keep out of an upload. A `vercel --prod` here began pushing 924 MB before it was killed.
+#
+# shots/ is rendered evidence, immutable by LAWS §13 and registered in shots/EVIDENCE.json.
+# It is not source, nothing in the build reads it, and it must never be part of a deployment.
+shots/
