@@ -3431,3 +3431,59 @@ shared. Its `og:url` reports the root — deliberate, since the fragment carryin
 never sent to a server and there is nothing per-garden for a scraper to have read anyway.
 A per-garden preview would need the short-link store rendering real meta server-side, and that
 is a lane, not a tag.
+
+## THE MARK, CLOSED OUT — a query nothing can decline (2026-08-25)
+
+Three follow-ups from the entry above, all of them things that entry had flagged and left.
+
+### One file, and why it is last
+
+`public/favicon.svg` carries both inks and switches between them with a
+`prefers-color-scheme` query inside the image. The distinction that makes it worth a fourth
+declaration: a `media` attribute on a `<link rel="icon">` is a hint to the browser's icon
+picker, and a picker may decline to read it. A query inside the file is CSS resolved when the
+image is painted — there is no picker involved and nothing to decline.
+
+Verified in all three engines rather than argued from support tables. Chromium, Gecko and
+WebKit each render `#101010` under an emulated light scheme and `#EBEBEB` under a dark one,
+and the check was re-run against the DEPLOYED bytes fetched from
+`garden.nemi.studio/favicon.svg`, not the local file. WebKit passing is the whole point: it is
+Safari's engine and Safari's indifference to `media` is what opened this.
+
+**It is declared last, and the ordering is load-bearing.** A browser that ignores `media` sees
+four candidates and takes the final one. With the pair last, such a browser lands on a fixed
+ink and shows a blank tab in one scheme — the original bug, reintroduced by a tidy-looking
+reorder. Measured: Firefox skips the media pair outright and requests `favicon.png` and
+`favicon.svg`. Chromium and WebKit paint no tab bar when headless and so request no icon at
+all, which is why the claim above rests on the render test and not on this one.
+
+What is NOT proven: that Safari's favicon pipeline resolves the query against the browser
+chrome's theme. What is proven is that WebKit's SVG renderer evaluates `prefers-color-scheme`
+in an SVG-as-image, which is the mechanism the favicon depends on. Driving a real Safari tab
+is outside anything this repo's harness can reach.
+
+### The trim, and a correction to the entry above
+
+All three SVGs now share one viewBox trimmed to the mark's bounds — `35.8 136.1 441.4 239.8`,
+from `getBBox()` at 441.34 × 239.62 rather than read off the path data by eye. The artwork is
+untouched; this crops padding.
+
+**The entry above said trimming would "roughly double its presence in the tab". That was
+wrong.** The mark's width already filled 86 % of the old 512 square, so the gain is 16 % per
+axis — 13.8 × 7.5 px becomes 16 × 8.7 at a 16 px tab, about a third more area. Rendered at 16
+and 32 px on both tab greys through a real browser paint: the gain is obvious at 32 px and
+marginal at 16, where the mark's interior counters collapse whatever the viewBox says. That is
+the artwork meeting the pixel grid, and no viewBox fixes it.
+
+The mark is 1.84:1. It cannot fill a square without being stretched into a different mark, so
+"fills the tab square" is not available at any viewBox and the vertical gaps stay.
+
+### `.vercelignore`
+
+`shots/` only. The git integration never saw it — `.gitignore` already held it out of the repo
+— but the CLI walks the working DIRECTORY, and a `vercel --prod` from this tree began pushing
+**924 MB** before it was killed. Two doors, one of which had no lock.
+
+Measured after: a CLI preview deploy uploads **242.1 KB**. The gate is `.vercelignore`, and the
+reason it is a file rather than a habit is the same reason §13's write-guard is a tool rather
+than a rule — the command was correct in every character a person types.
