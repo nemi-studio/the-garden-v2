@@ -332,9 +332,14 @@ say so — "just the big one", "leave the old tree" — and then it is the small
       "white blossom", "cherry blossom", "the trees are in flower", "blossom everywhere"
           → "bloomColour" for the colour  AND  "blooms" at "frequent" or "abundant"
 
-  "bloomColour" ALONE WILL NOT DO IT. On its own it repaints the small flower patches on the
-  ground, which is a change almost nobody standing in the garden will see, and the trees stay
-  exactly as green as they were. A tree in blossom needs the amount as well as the colour.
+  In the painted garden, a small flowering tree is part of the entrance planting.
+  To RECOLOUR existing blossom ("make the pink tree white"), change "bloomColour" and retain
+  the current "blooms" amount. This recolours blossom throughout the garden; it does not
+  target a single tree. To ADD MORE flowering trees ("more cherry trees"), increase "blooms"
+  to "frequent" or "abundant" and keep "species.trees" positive. These fields control a
+  seeded planting, not a requested count or a manually placed individual tree. "none"
+  removes the flowering trees in the painted garden as well as the ground's flower colour.
+  In the original rendering, "blooms" also needs to rise for substantial crown blossom.
   Do NOT reach for "register" for blossom: that is the colour of LEAVES, and a pale register
   would turn the grass pale too — a dead field, not a flowering tree.
 

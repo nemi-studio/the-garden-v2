@@ -377,6 +377,17 @@ the cost of being wrong is invisible until somebody imports the file the way the
 
 ### Two rules the components already keep
 
+The garden integration adds one optional transport control to `bar()` using the same
+button and icon system. It reads **Take a walk**, **Pause walk**, or **Resume walk**;
+pause holds only the guided camera, while breeze, dusk, and tending continue. The
+vendored Lucide `pause` icon joins the existing `play`. No permanent title or study copy
+is added. `setPaused(paused, active)` updates the accessible label and pressed state.
+
+The existing welcome footer can offer **Go in** and **Take a walk**, both system buttons.
+Each closes and remembers the welcome before handing over; Enter on either belongs to
+that button, not the global chat shortcut. Dialogs expose their title as an accessible
+name. Export actions share a busy lock because all four producers borrow one renderer.
+
 - **Nothing here can trap the pointer lock.** `src/bar.ts` states the rule this product cannot
   break: an interface element that takes the keyboard while the pointer is still locked makes
   the witness walk into a tree. No component in this system knows about the engine, the lock,

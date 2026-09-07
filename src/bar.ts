@@ -49,6 +49,7 @@ export interface BarHandlers {
   readonly onSay: (said: string) => Promise<{ ok: boolean; reason?: string }>
   /** The bar was dismissed, or its menu closed. Hand the pointer back to the walk. */
   readonly onDismiss?: () => void
+  readonly onTogglePause?: () => boolean
   /** The garden's own name, and what its menu offers. Re-supplied through `setMenu` when
    *  the garden is renamed by being tended. */
   readonly menu: { readonly label: string; readonly entries: readonly MenuEntry[] }
@@ -57,11 +58,10 @@ export interface BarHandlers {
 /**
  * Wire the bar and put it on the page.
  *
- * Returns only `setMenu`, and deliberately nothing else: everything else the bar does, it
- * does to its own DOM and through the handlers, so there is no handle anyone can use to
- * reach in and put it in a state it did not choose.
+ * Returns the two pieces of external state: garden menu and walk transport. Typing,
+ * focus and the request lifecycle stay inside the component and its handlers.
  */
-export function installBar(handlers: BarHandlers): Pick<BarHandle, 'setMenu'> {
+export function installBar(handlers: BarHandlers): Pick<BarHandle, 'setMenu' | 'setPaused'> {
   const handle = bar({
     placeholder: PLACEHOLDER,
     suggestions: SUGGESTIONS,
@@ -71,9 +71,10 @@ export function installBar(handlers: BarHandlers): Pick<BarHandle, 'setMenu'> {
     maxLength: 1000,
     onSay: handlers.onSay,
     onDismiss: handlers.onDismiss,
+    onTogglePause: handlers.onTogglePause,
   })
   document.body.appendChild(handle.el)
-  return { setMenu: handle.setMenu }
+  return { setMenu: handle.setMenu, setPaused: handle.setPaused }
 }
 
 /** The gardener's failure codes, in the bar's voice. Phase 3B's map, plus the rails. */

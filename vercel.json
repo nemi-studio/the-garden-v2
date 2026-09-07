@@ -13,6 +13,7 @@
       "includeFiles": "src/**"
     }
   },
+  "redirects": [{ "source": "/prototype/:path*", "destination": "/", "permanent": true }],
   "rewrites": [{ "source": "/g/:id", "destination": "/index.html" }],
   "headers": [
     {

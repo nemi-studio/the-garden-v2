@@ -686,6 +686,12 @@ function barSpy() {
 
 const AT_ROOT = { pathname: '/', search: '' }
 
+test('a tended link drops obsolete preview flags and the previous world name', () => {
+  const from = { pathname: '/', search: '?fixture=authored&seed=old&schema=old&vision=painted' }
+  assert.equal(addressFor('saved', null, from), '/#g=saved')
+  assert.equal(addressFor('saved', 'new-garden', from), '/g/new-garden')
+})
+
 test('a change writes /g/<id> without waiting for the mint', async () => {
   const bar = barSpy()
   const garden = { schema: validateSchema({}).schema, seed: 'a-fresh-country' }

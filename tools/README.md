@@ -119,6 +119,18 @@ and did not get would render perfectly while measuring a different garden.
 
 ## Typical loops
 
+Painterly-depth auditions (2026-09-06): `ab.mjs` now honours `--lane` / `--out`, rejects
+unknown flags before boot, accepts `--fixture <id>`, and expands `--poses all` from that
+fixture's manifest. `rimsweep.mjs` accepts `--look` and rejects unknown flags too. The
+shared boot guard verifies `crownGrouping` and `depthSeparation` against the engine's
+reported look. Both experiments default off; see [the local review](../PAINTERLY-DEPTH.md).
+
+```sh
+node tools/ab.mjs --lane painterly-followup --name authored --fixture authored \
+  --poses grove-walk,under-canopy,ground-detail,pole-wide --t 0,240,480 \
+  --variants 'baseline:,crowns:crownGrouping=branch,depth:depthSeparation=near'
+```
+
 Re-shoot and re-sheet the whole deliverable (28 stills, both endpoints):
 
 ```bash
@@ -260,3 +272,26 @@ failed it, and would have looked completely correct in the running world.
 
 If a capture is not bit-identical, that is an engine bug. It has been twice, and both times
 the bug was invisible from JavaScript — see [`../DECISIONS.md`](../DECISIONS.md).
+
+## Painted garden integration
+
+`painted-garden.mjs` reviews the shipped painted garden, with no preview flag. It supports fixture,
+shot and time scoping, optional rim views, and `--entrance` to add entry/blossom close views. It checks the renderer and shipped-look status and writes
+to a fresh guarded destination. `painted-check.mjs` checks walk-only pause, tending,
+shared revisions and all four export producers through the original UI/engine. Its chat
+reply is stubbed with valid colour, blossom-amount and removal revisions; no paid model call is made.
+It also isolates the grass shader clock, rewinds CPU petals, and checks entrance planting
+across two named seeds and a real fresh visit. Both tools run headlessly
+and assert the hardware adapter. See [the integration report](../PAINTED-GARDEN.md).
+
+```sh
+# Mid-lane: only the affected views.
+node --import ./tests/resolve-ts.mjs tools/painted-garden.mjs --out shots/lanes/painted-garden/<fresh> --only pole-wide,under-canopy,grove-walk --times 0
+# Interaction and producer checks, including actual SVG/PNG/WebM files.
+node --import ./tests/resolve-ts.mjs tools/painted-check.mjs --out shots/lanes/painted-garden/<fresh-check>
+# Lane end only: all six gardens, named and rim views, both ends of the current dusk.
+node --import ./tests/resolve-ts.mjs tools/painted-garden.mjs --out shots/lanes/painted-garden/<fresh-full> --fixtures authored,sparse-meadow,dense-wooded,bloom-heavy,minimal,maximal --times 0,480 --rims
+```
+
+Existing output names and unknown flags are refused. The full determinism gate remains
+red in sparse-meadow; these integration tools do not replace `verify.mjs` or declare an epoch.

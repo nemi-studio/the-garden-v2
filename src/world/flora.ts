@@ -37,13 +37,16 @@ import { MarkCloud } from './marks'
 import { Particulate, powerLawBrightness } from './substance'
 import type { Atmosphere } from './atmosphere'
 import type { Timeline } from './time'
-import { anchoredMarkColor, anchoredMarkColorFrom, bloomSeedFloor, mutedBloomColor, mutedBloomColorFrom, linearOf, type LinearRgb } from './palette'
+import { anchoredMarkColor, anchoredMarkColorFrom, bloomSeedFloor, bloomSeedFloorFrom, mutedBloomColor, mutedBloomColorFrom, linearOf, type LinearRgb } from './palette'
 import { rngFor } from '../engine/rng'
 import { heightFor } from './terrain'
 import { bloomBiasAt, bloomBiasFrom, densityAt, densityFrom, groveAt, groveFrom } from './field'
 import { fromWorld, grandLobes, world, type ResolvedWorld } from './garden'
 import { arrivalAt, tend, tending, tendTau } from './tend'
-import { LOOKDEV, hasArmature, hasNearField } from '../lookdev'
+import { LOOKDEV, hasArmature, hasFormII, hasNearField } from '../lookdev'
+import { PAINTED_GARDEN } from '../vision'
+import { paintedDabGeometry, paintedEnvelope, paintedGrassGeometry, paintedMassGeometry, paintedLeafGeometry } from '../render/paintedGarden'
+import { paintedTree, PAINTED_LOBE_SLOTS } from './paintedRecipe'
 import {
   CROWN_COVER_FLOOR,
   CROWN_DAB_COVER,
@@ -117,6 +120,8 @@ import {
   CROWN_MARKS_PER_TILE,
   LOBE_SLOTS_PER_TREE,
   TREE_ROW,
+  TREE_LOBE_STRIDE,
+  TREE_LIMB_SLOTS,
   TREE_TABLE_HEAD,
   CROWN_SATELLITE_SPREAD,
   CROWN_SPREAD,
@@ -427,6 +432,12 @@ export interface Lobe {
   r: number
   h: number
   w: number
+  /** Painted lobes retain each dimension and orientation all the way to the near field. */
+  d?: number
+  phase?: number
+  hue?: number
+  light?: number
+  blossom?: boolean
 }
 
 export interface Armature {
@@ -468,17 +479,65 @@ const bellyAt = (a: number): number => Math.sin(a * Math.PI) + TRUNK_BOW_S_OCTAV
  *  definition is in `config.ts`, beside the row width it has to agree with. */
 export { LOBE_SLOTS_PER_TREE }
 
-export const ARM_DRAWS_PER_TREE = 1 + 6 * BRANCH_MAX_PER_TREE + 5 * LOBE_SLOTS_PER_TREE
+export const ARM_DRAWS_PER_TREE = 1 + 6 * BRANCH_MAX_PER_TREE + 5 * (CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE * (1 + CROWN_LIMB_LOBES))
 
 /** Trunk-cloud slots a tree occupies: the leader plus its branch capacity. A slot a sapling
  *  does not use is hidden, never reassigned — slot identity has to survive a tree changing
  *  shape across a revision or the transition would swap two limbs mid-flight. */
-export const LIMBS_PER_TREE = hasArmature() ? 1 + BRANCH_MAX_PER_TREE : 1
+export const LIMBS_PER_TREE = TREE_LIMB_SLOTS
 
 /** v1's constant, and it is here for v1's reason: a spiral phyllotaxis never lines up with
  *  itself, so a five-petal head and an eight-petal head are recognisably different objects
  *  rather than the same object at two densities. */
 export const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
+
+const paintNormal = new Vector3(), paintPosition = new Vector3(), paintUp = new Vector3(0, 1, 0)
+const paintRotation = new Quaternion(), paintTwist = new Quaternion(), paintEuler = new Euler()
+
+function paintedColour(lobe: Lobe, sat: number, light: number, from = false) {
+  const floor = from ? bloomSeedFloorFrom() : bloomSeedFloor()
+  const hue = lobe.blossom ? floor + (1 - floor) * 0.92 : floor * (lobe.hue ?? 0.23)
+  const colour = lobe.blossom ? (from ? mutedBloomColorFrom : mutedBloomColor)
+    : (from ? anchoredMarkColorFrom : anchoredMarkColor)
+  return colour(hue, sat, light)
+}
+
+/** The study's surface leaves and six-leaf hanging sprays, in the existing dab budget.
+ * The sprig stream is keyed per lobe/group; coarse and near fields share that identity. */
+function paintedTouch(l: Lobe, k: number, u: number, v: number, w: number, sizeU: number, rot: number) {
+  const fringe = k % 20 >= 14, phase = l.phase ?? 0, d = l.d ?? l.r
+  let y = 2 * v - 1, theta = u * Math.PI * 2, drop = 0, side = 0, f = 0
+  if (fringe) {
+    const r = rngFor(`${world().seed}:painted:v2:fringe:${l.x}:${l.y}:${l.z}:${Math.floor(k / 20)}`)
+    y = -0.08 - r() * 0.88; theta = r() * Math.PI * 2
+    drop = (0.45 + r() * 1.25) * (l.blossom ? 0.28 : 1)
+    f = (k % 20 - 13) / 6; side = k % 2 ? 1 : -1
+  }
+  const radial = Math.sqrt(1 - y * y), dx = Math.cos(theta) * radial, dz = Math.sin(theta) * radial
+  const envelope = paintedEnvelope(dx, y, dz)
+  paintPosition.set(dx * l.r * envelope, y * l.h * envelope, dz * d * envelope)
+  paintNormal.set(dx / l.r, y / l.h, dz / d).normalize()
+  if (fringe) {
+    const direction = theta + Math.sin(phase) * 0.45
+    paintPosition.x += Math.cos(direction) * (f * 0.32 + side * 0.12)
+    paintPosition.y -= drop * f
+    paintPosition.z += Math.sin(direction) * (f * 0.32 + side * 0.12)
+    paintRotation.setFromEuler(paintEuler.set(0.85 + f * 0.3, direction + side * 0.5, side * 0.25))
+  } else {
+    paintPosition.addScaledVector(paintNormal, 0.015 + w * 0.11)
+    paintRotation.setFromUnitVectors(paintUp, paintNormal)
+    paintRotation.multiply(paintTwist.setFromAxisAngle(paintUp, Math.sin(dx * 3 + phase) * 0.65 + (rot - 0.5) * 0.6))
+  }
+  paintPosition.applyAxisAngle(paintUp, phase)
+  paintPosition.x += l.x; paintPosition.y += l.y; paintPosition.z += l.z
+  paintRotation.premultiply(paintTwist.setFromAxisAngle(paintUp, phase))
+  paintEuler.setFromQuaternion(paintRotation, 'XYZ')
+  const length = (0.10 + sizeU * 0.075) * (fringe ? 1 - f * 0.35 : 1)
+  return { x: paintPosition.x, y: paintPosition.y, z: paintPosition.z,
+    rx: paintEuler.x, ry: paintEuler.y, rz: paintEuler.z,
+    sx: length * (fringe ? 0.54 : 0.66), sy: length * (fringe ? 0.24 : 0.35), sz: length * (fringe ? 1.6 : 1.3),
+    light: Math.min(1, (l.light ?? 0.8) + 0.17 + y * 0.12) }
+}
 
 /**
  * FILL A SET OF LOBES WITH `n` DABS, weighted by silhouette area.
@@ -527,15 +586,28 @@ function fillCrown(
       const lightU = dabCol()
       const anchorU = dabCol()
       if (slot >= end) continue
+      if (PAINTED_GARDEN) {
+        const p = paintedTouch(lobe, k, u, v, ww, sU, rotU), s = slot++
+        const cc = paintedColour(lobe, 0.25 + satU * 0.45, Math.min(1, p.light + lightU * 0.09))
+        const cf = diffColour ? paintedColour(lobe, 0.25 + satU * 0.45, Math.min(1, p.light + lightU * 0.09), true) : cc
+        cloud.set(s, p.x, p.y, p.z, p.sx, p.sy, p.sz, p.rx, p.ry, p.rz, cf.linear, 0)
+        if (pairInfo) cloud.setPair(s, pairInfo.a0, pairInfo.a1, pairInfo.order, cc.linear)
+        written++
+        continue
+      }
       // Uniform-ish inside an ellipsoid: cube-rooted radius keeps a lobe a MASS rather than
       // a shell, which is what makes a stipple read as foliage.
-      const rad = Math.cbrt(ww)
+      let rad = Math.cbrt(ww)
       const theta = u * Math.PI * 2
       const phi = Math.acos(2 * v - 1)
       const sp = Math.sin(phi)
-      const size = lerp(coreSize, rimSize, Math.pow(rad, 1.5)) * (0.7 + 0.6 * sU)
-      const cc = anchoredMarkColor(hueU * CROWN_HUE_COMPRESS, satU, lightU)
-      const cFrom = diffColour ? anchoredMarkColorFrom(hueU * CROWN_HUE_COMPRESS, satU, lightU) : cc
+      if (PAINTED_GARDEN) rad = paintedEnvelope(sp * Math.cos(theta), Math.cos(phi), sp * Math.sin(theta))
+        * (0.97 + ww * 0.09)
+      const size = PAINTED_GARDEN ? (0.06 + sU * 0.045) : lerp(coreSize, rimSize, Math.pow(rad, 1.5)) * (0.7 + 0.6 * sU)
+      const hue = PAINTED_GARDEN ? 0.12 + hueU * 0.42 : hueU * CROWN_HUE_COMPRESS
+      const light = PAINTED_GARDEN ? 0.82 + lightU * 0.18 : lightU
+      const cc = anchoredMarkColor(hue, satU, light)
+      const cFrom = diffColour ? anchoredMarkColorFrom(hue, satU, light) : cc
       const lit = anchorU < (cc.bloom ? ANCHOR_SHARE_BLOOM : ANCHOR_SHARE_FOLIAGE)
       // Inside a luminous crown the share is much larger and the cap is the higher one.
       // Still not every dab: v1's law is that the glow must be made of DISCRETE LIT MARKS.
@@ -555,11 +627,11 @@ function fillCrown(
         lobe.y + lobe.h * rad * Math.cos(phi),
         lobe.z + lobe.r * rad * sp * Math.sin(theta),
         size,
-        size * 0.82,
+        size * (PAINTED_GARDEN ? 0.32 : 0.82),
         size,
-        rotU * 3,
-        rotU * 6,
-        rotU * 2,
+        PAINTED_GARDEN ? phi : rotU * 3,
+        PAINTED_GARDEN ? theta : rotU * 6,
+        PAINTED_GARDEN ? (rotU - 0.5) * 0.6 : rotU * 2,
         cFrom.linear,
         ember,
         // THE HYBRID, in one line: the same radial position that already decides how big
@@ -574,11 +646,58 @@ function fillCrown(
   return slot
 }
 
+function massCloud(name: string, capacity: number, fadeRadius: number, fadeBand: number): MarkCloud {
+  const cloud = new MarkCloud({ name, capacity, fadeRadius, fadeBand,
+    geometry: paintedMassGeometry(), paintedKind: 'mass', pair: true })
+  for (let i = 0; i < capacity; i++) cloud.hide(i)
+  return cloud
+}
+
+/** Read the same measured lobe in both crown fields. Original rows keep their old layout. */
+function treeLobe(table: Float32Array, row: number, k: number): Lobe {
+  const o = row + TREE_TABLE_HEAD + k * TREE_LOBE_STRIDE, r = table[o + 3]
+  const h = PAINTED_GARDEN ? table[o + 4] : r * (table[row + T_CH] / Math.max(1e-4, table[row + T_CROWN_R]))
+  return { x: table[o], y: table[o + 1], z: table[o + 2], r, h, w: r * h,
+    ...(PAINTED_GARDEN ? { d: table[o + 5], phase: table[o + 6], hue: table[o + 7], light: table[o + 8], blossom: !!table[o + 9] } : {}) }
+}
+
+/** Four stable entrance trees belong to existing lattice slots, not a second scene.
+ * Facing is the immutable entry bearing; moving a light cannot move these roots. */
+function paintedEntrance(w: ResolvedWorld) {
+  const yaw = w.facing ?? 0, c = Math.cos(yaw), s = Math.sin(yaw)
+  return [[-11, -8, 16, 16], [14, -27, 18, 14], [-19, -48, 20, 15], [-5.5, -24, 4.5, 3.8]].map((v, id) => ({
+    x: w.spawn[0] + c * v[0] + s * v[1], z: w.spawn[1] - s * v[0] + c * v[1], height: v[2], width: v[3], blossom: id === 3,
+  }))
+}
+
+function blossomAcceptance(w: ResolvedWorld): number {
+  return { none: 0, rare: 0.10, occasional: 0.28, frequent: 0.65, abundant: 1 }[w.schema.palette.blooms]
+}
+
+/** Body colours have their own stream; no draw is inserted into historical recipes. */
+function writeMasses(cloud: MarkCloud, base: number, capacity: number, lobes: readonly Lobe[],
+  key: string, a0: number, a1: number, order: number, diffColour: boolean): void {
+  const r = rngFor(key)
+  for (let i = 0; i < capacity; i++) {
+    const lobe = lobes[i], slot = base + i
+    if (!lobe) { cloud.hide(slot); continue }
+    r() // Retain the first integration's mass-colour stream arity.
+    const sat = 0.24 + r() * 0.3, light = 0.77 + r() * 0.14
+    const c = paintedColour(lobe, sat, lobe.blossom ? 0.78 : lobe.light ?? light)
+    const from = diffColour ? paintedColour(lobe, sat, lobe.blossom ? 0.78 : lobe.light ?? light, true) : c
+    cloud.set(slot, lobe.x, lobe.y, lobe.z, lobe.r * 0.95, lobe.h * 0.95, (lobe.d ?? lobe.r) * 0.95,
+      0, lobe.phase ?? 0, 0, from.linear, 0, 0.8)
+    cloud.setPair(slot, a0, a1, order, c.linear)
+  }
+}
+
 export interface TreeSpec {
   x: number
   z: number
   gy: number
   height: number
+  paintedIdentity?: string
+  blossom?: boolean
   trunkH: number
   trunkR: number
   crownR: number
@@ -604,6 +723,12 @@ export interface TreeSpec {
  * already built, rather than a second independent lottery laid over it.
  */
 export function treeArmature(arm: () => number, t: TreeSpec): Armature {
+  if (PAINTED_GARDEN) {
+    // Discharge the historical tile stream before using the painted tree's own identity.
+    for (let k = 0; k < ARM_DRAWS_PER_TREE; k++) arm()
+    return paintedTree({ x: t.x, z: t.z, height: t.height, width: t.crownR,
+      seed: t.paintedIdentity ?? `${world().seed}:${t.x}:${t.z}`, blossom: t.blossom }, heightFor)
+  }
   const forkU = arm()
   const jitter = 1 + (forkU - 0.5) * 2 * BRANCH_H_JITTER
   // FORM II adds a third rung. Same shape of rule — a threshold on HEIGHT with a seeded jitter,
@@ -750,6 +875,24 @@ export function treeArmature(arm: () => number, t: TreeSpec): Armature {
       lx = topX + Math.cos(az) * spread
       ly = topY + (yU - 0.5) * 1.4 * t.crownH
       lz = topZ + Math.sin(az) * spread
+      if (LOOKDEV.crownGrouping === 'branch' && hasFormII()) {
+        // Group the EXISTING satellites around the leader and branch tips instead of
+        // scattering each on an independent bearing. This leaves quieter sectors between
+        // branch groups without thinning their dabs. All five draws above are still consumed
+        // in their original order; no new random property, slot, or GPU deformation.
+        // The realised envelope below remains authoritative for budgeting and queries,
+        // and these same lobe centres reach the crown shadow and CPU export harvest.
+        const group = (i - branches - limbLobes - 1) % (branches + 1)
+        const stem = group > 0 ? stems[group - 1] : null
+        const bearing = stem
+          ? Math.atan2(stem.tz - topZ, stem.tx - topX)
+          : forkU * Math.PI * 2
+        const groupAz = bearing + (azU - 0.5) * 0.9
+        const offset = lerp(0.25, 0.5, spU) * t.crownR
+        lx = (stem ? stem.tx : topX) + Math.cos(groupAz) * offset
+        ly = (stem ? stem.ty : topY) + (yU - 0.5) * 0.65 * t.crownH
+        lz = (stem ? stem.tz : topZ) + Math.sin(groupAz) * offset
+      }
     }
     // THE CROWN ZONE FLOOR (form II, v1's `GRANDTREE_CROWN_ZONE_FRAC`). A lobe that would hang
     // below it is LIFTED, not dropped: the crown keeps its mass and its spread and stops being
@@ -760,6 +903,17 @@ export function treeArmature(arm: () => number, t: TreeSpec): Armature {
     lobes.push({ x: lx, y: ly, z: lz, r, h, w: r * h })
   }
 
+  if (PAINTED_GARDEN) {
+    // The same branch tips carry broad shoulders and lowered curtains. Derive once,
+    // before the measured envelope, tile table, shade and drawing harvest read them.
+    for (let i = 0; i < lobes.length; i++) {
+      const l = lobes[i]
+      l.r *= i === 0 ? 1.18 : 1.08
+      l.h *= i === 0 ? 0.85 : 1.35
+      if (i > 0) l.y -= l.h * 0.15
+      l.w = l.r * l.h
+    }
+  }
   // ── the realised envelope ──
   let minY = Infinity
   let maxY = -Infinity
@@ -1250,7 +1404,8 @@ export class GroundMarkField {
       // a blade with vertices only at its root and its tip cannot curve, it can only lean.
       // Two segments give the root, one knee and the tip — a three-point polyline, which
       // at the width a blade is actually drawn (2–4 px) is a curve.
-      geometry: blade ? new CylinderGeometry(0, 1, 1, 3, 2, true) : undefined,
+      geometry: PAINTED_GARDEN ? paintedGrassGeometry() : blade ? new CylinderGeometry(0, 1, 1, 3, 2, true) : undefined,
+      paintedKind: PAINTED_GARDEN ? 'grass' : undefined,
       // Both new directions bend, dissolve at the tip, and sit in their own ground shadow.
       // `phase25` — the control — does none of it.
       bow: LOOKDEV.grass === 'phase25' ? undefined : 'tip',
@@ -1485,10 +1640,10 @@ class CrownShadow {
         this.m.makeScale(0, 0, 0)
       } else {
         this.p.set(l.x, l.y, l.z)
-        this.q.identity()
+        this.q.setFromAxisAngle(paintUp, l.phase ?? 0)
         // Pulled in, because a lobe's outer fringe is air with a few dabs in it — see
         // `SHADOW_LOBE_INSET`.
-        this.s.set(l.r * SHADOW_LOBE_INSET, l.h * SHADOW_LOBE_INSET, l.r * SHADOW_LOBE_INSET)
+        this.s.set(l.r * SHADOW_LOBE_INSET, l.h * SHADOW_LOBE_INSET, (l.d ?? l.r) * SHADOW_LOBE_INSET)
         this.m.compose(this.p, this.q, this.s)
       }
       this.mesh.setMatrixAt(slot, this.m)
@@ -1638,6 +1793,8 @@ class LimbShadow {
  *  single bole the shell crown stands on. A slot the shell build does not use is hidden and
  *  never reassigned, exactly as a sapling's branch slots are. */
 const GRAND_LIMB_SLOTS = LOOKDEV.grand === 'shell' ? 1 : GRAND_LIMBS
+/** Fixed budget for either the shell's seven lobes or the armature's nine branch families. */
+const GRAND_MASS_SLOTS = PAINTED_GARDEN ? PAINTED_LOBE_SLOTS : Math.max(GRAND_CROWN_LOBES, GRAND_QUERY_LOBES)
 
 /**
  * THE GRAND TREE (Phase 2.6 §3) — v1's taste anchor, returned.
@@ -1669,13 +1826,14 @@ const GRAND_LIMB_SLOTS = LOOKDEV.grand === 'shell' ? 1 : GRAND_LIMBS
  */
 export class GrandTree {
   readonly marks: MarkCloud
+  readonly paintedMass: MarkCloud | null
   readonly trunk: MarkCloud
   readonly dust: Particulate
   /** Lobe centres and radii, (x, y, z, r) per lobe — the same query format the tiled
    *  crowns use, so `canopyOver` and `bestCanopySpot` see the vault without knowing what
    *  it is. Nine for the armature (one per level-2 subtree), seven for the shell; the tail
    *  is left at radius 0 and both queries skip a crown of radius 0. */
-  readonly crowns = new Float32Array(Math.max(GRAND_QUERY_LOBES, GRAND_CROWN_LOBES) * 4)
+  readonly crowns = new Float32Array(GRAND_MASS_SLOTS * 4)
   /** The same lobes as objects — what the crown's SHADOW proxy is written from. `Flora` owns
    *  the proxy mesh, and this is the one place that knows where a landmark's mass is. */
   lobes: Lobe[] = []
@@ -1738,11 +1896,15 @@ export class GrandTree {
      */
     this.marks = new MarkCloud({
       name: 'flora:grand',
+      geometry: PAINTED_GARDEN ? paintedLeafGeometry() : undefined,
+      paintedKind: PAINTED_GARDEN ? 'crown' : undefined,
       capacity: GRAND_CROWN_MARKS * 2,
       fadeRadius,
       fadeBand,
       pair: true,
     })
+    this.paintedMass = PAINTED_GARDEN
+      ? massCloud('flora:grand-painted-mass', GRAND_MASS_SLOTS * 2, fadeRadius, fadeBand) : null
     // ONE DRAW FOR 121 TUBES. v1 merges its grand tree's skeleton into a single geometry;
     // v2 was already instancing its trunks, so the armature costs the same one draw call the
     // bole cost — 242 instances of a 130-triangle cylinder, both halves of the pair included.
@@ -1778,6 +1940,10 @@ export class GrandTree {
   /** No landmark in this world: nothing drawn, nothing standing, no crown for the canopy
    *  queries to find. */
   private clear(): void {
+    if (this.paintedMass) {
+      for (let i = 0; i < this.paintedMass.capacity; i++) this.paintedMass.hide(i)
+      this.paintedMass.commit(0)
+    }
     for (let i = 0; i < GRAND_CROWN_MARKS * 2; i++) this.marks.hide(i)
     for (let i = 0; i < GRAND_LIMB_SLOTS * 2; i++) this.trunk.hide(i)
     this.lobes = []
@@ -1806,7 +1972,10 @@ export class GrandTree {
     const wFrom = fromWorld()
     const had = grandPresent(wFrom)
     const has = grandPresent(w)
-    if (!had && !has) return
+    if (!had && !has) {
+      if (PAINTED_GARDEN) this.clear()
+      return
+    }
     this.visible = true
 
     // ── ARRIVING into a world that had no landmark ──
@@ -1853,6 +2022,7 @@ export class GrandTree {
      * `to` are one world, so the pair is one colour and half 0 becomes simply true.
      */
     if (stays) {
+      if (this.paintedMass) for (let i = GRAND_MASS_SLOTS; i < this.paintedMass.capacity; i++) this.paintedMass.hide(i)
       this.build(w, 1, 1, 0, tend().reach.colour)
       this.marks.commit(GRAND_CROWN_MARKS)
       this.trunk.commit(GRAND_LIMB_SLOTS)
@@ -1869,6 +2039,12 @@ export class GrandTree {
     }
     for (let k = 0; k < GRAND_LIMB_SLOTS; k++) {
       this.trunk.setPair(k, 1, 0, k / GRAND_LIMB_SLOTS, TRUNK_ALBEDO)
+    }
+    if (this.paintedMass) {
+      const colours = this.paintedMass.mesh.geometry.getAttribute('aMarkColor')
+      for (let i = 0; i < GRAND_MASS_SLOTS; i++) this.paintedMass.setPair(i, 1, 0, 0.5,
+        [colours.getX(i), colours.getY(i), colours.getZ(i)])
+      this.paintedMass.commit(this.paintedMass.capacity)
     }
 
     if (has) {
@@ -1896,6 +2072,48 @@ export class GrandTree {
 
   private readonly colours: LinearRgb[] = []
 
+  private buildPainted(w: ResolvedWorld, a0: number, a1: number, half: number, diffColour: boolean): void {
+    const [x, z] = GRAND_TREE_XZ, height = w.grand.height, y = heightFor(x, z)
+    const A = paintedTree({ x, z, height, width: height * 0.82, seed: `${w.seed}:grand` }, heightFor)
+    this.base = { x, y, z, height }; this.lobes = A.lobes; this.crowns.fill(0)
+    A.lobes.forEach((l, i) => {
+      this.crowns.set([l.x, l.y, l.z, Math.max(l.r, l.d ?? l.r) * 1.3], i * 4)
+    })
+    for (let k = 0; k < GRAND_LIMB_SLOTS; k++) {
+      const slot = half * GRAND_LIMB_SLOTS + k, l = A.limbs[k]
+      if (!l) { this.trunk.hide(slot); continue }
+      this.trunk.set(slot, l.x, l.y, l.z, l.radius, l.length, l.radius, l.rotX, l.rotY, l.rotZ, TRUNK_ALBEDO, 0)
+      this.trunk.setBow(slot, l.bowX, l.bowZ)
+      this.trunk.setPair(slot, a0, a1, k / GRAND_LIMB_SLOTS, TRUNK_ALBEDO)
+    }
+    const offset = half * GRAND_CROWN_MARKS
+    fillCrown(this.marks, offset, offset + GRAND_CROWN_MARKS, A.lobes, GRAND_CROWN_MARKS,
+      0.1, 0.17, rngFor(`${w.seed}:painted:v2:grand:surface`), rngFor(`${w.seed}:painted:v2:grand:colour`),
+      0, diffColour, { a0, a1, order: 0.5 })
+    const centres = this.marks.mesh.geometry.getAttribute('aMarkCentre')
+    const sizes = this.marks.mesh.geometry.getAttribute('aMarkSize')
+    const colours = this.marks.mesh.geometry.getAttribute('aMarkColorB')
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity, size = 0
+    for (let k = 0; k < GRAND_CROWN_MARKS; k++) {
+      const i = offset + k, r = sizes.getX(i), px = centres.getX(i), py = centres.getY(i), pz = centres.getZ(i)
+      minX = Math.min(minX, px - r); maxX = Math.max(maxX, px + r)
+      minY = Math.min(minY, py - r); maxY = Math.max(maxY, py + r)
+      minZ = Math.min(minZ, pz - r); maxZ = Math.max(maxZ, pz + r); size += r
+      if (half === 0) this.colours[k] = [colours.getX(i), colours.getY(i), colours.getZ(i)]
+    }
+    const markR = size / GRAND_CROWN_MARKS, crownW = maxX - minX, crownH = maxY - minY
+    this.stats = { limbs: A.limbs.length, tufts: A.lobes.length, clumps: 0, marks: GRAND_CROWN_MARKS,
+      markR, height, crownW, crownH, crownD: maxZ - minZ, across: crownW / (markR * 2),
+      cover: GRAND_CROWN_MARKS * markR * markR / (crownW * crownH / 4), widthPerHeight: crownW / (maxY - y),
+      crownBase: minY - y, crownTop: maxY - y, clamped: 0 }
+    this.clamped = 0
+    writeMasses(this.paintedMass!, half * GRAND_MASS_SLOTS, GRAND_MASS_SLOTS, A.lobes,
+      `${w.seed}:painted:v2:grand:mass`, a0, a1, 0.5, diffColour)
+    this.paintedMass!.commit(this.paintedMass!.capacity)
+    // Ambient movement is supplied by the common mote/petal fields, without a glowing shell.
+    this.dust.sizes.fill(0); this.dust.brightness.fill(0)
+  }
+
   /**
    * Build one tree into `half` (0 or 1) of the clouds, with the pair state every one of its
    * marks carries.
@@ -1907,6 +2125,7 @@ export class GrandTree {
    * happened (SCHEMA.md §2.4).
    */
   private build(w: ResolvedWorld, a0: number, a1: number, half: number, diffColour = false): void {
+    if (PAINTED_GARDEN) { this.buildPainted(w, a0, a1, half, diffColour); return }
     const markOffset = half * GRAND_CROWN_MARKS
     const height = w.grand.height
     const [gx, gz] = GRAND_TREE_XZ
@@ -2070,6 +2289,31 @@ export class GrandTree {
       }
     }
 
+    if (this.paintedMass) {
+      if (LOOKDEV.grand !== 'shell') {
+        // Nine branch families become nine overlapping painted masses. These are the
+        // armature's measured subtree bounds, rather than a new tree beside the old one.
+        lobes.splice(0, lobes.length, ...this.lobes.filter(l => l.r > 0).map(l => ({
+          ...l, r: l.r * 0.88, h: l.h * 0.68, y: l.y - l.h * 0.08,
+          w: l.r * l.h * 0.88 * 0.68,
+        })))
+        this.lobes = lobes
+        const area = lobes.reduce((sum, l) => sum + l.w, 0)
+        let spent = 0
+        counts.length = 0
+        lobes.forEach((l, i) => {
+          const count = i === lobes.length - 1 ? GRAND_CROWN_MARKS - spent : Math.floor(GRAND_CROWN_MARKS * l.w / area)
+          counts.push(count); spent += count
+          this.crowns[i * 4] = l.x; this.crowns[i * 4 + 1] = l.y
+          this.crowns[i * 4 + 2] = l.z; this.crowns[i * 4 + 3] = l.r
+        })
+        this.clamped = 0
+      }
+      writeMasses(this.paintedMass, half * GRAND_MASS_SLOTS, GRAND_MASS_SLOTS, lobes,
+        `${w.seed}:painted:v1:grand-mass`, a0, a1, 0.5, diffColour)
+      this.paintedMass.commit(this.paintedMass.capacity)
+    }
+
     // ── the dabs ──
     let m = 0
     let sizeSum = 0
@@ -2093,16 +2337,20 @@ export class GrandTree {
         const lightU = col()
         const anchorU = col()
 
-        const rad = Math.cbrt(w)
+        let rad = Math.cbrt(w)
         const theta = u * Math.PI * 2
         const phi = Math.acos(2 * v - 1)
         const sp = Math.sin(phi)
-        const size = lerp(coreSize, rimSize, Math.pow(rad, 1.5)) * (0.7 + 0.6 * sU)
-        const c = anchoredMarkColor(hueU * CROWN_HUE_COMPRESS, satU, lightU)
+        if (PAINTED_GARDEN) rad = paintedEnvelope(sp * Math.cos(theta), Math.cos(phi), sp * Math.sin(theta))
+          * (0.97 + w * 0.09)
+        const size = PAINTED_GARDEN ? (0.07 + sU * 0.06) : lerp(coreSize, rimSize, Math.pow(rad, 1.5)) * (0.7 + 0.6 * sU)
+        const hue = PAINTED_GARDEN ? 0.12 + hueU * 0.42 : hueU * CROWN_HUE_COMPRESS
+        const light = PAINTED_GARDEN ? 0.82 + lightU * 0.18 : lightU
+        const c = anchoredMarkColor(hue, satU, light)
         // The same dab's colour in the world being tended FROM — `fillCrown`'s pair, which
         // this builder was the one crown in the file not to have. Equal to `c` whenever the
         // palette has not moved, so `mix(a, a, r) = a` and nothing shifts.
-        const cFrom = diffColour ? anchoredMarkColorFrom(hueU * CROWN_HUE_COMPRESS, satU, lightU) : c
+        const cFrom = diffColour ? anchoredMarkColorFrom(hue, satU, light) : c
         const lit = anchorU < (c.bloom ? ANCHOR_SHARE_BLOOM : ANCHOR_SHARE_FOLIAGE)
         const lumenMark = anchorU < GRAND_LUMEN_MARK_SHARE
         const ember = lumenMark
@@ -2140,11 +2388,11 @@ export class GrandTree {
           py,
           pz,
           size,
-          size * 0.82,
+          size * (PAINTED_GARDEN ? 0.32 : 0.82),
           size,
-          rotU * 3,
-          rotU * 6,
-          rotU * 2,
+          PAINTED_GARDEN ? phi : rotU * 3,
+          PAINTED_GARDEN ? theta : rotU * 6,
+          PAINTED_GARDEN ? (rotU - 0.5) * 0.6 : rotU * 2,
           // A is the world being tended FROM, B is the one being tended TO — the order
           // `set`/`setPair` have carried everywhere else in this file since Phase 4.
           cFrom.linear,
@@ -2282,6 +2530,8 @@ export class NearCrowns {
     this.marks = new MarkCloud({
       name: 'flora:near',
       capacity: NEAR_TILES * NEAR_TILES * NEAR_PER_TILE,
+      geometry: PAINTED_GARDEN ? paintedLeafGeometry() : undefined,
+      paintedKind: PAINTED_GARDEN ? 'crown' : undefined,
       // The field edge is never reached: the handover has taken every mark to zero at 19.5 m
       // and the grid's own corners reach 27.6 m. So the fade radius is set past everything
       // and the handover is the only thing that ever shrinks a near dab.
@@ -2369,15 +2619,7 @@ export class NearCrowns {
 
       const nLobes = flora.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
-      for (let k = 0; k < nLobes; k++) {
-        const o = row + T_LOBE0 + k * 4
-        const r = flora.treeTable[o + 3]
-        // The lobe's own height is not stored: it is `r × squash`, and the squash is already
-        // baked into the crown's realised `ch`. Recovering it from the envelope keeps the two
-        // fields' lobes the same ellipsoids without a second table.
-        const h = r * (flora.treeTable[row + T_CH] / Math.max(1e-4, flora.treeTable[row + T_CROWN_R]))
-        lobes.push({ x: flora.treeTable[o], y: flora.treeTable[o + 1], z: flora.treeTable[o + 2], r, h, w: r * h })
-      }
+      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(flora.treeTable, row, k))
       if (!lobes.length) continue
 
       const dabScale = flora.treeTable[row + T_DAB]
@@ -2388,6 +2630,8 @@ export class NearCrowns {
       if (n < want) flora.crownClamped++
       const dab = rngFor(w.stream.nearCrown(ftx, ftz, i))
       const dabCol = rngFor(w.stream.nearCrownColor(ftx, ftz, i))
+      const presence = flora.paintedPresence
+      const pi = (parent * TREE_MAX_PER_TILE + i) * 3
       m = fillCrown(
         this.marks,
         m,
@@ -2400,11 +2644,10 @@ export class NearCrowns {
         dabCol,
         flora.treeTable[row + T_LUMEN] ? LUMEN_CROWN_MARK_SHARE : 0,
         diffColour,
-        // The near field renders the world being tended TO only. A tree that is LEAVING keeps
-        // its coarse crown all the way out, which is correct rather than a shortcut: what is
-        // departing is departing, and giving it a second grain to depart at would be two
-        // dissolves fighting over one tree.
-        pair ? { a0: 1, a1: 1, order: 0 } : null,
+        // Both painted grains belong to the same tree and follow its one growth ramp.
+        // Retain the original mode's existing transition behaviour.
+        pair ? presence ? { a0: presence[pi], a1: presence[pi + 1], order: presence[pi + 2] }
+          : { a0: 1, a1: 1, order: 0 } : null,
       )
     }
     for (; m < end; m++) this.marks.hide(m)
@@ -2494,6 +2737,9 @@ export { TREE_ROW }
 const CROWN_SCRATCH = 7
 
 export class Flora {
+  readonly paintedPresence = PAINTED_GARDEN
+    ? new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE * 3) : null
+  readonly paintedMass: MarkCloud | null
   /**
    * TWO CLOUDS WHERE THERE WAS ONE, and the split is a consequence of the crown handover
    * rather than a tidy-up.
@@ -2631,6 +2877,8 @@ export class Flora {
     const fadeRadius = tileFieldRadius(FLORA_TILES, FLORA_TILE)
     this.crownMarks = new MarkCloud({
       name: 'flora:crowns',
+      geometry: PAINTED_GARDEN ? paintedLeafGeometry() : undefined,
+      paintedKind: PAINTED_GARDEN ? 'crown' : undefined,
       capacity: FLORA_TILES * FLORA_TILES * CROWN_MARKS_PER_TILE,
       fadeRadius,
       fadeBand: FLORA_FADE_BAND,
@@ -2643,12 +2891,16 @@ export class Flora {
     })
     this.understory = new MarkCloud({
       name: 'flora:understory',
+      geometry: PAINTED_GARDEN ? paintedDabGeometry() : undefined,
+      paintedKind: PAINTED_GARDEN ? 'understory' : undefined,
       // ONE EXPRESSION for the stride and the capacity — see `FLORA_PER_TILE`.
       capacity: FLORA_TILES * FLORA_TILES * FLORA_PER_TILE,
       fadeRadius,
       fadeBand: FLORA_FADE_BAND,
       pair: true,
     })
+    this.paintedMass = PAINTED_GARDEN
+      ? massCloud('flora:painted-mass', CrownShadow.GRAND_BASE, fadeRadius, FLORA_FADE_BAND) : null
     this.near = new NearCrowns()
     this.trunks = new MarkCloud({
       name: 'flora:trunks',
@@ -2727,6 +2979,7 @@ export class Flora {
     this.near.update(camera, this)
     // Committed EVERY tick, not only on a rebuild — see MarkCloud.commit for why.
     this.crownMarks.commit(this.crownMarks.capacity)
+    this.paintedMass?.commit(this.paintedMass.capacity)
     this.understory.commit(this.understory.capacity)
     this.trunks.commit(this.trunks.capacity)
     this.crownShadow.commit()
@@ -2791,6 +3044,9 @@ export class Flora {
      *  hold it, which is the thing this read-out exists to be able to say. */
     lobeR: number[]
     lobeY: number[]
+    lobeH: number[]
+    lobeD: number[]
+    blossom: boolean
   }> {
     const out = []
     for (let slot = 0; slot < FLORA_TILES * FLORA_TILES; slot++) {
@@ -2805,9 +3061,10 @@ export class Flora {
         const nLobes = this.treeTable[r + T_NLOBES]
         const lobeR: number[] = []
         const lobeY: number[] = []
+        const lobeH: number[] = [], lobeD: number[] = []
         for (let k = 0; k < nLobes; k++) {
-          lobeR.push(this.treeTable[r + T_LOBE0 + k * 4 + 3])
-          lobeY.push(this.treeTable[r + T_LOBE0 + k * 4 + 1])
+          const l = treeLobe(this.treeTable, r, k)
+          lobeR.push(l.r); lobeY.push(l.y); lobeH.push(l.h); lobeD.push(l.d ?? l.r)
         }
         const meter = slot * TREE_MAX_PER_TILE + i
         out.push({
@@ -2822,7 +3079,7 @@ export class Flora {
           // Lobes above the satellite floor are a TIP lobe plus `CROWN_LIMB_LOBES` mid-limb
           // ones per branch, so the branch count is that quotient — not the difference, which
           // is what it was before form II added a second lobe per limb.
-          branches: (this.treeTable[r + T_NLOBES] - CROWN_LOBES_MIN) / (1 + CROWN_LIMB_LOBES),
+          branches: PAINTED_GARDEN ? 7 : (this.treeTable[r + T_NLOBES] - CROWN_LOBES_MIN) / (1 + CROWN_LIMB_LOBES),
           lobes: this.treeTable[r + T_NLOBES],
           marks: crownMarkCount(cr, ch, far, 0.5),
           markR: far,
@@ -2832,6 +3089,8 @@ export class Flora {
           granted: this.treeGranted[meter],
           lobeR,
           lobeY,
+          lobeH, lobeD,
+          blossom: Boolean(treeLobe(this.treeTable, r, 0).blossom),
         })
       }
     }
@@ -2856,6 +3115,9 @@ export class Flora {
     const tree = slot * TREE_MAX_PER_TILE + i
     this.treeTable[this.rowAt(slot, i) + T_EXISTS] = 0
     this.crownShadow.clear(tree * LOBE_SLOTS_PER_TREE)
+    if (this.paintedMass) {
+      for (let k = 0; k < LOBE_SLOTS_PER_TREE; k++) this.paintedMass.hide(tree * LOBE_SLOTS_PER_TREE + k)
+    }
     const treeSlot = slot * TRUNKS_PER_TILE + i * LIMBS_PER_TREE
     for (let k = 0; k < LIMBS_PER_TREE; k++) {
       this.trunks.hide(treeSlot + k)
@@ -2947,6 +3209,7 @@ export class Flora {
     // ── trees (grove-gated) ──
     Flora.crownScratch.fill(0)
     let living = 0
+    const entrance = PAINTED_GARDEN ? paintedEntrance(w) : []
     for (let i = 0; i < TREE_MAX_PER_TILE; i++) {
       // ── WHERE THE CANDIDATE STANDS ──
       // Two draws, exactly as before. In `scatter` they are the tile; in `stand` they are the
@@ -2978,6 +3241,13 @@ export class Flora {
       const lumenU = lumen()
       const bowU = bow()
       const bowAzU = bow()
+      const entryTree = PAINTED_GARDEN && TREE_CELLS > 0
+        ? entrance.find(a => Math.floor(a.x / TREE_CELL) === Math.floor(x / TREE_CELL)
+          && Math.floor(a.z / TREE_CELL) === Math.floor(z / TREE_CELL)) : undefined
+      if (entryTree) { x = entryTree.x; z = entryTree.z }
+      const kind = PAINTED_GARDEN ? rngFor(`${w.seed}:painted:v2:kind:${tx}:${tz}:${i}`) : null
+      const blossom = entryTree?.blossom ?? (kind ? kind() < 0.23 : false)
+      const blossomU = kind ? kind() : 0
 
       // Squared: grove edges thin out, centres pack. The second clause is the grand tree's
       // clearing — see GRAND_CLEARING_R. It gates EXISTENCE only, so arity is untouched.
@@ -2988,8 +3258,16 @@ export class Flora {
       // decides the population is `plantWhatFits` in PASS 2 — the tile's own crown budget,
       // which is the thing that was limiting the picture all along. See its note.
       const grove = groveAt(x, z)
-      const existsB = accept < grove * grove * mTrees && !inGrandClearing(x, z, w)
-      const existsA = diffFlora
+      const paintedExists = (garden: ResolvedWorld, field: number): boolean => {
+        if (garden.species.trees <= 0) return false
+        if (blossom && (blossomAcceptance(garden) <= 0 || (!entryTree && blossomU >= blossomAcceptance(garden)))) return false
+        if (entryTree) return garden.field.corridor
+        // Keep the entry's generous crowns from becoming a thicket of crossing trunks.
+        if (entrance.some(a => Math.hypot(x - a.x, z - a.z) < (a.blossom ? 4 : 10))) return false
+        return accept < field * field * garden.species.trees && !inGrandClearing(x, z, garden)
+      }
+      const existsB = PAINTED_GARDEN ? paintedExists(w, grove) : accept < grove * grove * mTrees && !inGrandClearing(x, z, w)
+      const existsA = PAINTED_GARDEN && pair ? paintedExists(wFrom, groveFrom(x, z)) : diffFlora
         ? accept < groveFrom(x, z) ** 2 * fTrees && !inGrandClearing(x, z, wFrom)
         : existsB
       const exists = existsA || existsB
@@ -3044,10 +3322,12 @@ export class Flora {
       // ── THE SIZE HIERARCHY (Phase 2.6 §3) ──
       // A SKEWED height, then every other dimension scaled BY it. In `trees=uniform` the
       // skew is 1 and all four exponents are 0, so this is Phase 2.5 exactly.
-      const height = lerp(TREE_HEIGHT[0], TREE_HEIGHT[1], Math.pow(heightU, TREE_HEIGHT_SKEW))
+      const height = PAINTED_GARDEN ? entryTree?.height ?? (blossom ? 4.5 + heightU * 1.8 : 11 + Math.pow(heightU, 0.7) * 10)
+        : lerp(TREE_HEIGHT[0], TREE_HEIGHT[1], Math.pow(heightU, TREE_HEIGHT_SKEW))
       const scale = height / TREE_HEIGHT_REF
       const trunkR = lerp(TREE_TRUNK_R[0], TREE_TRUNK_R[1], trunkU) * Math.pow(scale, TREE_SCALE_TRUNK_R)
-      const crownR = lerp(TREE_CROWN_R[0], TREE_CROWN_R[1], crownRU) * Math.pow(scale, TREE_SCALE_CROWN_R)
+      const crownR = PAINTED_GARDEN ? entryTree?.width ?? height * (0.65 + crownRU * 0.25)
+        : lerp(TREE_CROWN_R[0], TREE_CROWN_R[1], crownRU) * Math.pow(scale, TREE_SCALE_CROWN_R)
       const crownH = lerp(TREE_CROWN_H[0], TREE_CROWN_H[1], crownHU) * Math.pow(scale, TREE_SCALE_CROWN_H)
       // The dab scales with the tree, so the stipple's ANGULAR frequency is what stays
       // constant across the hierarchy rather than its world size. See TREE_SCALE_DAB.
@@ -3088,6 +3368,8 @@ export class Flora {
       // The trunk is limb 0 of the same list its branches are in, so "does the leader taper
       // and bow like a branch" is not a question this file can answer two ways.
       const A = treeArmature(arm, {
+        paintedIdentity: `${w.seed}:${tx}:${tz}:${i}`,
+        blossom,
         x,
         z,
         gy,
@@ -3140,6 +3422,7 @@ export class Flora {
 
       // ── THE TREE TABLE ── what the near field re-renders from.
       this.treeTable[row + T_EXISTS] = 1
+      this.paintedPresence?.set([existsA ? 1 : 0, existsB ? 1 : 0, order], (slot * TREE_MAX_PER_TILE + i) * 3)
       this.treeTable[row + T_X] = x
       this.treeTable[row + T_Z] = z
       this.treeTable[row + T_HEIGHT] = height
@@ -3157,14 +3440,20 @@ export class Flora {
       this.crownShadow.write((slot * TREE_MAX_PER_TILE + i) * LOBE_SLOTS_PER_TREE, A.lobes)
       for (let k = 0; k < A.lobes.length; k++) {
         const l = A.lobes[k]
-        this.treeTable[row + T_LOBE0 + k * 4] = l.x
-        this.treeTable[row + T_LOBE0 + k * 4 + 1] = l.y
-        this.treeTable[row + T_LOBE0 + k * 4 + 2] = l.z
-        this.treeTable[row + T_LOBE0 + k * 4 + 3] = l.r
+        this.treeTable[row + T_LOBE0 + k * TREE_LOBE_STRIDE] = l.x
+        this.treeTable[row + T_LOBE0 + k * TREE_LOBE_STRIDE + 1] = l.y
+        this.treeTable[row + T_LOBE0 + k * TREE_LOBE_STRIDE + 2] = l.z
+        this.treeTable[row + T_LOBE0 + k * TREE_LOBE_STRIDE + 3] = l.r
+        if (PAINTED_GARDEN) {
+          const o = row + T_LOBE0 + k * TREE_LOBE_STRIDE
+          this.treeTable[o + 4] = l.h; this.treeTable[o + 5] = l.d ?? l.r
+          this.treeTable[o + 6] = l.phase ?? 0; this.treeTable[o + 7] = l.hue ?? 0.23
+          this.treeTable[o + 8] = l.light ?? 0.8; this.treeTable[o + 9] = l.blossom ? 1 : 0
+        }
       }
 
       // ── the coarse crown ── (wanted here, filled in PASS 2 below)
-      const wantCrown = armature
+      const wantCrown = PAINTED_GARDEN ? Math.round(blossom ? 11000 : 7200 + height * 260) : armature
         ? crownMarkCount(
             A.cr,
             A.ch,
@@ -3183,7 +3472,7 @@ export class Flora {
       Flora.crownScratch[sc + 3] = order
       Flora.crownScratch[sc + 4] = coreSize
       Flora.crownScratch[sc + 5] = rimSize
-      Flora.crownScratch[sc + 6] = accept
+      Flora.crownScratch[sc + 6] = entryTree ? -1 : accept
       living++
 
       // ── canopy dust: ONE SUBSTANCE inside the vault (brief §2c) ──
@@ -3254,15 +3543,12 @@ export class Flora {
       const row = this.rowAt(slot, i)
       const nLobes = this.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
-      const hFrac = this.treeTable[row + T_CH] / Math.max(1e-4, this.treeTable[row + T_CROWN_R])
-      for (let k = 0; k < nLobes; k++) {
-        const o = row + T_LOBE0 + k * 4
-        const r = this.treeTable[o + 3]
-        const h = r * hFrac
-        lobes.push({ x: this.treeTable[o], y: this.treeTable[o + 1], z: this.treeTable[o + 2], r, h, w: r * h })
-      }
+      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(this.treeTable, row, k))
       if (!lobes.length) continue
       const nCrown = shareOf(wantCrown, scale, living, CROWN_MARKS_PER_TILE)
+      if (this.paintedMass) writeMasses(this.paintedMass, meter * LOBE_SLOTS_PER_TREE,
+        LOBE_SLOTS_PER_TREE, lobes, `${w.seed}:painted:v1:mass:${tx}:${tz}:${i}`,
+        Flora.crownScratch[sc + 1], Flora.crownScratch[sc + 2], Flora.crownScratch[sc + 3], diffColour)
       this.treeGranted[meter] = nCrown
       if (nCrown < wantCrown) this.crownClamped++
       const dab = rngFor(w.stream.treeCrown(tx, tz, i))

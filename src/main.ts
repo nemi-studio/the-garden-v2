@@ -659,12 +659,18 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
   // The header is the garden's NAME, so the menu has to be rebuilt when the garden is
   // renamed — which happens whenever it is tended. `setMenu` is the whole reason the bar
   // returns a handle at all.
-  let bar: { setMenu: (label: string, entries: readonly MenuEntry[]) => void } | null = null
+  let bar: ReturnType<typeof installBar> | null = null
+  const takeWalk = (): void => {
+    engine.takeWalk()
+    bar?.setPaused(false)
+    engine.canvas.focus()
+  }
   // ACTIONS AND NOTHING ELSE. The garden's name used to head this list; it is a sentence, it
   // needed truncating to stop it setting the menu's width, and it was the one row here that
   // was not a thing you could do. The name still reaches a screen reader as the menu's
   // accessible label, which is where a name belongs.
   const menuFor = (): readonly MenuEntry[] => [
+    { text: 'Take a walk', icon: 'play', onSelect: takeWalk },
     { text: 'Share', icon: 'share', onSelect: () => void copyLink() },
     { text: 'Export', icon: 'download', onSelect: () => prints.open() },
     { text: 'New garden', icon: 'rotate-ccw', onSelect: newGarden },
@@ -673,14 +679,30 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
 
   bar = installBar({
     onSay: tending(grown.api, rename),
+    onTogglePause: () => engine.toggleWalkPause(),
     onDismiss: () => engine.canvas.focus(),
     menu: { label: world().schema.title, entries: menuFor() },
   })
+  bar.setPaused(true, false)
 
   // `?dev=1` sees it every time. It is the one surface in the product that is designed to
   // happen once, which makes it the one surface that is otherwise impossible to look at
   // twice without clearing site data.
-  welcome({ force: dev, onEnter: () => takePointer(engine.canvas) })
+  // A click or movement key gives the walk back without moving the witness elsewhere.
+  engine.canvas.addEventListener('click', () => {
+    if (!engine.walk) return
+    engine.leaveWalk()
+    bar?.setPaused(true, false)
+    takePointer(engine.canvas)
+  })
+  window.addEventListener('keydown', (event) => {
+    if ((event.target as HTMLElement)?.closest?.('input, textarea, button, dialog[open]')) return
+    if (/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(event.code)) {
+      engine.leaveWalk()
+      bar?.setPaused(true, false)
+    }
+  })
+  welcome({ force: dev, onEnter: () => takePointer(engine.canvas), onWalk: takeWalk })
 }
 
 /**

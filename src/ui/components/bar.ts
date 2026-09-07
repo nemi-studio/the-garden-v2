@@ -30,6 +30,7 @@
 import { button } from './button.ts'
 import { menu, type MenuEntry, type MenuHandle } from './menu.ts'
 import './bar.css'
+import { icon } from '../icons.ts'
 
 /** How long each suggestion sits before the next, and how long the crossfade takes. */
 const ROTATE_MS = 7000
@@ -55,6 +56,7 @@ export interface BarOptions {
   readonly onSay: (said: string) => Promise<{ ok: boolean; reason?: string }>
   /** The bar was dismissed, or its menu closed. Hand the pointer back to the walk. */
   readonly onDismiss?: () => void
+  readonly onTogglePause?: () => boolean
 }
 
 export interface BarHandle {
@@ -63,6 +65,7 @@ export interface BarHandle {
   /** Replace the menu's contents. The garden's name is in there, and a garden can be
    *  renamed by being tended, so the menu cannot be built once and left. */
   setMenu(label: string, entries: readonly MenuEntry[]): void
+  setPaused(paused: boolean, active?: boolean): void
   readonly state: BarState
 }
 
@@ -150,6 +153,22 @@ export function bar(options: BarOptions): BarHandle {
   })
   send.classList.add('gd-bar__send')
   pill.appendChild(send)
+
+  const playback = options.onTogglePause ? button({ icon: 'pause', variant: 'ghost', label: 'Pause walk' }) : null
+  const setPaused = (paused: boolean, active = true): void => {
+    if (!playback) return
+    playback.replaceChildren(icon(paused ? 'play' : 'pause'))
+    const label = !active ? 'Take a walk' : paused ? 'Resume walk' : 'Pause walk'
+    playback.setAttribute('aria-label', label)
+    playback.setAttribute('aria-pressed', String(paused))
+    playback.title = label
+  }
+  if (playback) {
+    playback.classList.add('gd-bar__playback')
+    pill.insertBefore(playback, send)
+    playback.addEventListener('click', () => setPaused(options.onTogglePause!()))
+    setPaused(false)
+  }
 
   /* ── state ─────────────────────────────────────────────────────────────── */
 
@@ -254,6 +273,8 @@ export function bar(options: BarOptions): BarHandle {
   // menu has the keyboard, or Enter on a menu item would also open the bar behind it.
   window.addEventListener('keydown', (e) => {
     if (state === 'considering' || handle?.isOpen) return
+    // A dialog or button owns its own Enter/Space gesture. Do not open chat behind it.
+    if ((e.target as HTMLElement)?.closest?.('button, dialog[open], input, textarea, select')) return
     if (e.key === 'Enter' && document.activeElement !== field) {
       e.preventDefault()
       open()
@@ -303,6 +324,7 @@ export function bar(options: BarOptions): BarHandle {
   return {
     el,
     setMenu: buildMenu,
+    setPaused,
     get state() {
       return state
     },

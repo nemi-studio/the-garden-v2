@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <title>The garden — a passage</title>
+  </head>
+  <body>
+    <canvas id="world" aria-label="A garden at dusk. Use the guided walk or explore with WASD and mouse look."></canvas>
+    <header class="passage-heading gd-over-world">
+      <p class="gd-caption">The garden · a study</p>
+      <h1 class="gd-title">A passage</h1>
+      <p class="gd-body">Through shade, towards the light.</p>
+    </header>
+    <div id="loading" class="passage-loading gd-body" role="status">The garden is taking shape…</div>
+    <footer class="passage-footer">
+      <nav id="controls" aria-label="Explore the garden" hidden></nav>
+      <p id="hint" class="gd-caption gd-over-world">A short walk among the growing things.</p>
+    </footer>
+    <script type="module" src="/src/prototype/main.ts"></script>
+  </body>
+</html>

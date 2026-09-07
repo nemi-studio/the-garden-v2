@@ -306,8 +306,14 @@ const here = (): AddressFrom => ({ pathname: location.pathname, search: location
  * is, and they disagree the moment anybody tends.
  */
 export function addressFor(payload: string, id: string | null, from: AddressFrom = here()): string {
-  if (id !== null) return `/g/${id}${from.search}`
-  return `${isShortLinkPath(from.pathname) ? '/' : from.pathname}${from.search}#${SHARE_KEY}=${payload}`
+  // A revised fixture is now named by its saved payload. Keeping a fixture/seed/schema
+  // query beside that payload would make boot's explicit-query precedence reopen the OLD
+  // garden. The old vision audition is obsolete: every garden now uses painted rendering.
+  const params = new URLSearchParams(from.search)
+  for (const key of ['fixture', 'seed', 'schema', 'stage', 'vision']) params.delete(key)
+  const search = params.size ? `?${params}` : ''
+  if (id !== null) return `/g/${id}${search}`
+  return `${isShortLinkPath(from.pathname) ? '/' : from.pathname}${search}#${SHARE_KEY}=${payload}`
 }
 
 /** What the mint needs from the network, injectable so the tests can drive it. */

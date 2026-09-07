@@ -41,6 +41,7 @@ import { LOBE_SLOTS_PER_TREE } from '../world/flora'
 import { SHADOW_LOBE_INSET, TRUNK_BOW_S_OCTAVE } from '../world/config'
 import { bellyShape, centrelineAt, radiusAt } from './bow.ts'
 import type { Engine } from '../engine'
+import { tendRampAt } from '../world/tend'
 
 /**
  * A limb, as a drawing wants one: an axis, the radius at each end, AND ITS BOW.
@@ -125,6 +126,8 @@ export interface Patch {
 export interface Harvest {
   /** Every limb in the world — the tiled trees' and the landmark's, in one list. */
   readonly tubes: readonly Tube[]
+  /** The landmark's own wood, for a portrait that does not collect bare neighbours. */
+  readonly grandTubes: readonly Tube[]
   /** The TILED trees' crown lobes. Eleven per tree, the real ones. */
   readonly balls: readonly Ball[]
   /**
@@ -191,10 +194,19 @@ function walk(
   until = Number.POSITIVE_INFINITY,
 ): void {
   const slots = Math.min(Math.max(mesh.count, mesh.instanceMatrix.count), until)
+  const paired = mesh.geometry.getAttribute('aMarkColorB')
+  const colours = mesh.geometry.getAttribute('aMarkColor')
+  const embers = mesh.geometry.getAttribute('aMarkEmber')
   for (let i = 0; i < slots; i++) {
     mesh.getMatrixAt(i, _m)
     _m.decompose(_p, _q, _s)
     if (_s.x < EMPTY || _s.y < EMPTY || _s.z < EMPTY) continue
+    if (paired && colours && embers) {
+      const code = embers.getW(i), b = Math.floor(code / 2), a = code - b * 2
+      const presence = a + (b - a) * tendRampAt(_p.x, _p.y, _p.z, colours.getW(i))
+      _s.multiplyScalar(presence)
+      if (_s.x < EMPTY || _s.y < EMPTY || _s.z < EMPTY) continue
+    }
     visit(_p, _q, _s, i)
   }
 }
@@ -245,6 +257,7 @@ function tubeFrom(p: Vector3, q: Quaternion, s: Vector3, bowX = 0, bowZ = 0): Tu
 export function harvest(engine: Engine): Harvest {
   const flora = engine.world.flora
   const tubes: Tube[] = []
+  const grandTubes: Tube[] = []
   const balls: Ball[] = []
   const dabs: Dab[] = []
 
@@ -276,14 +289,14 @@ export function harvest(engine: Engine): Harvest {
     tubes.push(tubeFrom(p, q, s, bx, bz))
   })
   walk(
-    flora.crownShadow.mesh,
+    flora.paintedMass?.mesh ?? flora.crownShadow.mesh,
     (p, _q, s) => {
       balls.push({
         x: p.x,
         y: p.y,
         z: p.z,
-        r: s.x / SHADOW_LOBE_INSET,
-        h: s.y / SHADOW_LOBE_INSET,
+        r: (flora.paintedMass ? Math.max(s.x, s.z) : s.x) / (flora.paintedMass ? 0.95 : SHADOW_LOBE_INSET),
+        h: s.y / (flora.paintedMass ? 0.95 : SHADOW_LOBE_INSET),
       })
     },
     grandBase,
@@ -292,7 +305,8 @@ export function harvest(engine: Engine): Harvest {
   // ── the landmark: its armature from its own cloud, its crown twice over ──
   walk(flora.grand.trunk.mesh, (p, q, s, i) => {
     const [bx, bz] = bowOf(flora.grand.trunk.mesh, i)
-    tubes.push(tubeFrom(p, q, s, bx, bz))
+    const tube = tubeFrom(p, q, s, bx, bz)
+    tubes.push(tube); grandTubes.push(tube)
   })
   const grandLobes: Ball[] = flora.grand.lobes.map((l) => ({
     x: l.x,
@@ -301,6 +315,12 @@ export function harvest(engine: Engine): Harvest {
     r: l.r,
     h: l.h,
   }))
+  if (flora.grand.paintedMass) {
+    grandLobes.length = 0
+    walk(flora.grand.paintedMass.mesh, (p, _q, s) => {
+      grandLobes.push({ x: p.x, y: p.y, z: p.z, r: Math.max(s.x, s.z) / 0.95, h: s.y / 0.95 })
+    })
+  }
   const grandDabs: Dab[] = []
   walk(flora.grand.marks.mesh, (p, _q, s) => {
     grandDabs.push({ x: p.x, y: p.y, z: p.z, r: s.x, h: s.y })
@@ -310,6 +330,9 @@ export function harvest(engine: Engine): Harvest {
   walk(flora.understory.mesh, (p, _q, s) => {
     dabs.push({ x: p.x, y: p.y, z: p.z, r: s.x, h: s.y })
   })
+  if (engine.world.petals) walk(engine.world.petals.cloud.mesh, (p, _q, s) => {
+    dabs.push({ x: p.x, y: p.y, z: p.z, r: Math.max(s.x, s.z), h: s.y })
+  })
 
   // ── the tiled crowns, mark for mark ──
   const crownDabs: Dab[] = []
@@ -317,5 +340,5 @@ export function harvest(engine: Engine): Harvest {
     crownDabs.push({ x: p.x, y: p.y, z: p.z, r: s.x, h: s.y })
   })
 
-  return { tubes, balls, grandLobes, grandDabs, crownDabs, dabs, patches: flora.understorySpots() }
+  return { tubes, grandTubes, balls, grandLobes, grandDabs, crownDabs, dabs, patches: flora.understorySpots() }
 }

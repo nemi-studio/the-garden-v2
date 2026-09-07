@@ -24,6 +24,10 @@ import { setTendWorlds, world as resolvedWorld, type ResolvedWorld } from './gar
 import { beginTend, finishSettling, tend, tendAt, tending } from './tend'
 import { LOOKDEV, hasArmature, hasNearField } from '../lookdev'
 import { PAINT, paintKeyDir } from '../paint'
+import { PAINTED_GARDEN } from '../vision'
+import { paintedTime } from '../render/paintedGarden'
+import { colorOf } from './palette'
+import { PaintedPetals } from './paintedPetals'
 
 type TSL = any
 
@@ -39,6 +43,7 @@ export class World {
   readonly lights = new PoleLights()
   readonly groundMarks = new GroundMarkField()
   readonly flora: Flora
+  readonly petals = PAINTED_GARDEN ? new PaintedPetals() : null
   /** Phase 2.5: the cosmic register in the near field. Nothing else in the world moves
    *  under its own power, and this one still does not — it moves as a function of `t`. */
   readonly motes: MoteField | null
@@ -66,6 +71,8 @@ export class World {
     this.scene.add(this.groundSubstance.particulate.sprite)
     this.scene.add(this.groundMarks.cloud.mesh)
     this.scene.add(this.flora.crownMarks.mesh)
+    if (this.petals) this.scene.add(this.petals.cloud.mesh)
+    if (this.flora.paintedMass) this.scene.add(this.flora.paintedMass.mesh)
     this.scene.add(this.flora.understory.mesh)
     this.scene.add(this.flora.near.marks.mesh)
     this.scene.add(this.flora.trunks.mesh)
@@ -77,6 +84,7 @@ export class World {
     // revision can bring one and an object cannot arrive into a mesh nobody added. A world
     // without one commits zero instances, so it costs no draw and no triangle.
     this.scene.add(this.flora.grand.marks.mesh)
+    if (this.flora.grand.paintedMass) this.scene.add(this.flora.grand.paintedMass.mesh)
     this.scene.add(this.flora.grand.trunk.mesh)
     if (LOOKDEV.cosmic) this.scene.add(this.flora.grand.dust.sprite)
     if (LOOKDEV.cosmic) this.scene.add(this.flora.canopyDust.sprite)
@@ -111,8 +119,14 @@ export class World {
     this.flora.grand.trunk.mesh.castShadow = true
     this.terrain.mesh.receiveShadow = true
     this.groundMarks.cloud.mesh.receiveShadow = true
+    if (this.flora.paintedMass) this.flora.paintedMass.mesh.receiveShadow = true
+    if (this.flora.grand.paintedMass) this.flora.grand.paintedMass.mesh.receiveShadow = true
 
     this.scene.add(this.lights.group)
+    if (PAINTED_GARDEN) {
+      this.lights.fill.color.copy(colorOf('#829aab'))
+      this.lights.fill.groundColor.copy(colorOf('#6b8064'))
+    }
   }
 
   /**
@@ -134,12 +148,17 @@ export class World {
     this.groundSubstance.update(camera)
     this.groundMarks.update(camera)
     this.flora.update(camera)
+    this.petals?.update(camera, this.timeline.t)
     this.motes?.update(camera)
     this.sky.update(camera)
     // The sky substance rides the camera too — the shell is an ANGULAR placement, so it
     // must not parallax against the sky it is dusted onto.
     this.skySubstance.sprite.position.copy(this.eye)
     this.atmosphere.update(camera)
+    if (PAINTED_GARDEN) {
+      paintedTime.value = this.timeline.t
+      for (const pole of this.poles.poles) pole.coreAngle.value *= 0.58
+    }
     this.lights.update(this.eye, this.timeline, camera.quaternion)
     // PAINT PROOFING · the `edges` lever is light-aware and resolves opacity, which happens
     // before any light is in scope — so the key's bearing travels to it as a uniform. Written
@@ -162,6 +181,12 @@ export class World {
     this.flora.understory.touchAll()
     this.flora.near.marks.touchAll()
     this.flora.trunks.touchAll()
+    this.flora.paintedMass?.touchAll()
+    this.petals?.cloud.touchAll()
+    if (this.flora.grand.paintedMass) {
+      this.flora.grand.paintedMass.touchAll()
+      this.flora.grand.paintedMass.commit(this.flora.grand.paintedMass.drawnMarks)
+    }
     // The landmark has no per-tick update (it is written once and never changes), so nothing
     // downstream would flush it — it commits here, at the count it is already drawing.
     this.flora.grand.marks.touchAll()
@@ -257,6 +282,9 @@ export class World {
 
   stats() {
     return {
+      vision: PAINTED_GARDEN ? 'painted' : 'original',
+      paintedMasses: (this.flora.paintedMass?.liveMarks ?? 0) + (this.flora.grand.paintedMass?.liveMarks ?? 0),
+      paintedPetals: this.petals?.cloud.liveMarks ?? 0,
       terrainVerts: this.terrain.vertexCount,
       terrainTris: this.terrain.triangleCount,
       stars: this.skySubstance.count,
@@ -287,6 +315,9 @@ export class World {
       liveTrunks: this.flora.trunks.liveMarks + this.flora.grand.trunk.liveMarks,
       trunks: this.flora.trunks.drawnMarks + this.flora.grand.trunk.drawnMarks,
       markTris:
+        (this.petals?.cloud.drawnTriangles ?? 0) +
+        (this.flora.paintedMass?.drawnTriangles ?? 0) +
+        (this.flora.grand.paintedMass?.drawnTriangles ?? 0) +
         this.groundMarks.cloud.drawnTriangles +
         this.flora.crownMarks.drawnTriangles +
         this.flora.understory.drawnTriangles +
@@ -300,6 +331,9 @@ export class World {
       // What is actually DRAWN. The landmark's three meshes are always in the scene from
       // Phase 4, but a world with no landmark commits zero instances to them.
       drawCalls:
+        (this.petals ? 1 : 0) +
+        (this.flora.paintedMass ? 1 : 0) +
+        (this.flora.grand.paintedMass?.drawnMarks ? 1 : 0) +
         // Phase 2's seven, plus the cosmic register's two, plus the landmark's — and, from
         // the form lane, the two extra mark clouds the crown handover needs: the coarse
         // crown, the understory and the fine near crown are three fade rules and therefore
@@ -348,6 +382,9 @@ export class World {
        *  there is exactly one of. */
       grandClamped: this.flora.grand.clamped,
       uploadSlots:
+        (this.petals?.cloud.uploadedSlots ?? 0) +
+        (this.flora.paintedMass?.uploadedSlots ?? 0) +
+        (this.flora.grand.paintedMass?.uploadedSlots ?? 0) +
         this.groundMarks.cloud.uploadedSlots +
         this.flora.crownMarks.uploadedSlots +
         this.flora.understory.uploadedSlots +

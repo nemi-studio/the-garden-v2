@@ -1,0 +1,29 @@
+/* Study surface: existing type roles, controls, glass and spacing tokens. */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--gd-glass-dense); }
+#world { display: block; width: 100%; height: 100%; touch-action: none; }
+.passage-heading {
+  position: fixed; top: var(--gd-space-7); left: var(--gd-space-7);
+  display: grid; gap: var(--gd-space-2); pointer-events: none;
+}
+.passage-loading {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  max-width: calc(100% - var(--gd-space-8)); padding: var(--gd-space-5);
+  background: var(--gd-glass-dense); border-radius: var(--gd-radius-md); text-align: center;
+}
+.passage-footer {
+  position: fixed; bottom: max(var(--gd-space-5), env(safe-area-inset-bottom));
+  left: var(--gd-space-4); right: var(--gd-space-4);
+  display: grid; justify-items: center; gap: var(--gd-space-3); pointer-events: none;
+}
+#controls:not([hidden]) {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gd-space-2);
+  padding: var(--gd-space-2); background: var(--gd-glass-dense);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
+  border-radius: var(--gd-radius-pill); backdrop-filter: blur(var(--gd-blur-glass)); pointer-events: auto;
+}
+#hint { text-align: center; }
+@media (max-width: 600px) {
+  .passage-heading { top: var(--gd-space-5); left: var(--gd-space-5); }
+  .passage-heading .gd-body { display: none; }
+  #controls:not([hidden]) { border-radius: var(--gd-radius-md); }
+}

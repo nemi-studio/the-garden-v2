@@ -390,6 +390,17 @@ export async function bootWorld(page, opts = {}) {
     if (info.garden && info.garden.fixture !== want) {
       throw new Error(`asked for ${o.stage ? 'stage' : 'fixture'} "${want}" and the engine booted "${info.garden.fixture}"`)
     }
+    // These audition names match their engine keys. A caption must describe the variant
+    // actually built, including when an invalid value fell back to the shipped setting.
+    const requestedLook = new URLSearchParams(o.look ?? '')
+    if (requestedLook.has('vision') && info.stats.vision !== requestedLook.get('vision')) {
+      throw new Error(`asked for vision=${requestedLook.get('vision')} and the engine reports ${info.stats.vision}`)
+    }
+    for (const key of ['crownGrouping', 'depthSeparation']) {
+      if (requestedLook.has(key) && info.look?.[key] !== requestedLook.get(key)) {
+        throw new Error(`asked for ${key}=${requestedLook.get(key)} and the engine reports ${info.look?.[key]}`)
+      }
+    }
     // THE SAME CHECK, FOR THE PAINT LEVERS. A sheet cell is captioned with a flag string and
     // its whole value is that someone can paste that string into the address bar and stand in
     // the thing they were looking at. A dropped `?paint=` would render the shipped look into

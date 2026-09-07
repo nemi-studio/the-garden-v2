@@ -3487,3 +3487,109 @@ The mark is 1.84:1. It cannot fill a square without being stretched into a diffe
 Measured after: a CLI preview deploy uploads **242.1 KB**. The gate is `.vercelignore`, and the
 reason it is a file rather than a habit is the same reason §13's write-guard is a tool rather
 than a rule — the command was correct in every character a person types.
+
+---
+
+## 2026-09-06–07 · Painterly depth, two local auditions and no selected default
+
+`crownGrouping=branch` groups the existing ordinary-crown satellites around their armature;
+`depthSeparation=near` reduces the foreground defocus floor from 0.16 to 0.04. Both default
+off, keep the schema and codec intact, and are checked against the engine's reported look
+by the capture boot guard. No new stream draws or GPU-only geometry are introduced.
+
+The [review and reproduction notes](PAINTERLY-DEPTH.md) record 504 six-fixture comparison
+frames, the midpoint and rim captures, and the population tradeoff: 215 → 219 distinct
+trees over the five authored canopy stations as the existing coverage allocator responds
+to changed envelopes. The default build is 26/26 byte-identical to epoch `flowers`.
+
+**The full determinism gate remains red in sparse-meadow.** Both auditions fail there,
+and today's unmodified control also fails the same grove path/step pattern. The other
+five fixtures pass 56/56 for each audition. This is recorded, not waived or repaired by
+a look-dev lane. Build and 233 unit tests pass. No production push, default change, or
+epoch declaration is made.
+
+The capture work also exposed two existing CLI failures: `ab.mjs` discarded destination
+flags, and `rimsweep.mjs` put its sheet outside its pinned destination. Both now use strict
+arguments and honour their destination; the rim guard's refusal was the guard working.
+The guard and old evidence are unchanged.
+
+---
+
+## 2026-09-07 · Painted garden integration, original UI and drawing machine
+
+`?vision=painted` applies the painted study's canopy bodies, surface dabs and rooted grass
+movement to the existing world engine. It keeps the original tiled composition, schema,
+codec, tending path, named streams and CPU geometry records. The finite study remains at
+`/prototype/painted/`; no changed default or epoch is declared. [PAINTED-GARDEN.md](PAINTED-GARDEN.md)
+records the integration and its limits.
+
+Take a walk lives in the original welcome and menu; one icon in the original bottom bar
+starts, pauses or resumes it. **Pause holds only the guided camera**, per Calvin's explicit
+choice. Breeze, dusk and tending continue. The route is analytic in virtual time and uses
+the canonical terrain height; it does not introduce another world driver.
+
+Still, Field, Plate and Film retain their original interface and options. Harvest reads
+paired presence and the painted bodies, and grove plates now include the landmark's crown
+with its branches. Capture restores a visible canvas and film restores the original clock
+and guided camera. Export producers cannot compete for that camera. Saved links retain
+the painted flag and discard stale query fixture names so the revised schema reopens.
+
+Build and 237 unit tests pass. The final integration check passes 44/44 with a stubbed
+valid chat response and real export producers. The lane-end visual review covers 312
+frames and 24 sheets. The original renderer is still 26/26 identical to epoch `flowers`.
+Five painted fixtures pass 56/56 each; **sparse-meadow remains red, 50/56**, with the
+existing grove fault reproduced in a fresh original-renderer control. This is not waived.
+Film smoke checks produced all shots but recorded late frames; performance and sustained
+recording are not certified. No production push is made.
+
+### Painted feedback — restore the study's planting and movement (2026-09-07)
+
+Calvin supplied seven study/integration screenshots in `refs/painted-feedback/` and asked
+for hanging leaves, less circular tree shapes, balanced tree sizes, swaying grass, airborne
+petals and the small pink blossom tree as standard entrance planting. The original glass
+UI, walk-only pause, chat and drawing machine remain the product surface.
+
+The opt-in painted recipe now writes twelve anisotropic lobes and thirteen bowed wood
+records per tree. The CPU table retains each lobe's height, depth and orientation; a
+shared envelope places its body, surface marks and loose hanging sprays. The landmark
+uses that grammar too. Three substantial trees and one small blossom occupy existing
+entrance candidate cells. Their arrangement is relative to immutable spawn/facing;
+revision resolution now preserves both, so a colour edit cannot rotate that planting.
+
+Blossom colour and abundance use the existing palette fields. More blossom means more
+accepted seeded candidates, never a new capacity or individual object schema. Virtual
+time drives stronger rooted grass sway and a fixed CPU petal field, whose live positions
+are also harvested by exports. A final drawing review corrected grand portraits that
+included neighbouring wood without its foliage; harvest now retains the landmark's own
+wood, with a complete grove fallback when it is absent.
+
+Build/key gate and 241 unit tests pass. All six painted fixtures pass 56/56 determinism
+checks (336/336); the original renderer is 26/26 identical to epoch `flowers`. The
+original sparse-meadow control still fails 9/56, including the established 6,552-pixel,
+max-delta-38 grove difference. The painted pass does not claim to fix that original fault.
+There are 63 passing interaction/producer checks and six further passing portrait/fallback
+checks, plus 312 final visual frames and 24 inspected sheets. Evidence and limits are in
+[PAINTED-GARDEN.md](PAINTED-GARDEN.md#screenshot-feedback-revision-2026-09-07).
+The live model was not called; UI tests supply valid endpoint responses. Film endurance
+remains open. No default, epoch, schema or deployment change is made.
+
+
+## 2026-09-07 · The painted garden is the product
+
+Calvin approved shipping the feedback revision and explicitly chose one garden at
+`garden.nemi.studio`, with no alternate or preview. `src/vision.ts` is therefore a shared
+constant, including in CPU tooling; a URL cannot select the previous renderer. The existing
+look-development harness remains diagnostic. Production prototype URLs redirect to `/`,
+and saved links drop the obsolete `vision` parameter alongside stale world query names.
+The two studies remain source history and are not production build entries.
+
+The canopy-capacity regression test now checks the actual painted grammar and ten-float
+lobe rows; its previous eleven-lobe arithmetic belonged to the old grammar. All 241 tests
+pass. The release default passes all 63 interaction/export checks, and 24/24 rim frames
+match the previously reviewed painted feedback revision byte for byte. That intentionally
+new picture is epoch `painted-garden`; the `flowers` evidence remains untouched. This is
+an authorised visual replacement, not a claim of byte-identity to the old garden.
+
+No schema/codec, dependency or backend-route change. Short walking profiles are recorded
+in BASELINE-V2.md, with their limits; film endurance is still open. The release record is
+[RELEASE-NOTES.md](RELEASE-NOTES.md). Git `main` remains the production deployment path.

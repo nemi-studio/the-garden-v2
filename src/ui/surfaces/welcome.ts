@@ -20,17 +20,16 @@
  * pointer would be locked to a view you cannot see. `showModal()` makes everything behind
  * it inert, so that click cannot land.
  *
- * ── THERE IS EXACTLY ONE WAY OUT, AND IT IS THE BUTTON ───────────────────────
+ * ── LEAVE THROUGH A DELIBERATE ACTION ───────────────────────────────────────
  * It used to close on any press anywhere — a click, a key, the backdrop — which read as
  * generous and was not: people lost the instructions to an accidental press before they had
  * read them, and a dialog you can dismiss without meaning to is a dialog that did not get
  * shown. Escape and the backdrop were already refused (`dismissible: false`); now the
  * document-level listeners are gone too.
  *
- * Pressing the button is still a user gesture, so the one path that remains is the one that
- * makes the pointer-lock request legal: `onEnter` runs inside the click, and a browser only
- * grants a lock under user activation. Nothing was given up by narrowing this — there was
- * never a way out that did not hand the pointer over, and now there is one fewer.
+ * Go in keeps `onEnter` inside the click, which makes the pointer-lock request legal.
+ * Take a walk uses the same dismissal path and hands the camera to the guided route.
+ * Both actions remember the welcome only after the visitor chooses to enter.
  *
  * ── ONCE PER BROWSER, AND WRITTEN ON DISMISSAL ───────────────────────────────
  * Marked seen when it is dismissed, not when it is shown: someone who closed the tab
@@ -97,6 +96,8 @@ export interface WelcomeOptions {
    * grant a pointer-lock request while the user's gesture is still on the stack.
    */
   readonly onEnter: () => void
+  /** A hands-free way in, using the same welcome and dismissal discipline. */
+  readonly onWalk?: () => void
   /** Show it even if this browser has been welcomed before. For the gallery and for `?dev=1`. */
   readonly force?: boolean
 }
@@ -140,6 +141,7 @@ export function welcome(options: WelcomeOptions): boolean {
   // DESIGN.md says a surface may never do. If this CTA ever genuinely needs a treatment the
   // system does not have, the treatment goes into the system.
   const enter = button({ text: 'Go in', size: 'lg' })
+  const walk = options.onWalk ? button({ text: 'Take a walk', icon: 'play', size: 'lg' }) : null
 
   const view = dialog({
     // No full stop. It is a greeting, not a sentence in a paragraph.
@@ -150,9 +152,8 @@ export function welcome(options: WelcomeOptions): boolean {
     // not a padding in this file — see `PanelOptions.density`.
     density: 'roomy',
     body: [keys, closing],
-    footer: [enter],
-    // No close cross: there is one way in and it is the button. Every other way out is
-    // wired below, and all of them run the same handover.
+    footer: walk ? [enter, walk] : [enter],
+    // No close cross: choose an entry action. Both run the same dismissal discipline.
     dismissible: false,
     // The world is the point. It stays visible and it keeps moving.
     scrim: 'clear',
@@ -167,16 +168,17 @@ export function welcome(options: WelcomeOptions): boolean {
    * so the dialog has released the top layer, then hand over — still inside this gesture,
    * which is what keeps the pointer-lock request legal.
    */
-  const go = (): void => {
+  const go = (action: () => void): void => {
     if (entered) return
     entered = true
     view.el.close()
     view.el.remove()
     remember()
-    options.onEnter()
+    action()
   }
 
-  enter.addEventListener('click', go)
+  enter.addEventListener('click', () => go(options.onEnter))
+  walk?.addEventListener('click', () => go(options.onWalk!))
 
   view.open()
   // The button holds focus, so the keyboard has somewhere to be and Enter does the obvious

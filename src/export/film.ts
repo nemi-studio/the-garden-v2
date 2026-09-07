@@ -43,6 +43,7 @@ import { T_SETTLE } from '../world/config'
 import { filenameFor, type Provenance } from './sheet.ts'
 import type { FilmOptions, Radius, Shot } from './options.ts'
 import type { Print } from './print.ts'
+import { tending } from '../world/tend'
 
 /** The engine ticks at 1/60 s, so a frame rate has to divide 60 or the film's clock and the
  *  world's drift apart over six hundred frames. */
@@ -119,7 +120,10 @@ export async function film(
   const wasPose = engine.rig.getPose()
   const wasMode = engine.rig.mode
   const wasT = engine.world.timeline.t
+  const wasFrozen = engine.world.timeline.frozen
   const wasInput = { ...engine.rig.input }
+  const wasWalk = engine.walk
+  const holdTransition = tending()
 
   const stream = engine.canvas.captureStream(0)
   const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack
@@ -135,6 +139,7 @@ export async function film(
   let late = 0
   try {
     engine.paused = true
+    engine.walk = null
     if (options.shot === 'walk') {
       // IT RIDES THE TERRAIN BECAUSE IT IS THE RIG. Not a scripted path with a height lookup
       // — that is a glide, and it is smooth in exactly the way walking is not. Handing the
@@ -171,7 +176,7 @@ export async function film(
         // `finally`, where the camera really does jump back.
       }
 
-      const t =
+      const t = holdTransition ? wasT :
         options.shot === 'walk'
           ? WALK_T[0] + ((WALK_T[1] - WALK_T[0]) * i) / Math.max(1, frames - 1)
           : ORBIT_T
@@ -206,16 +211,24 @@ export async function film(
     recorder.stop()
     await finished
   } finally {
-    engine.rig.input.forward = wasInput.forward
-    engine.rig.input.strafe = wasInput.strafe
-    engine.rig.input.sprint = wasInput.sprint
-    engine.world.timeline.setTime(wasT)
-    engine.rig.setPose(wasPose)
-    if (wasMode !== 'posed') engine.rig.setMode(wasMode)
-    engine.world.resettle(engine.rig.camera)
-    engine.paused = wasPaused
-    if (!wasPaused) engine.render()
-    for (const tr of stream.getTracks()) tr.stop()
+    try {
+      engine.rig.input.forward = wasInput.forward
+      engine.rig.input.strafe = wasInput.strafe
+      engine.rig.input.sprint = wasInput.sprint
+      engine.world.timeline.setTime(wasT)
+      if (!wasFrozen) engine.world.timeline.thaw()
+      engine.rig.setPose(wasPose)
+      if (wasMode !== 'posed') engine.rig.setMode(wasMode)
+      engine.world.resettle(engine.rig.camera)
+      engine.walk = wasWalk
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      engine.render()
+      await engine.settle()
+    } finally {
+      engine.walk = wasWalk
+      engine.paused = wasPaused
+      for (const tr of stream.getTracks()) tr.stop()
+    }
   }
 
   const blob = new Blob(chunks, { type: mime })

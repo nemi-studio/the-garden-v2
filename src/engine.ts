@@ -21,6 +21,9 @@ import { buildOutput, grainPhase, grainPixel } from './render/grade'
 import { GRAIN_HZ, WORLD_SEED } from './world/config'
 import { LOOKDEV } from './lookdev'
 import type { RenderPipeline } from 'three/webgpu'
+import { walkPose, type WalkStart } from './view/walk'
+import { heightFor } from './world/terrain'
+import { EYE_HEIGHT } from './world/config'
 
 export class Engine {
   readonly renderer: WebGPURenderer
@@ -32,6 +35,28 @@ export class Engine {
   readonly seed = WORLD_SEED
 
   paused = false
+  /** Suspended explicitly while an export owns the camera; no second animation driver. */
+  walk: WalkStart | null = null
+
+  takeWalk(): void {
+    this.walk = { pose: this.rig.getPose(), t: this.world.timeline.t }
+    this.rig.setMode('posed')
+    this.paused = false
+  }
+
+  /** Hold the camera's route, while world time (grass, dusk, tending) keeps moving. */
+  toggleWalkPause(): boolean {
+    if (!this.walk) this.takeWalk()
+    else if (this.walk.heldAt === undefined) this.walk = { ...this.walk, heldAt: this.world.timeline.t }
+    else this.walk = { pose: this.walk.pose, t: this.walk.t + this.world.timeline.t - this.walk.heldAt }
+    return this.walk?.heldAt !== undefined
+  }
+
+  leaveWalk(): void {
+    if (!this.walk) return
+    this.walk = null
+    this.rig.setMode('fp')
+  }
   /** Wall-clock ms of the previous rAF, for the driver's dt. Driver-local, not world state. */
   private lastRaf = 0
   private rafHandle = 0
@@ -84,6 +109,7 @@ export class Engine {
   tick(dt: number): void {
     this.clock.advance(dt)
     this.rig.tick(dt)
+    if (this.walk) this.rig.setPose(walkPose(this.walk, this.walk.heldAt ?? this.world.timeline.t + (this.world.timeline.frozen ? 0 : dt), heightFor, EYE_HEIGHT))
     this.world.tick(dt, this.rig.camera)
     // The grain phase is a DISCRETE function of virtual time, never of a frame counter
     // and never of the wall clock — so a pinned t is a pinned grain field (LAWS §10).

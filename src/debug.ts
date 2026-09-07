@@ -163,6 +163,8 @@ export interface GardenDebugApi {
   reupload(): void
 
   info(): GardenInfo
+  takeWalk(): void
+  leaveWalk(): void
   /** A PNG data URL of the exact current frame. Awaits GPU completion first. */
   capture(): Promise<string>
 
@@ -196,6 +198,8 @@ export interface GardenDebugApi {
 }
 
 export interface GardenInfo {
+  walking: boolean
+  walkPaused: boolean
   seed: string
   frame: number
   time: number
@@ -258,6 +262,7 @@ export function installDebugApi(engine: Engine, ready: Promise<void>, selection:
     },
 
     setPose(pose: Pose) {
+      engine.leaveWalk()
       engine.rig.setPose(pose)
       // A pose is a jump, not a movement: re-derive everything camera-relative NOW so a
       // single step() after it renders the settled world rather than the previous one.
@@ -352,9 +357,13 @@ export function installDebugApi(engine: Engine, ready: Promise<void>, selection:
       engine.world.reupload()
     },
 
+    takeWalk: () => engine.takeWalk(),
+    leaveWalk: () => engine.leaveWalk(),
     info(): GardenInfo {
       const size = engine.renderer.getDrawingBufferSize(_size)
       return {
+        walking: engine.walk !== null,
+        walkPaused: engine.walk?.heldAt !== undefined,
         seed: engine.seed,
         frame: engine.clock.frame,
         time: engine.clock.time,
@@ -396,7 +405,7 @@ export function installDebugApi(engine: Engine, ready: Promise<void>, selection:
       const v = validateSchema(schema, world().schema)
       const floored = applyGardenFloor(v.schema)
       const before = world().schema
-      engine.world.tendTo(worldFor(floored.schema, world().seed, { spawn: world().spawn }), engine.rig.camera)
+      engine.world.tendTo(worldFor(floored.schema, world().seed, { spawn: world().spawn, facing: world().facing }), engine.rig.camera)
       return {
         ok: v.ok,
         changed: diffFields(before, floored.schema),

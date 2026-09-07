@@ -91,11 +91,17 @@
 }
 
 .gd-bar__leaf,
-.gd-bar__send {
+.gd-bar__send,
+.gd-bar__playback {
   width: var(--gd-control-lg);
   height: var(--gd-control-lg);
   padding: 0;
   border-radius: var(--gd-radius-pill);
+}
+
+.gd-bar__playback {
+  flex: none;
+  color: var(--gd-text-on-glass);
 }
 
 /* THE MARK'S CONTAINER IS VISIBLE AT REST, and that is layout rather than emphasis: the

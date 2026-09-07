@@ -133,6 +133,15 @@ export function tendRamp(centre: TSL, order: TSL): TSL {
   return smoothstep(0, 1, tendTau.sub(delay).div(TEND_WINDOW).clamp())
 }
 
+/** CPU evaluation for the drawing machine, reading the very same uniforms/constants.
+ * Harvesting an arriving/departing mark must reflect the held moment, not its full size. */
+export function tendRampAt(x: number, y: number, z: number, order: number): number {
+  const o = tendOrigin.value
+  const delay = Math.min(Math.hypot(x - o.x, y - o.y, z - o.z) * RADIAL + order * SPREAD + LEAD, MAX_DELAY)
+  const u = Math.max(0, Math.min(1, (tendTau.value - delay) / TEND_WINDOW))
+  return u * u * (3 - 2 * u)
+}
+
 /**
  * The GLOBAL ramp — for the continuous fields that have no position: the sky's four hues,
  * the haze density, the poles' colour and gain.

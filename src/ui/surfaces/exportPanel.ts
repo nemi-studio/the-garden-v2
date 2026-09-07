@@ -114,6 +114,11 @@ function section(
   const pull = button({ text: action.text, icon: action.icon, size: 'lg' })
   pull.addEventListener('click', () => {
     if (pull.dataset.busy === 'true') return
+    // All producers borrow the same renderer/camera. A film and a high-resolution
+    // still cannot own them simultaneously, even though they have separate buttons.
+    const actions = Array.from(el.closest('dialog')?.querySelectorAll<HTMLButtonElement>('.gd-export__head > button') ?? [pull])
+    if (actions.some(action => action.dataset.busy === 'true')) return
+    for (const action of actions) action.disabled = true
     setBusy(pull, true)
     status.hidden = true
     status.dataset.tone = 'quiet'
@@ -129,7 +134,10 @@ function section(
         status.textContent = e instanceof Error ? e.message : 'That print could not be made.'
         status.hidden = false
       })
-      .finally(() => setBusy(pull, false))
+      .finally(() => {
+        setBusy(pull, false)
+        for (const action of actions) action.disabled = false
+      })
   })
   head.appendChild(pull)
   el.appendChild(head)

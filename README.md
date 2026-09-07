@@ -90,6 +90,10 @@ plain message instead of a degraded picture.
 
 ## Deploying — push to `main`
 
+The painted garden is the sole production experience from the 2026-09-07 release.
+No `vision` parameter is needed. Old prototype URLs redirect to `/`; prototype sources
+remain local development studies. See [the release record](RELEASE-NOTES.md).
+
 **`main` is production.** A push to it builds on Vercel and, if the build succeeds, replaces
 what `garden.nemi.studio` serves. There is no separate release step and nothing to remember.
 

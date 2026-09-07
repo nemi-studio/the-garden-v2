@@ -27,33 +27,31 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  BRANCH_MAX_PER_TREE,
   CROWN_COVER_FLOOR,
   CROWN_DAB_COVER,
-  CROWN_LIMB_LOBES,
-  CROWN_LOBES_MIN,
   CROWN_MARKS_PER_TILE,
   FLORA_TILE,
   LOBE_SLOTS_PER_TREE,
   TREE_ROW,
   TREE_TABLE_HEAD,
+  TREE_LOBE_STRIDE,
   TREE_CELL,
   TREE_CELLS,
   TREE_CELL_JITTER,
   TREE_CROWN_MARKS,
   TREE_MAX_PER_TILE,
 } from '../src/world/config.ts'
+import { paintedTree } from '../src/world/paintedRecipe.ts'
 
 test('the tree table row holds every lobe a tree can grow', () => {
-  // The claim, in one line. Everything else in this test is why it is not `>=` by accident.
-  assert.ok(
-    TREE_ROW >= TREE_TABLE_HEAD + 4 * LOBE_SLOTS_PER_TREE,
-    `TREE_ROW=${TREE_ROW} holds ${(TREE_ROW - TREE_TABLE_HEAD) / 4} lobes; a tree can grow ${LOBE_SLOTS_PER_TREE}`,
-  )
-  // And the lobe count is what the armature actually builds — satellites, one lobe per branch
-  // tip, and CROWN_LIMB_LOBES more per branch at mid-limb. Asserted here so that a lane which
-  // adds a third lobe per limb has to come through this file.
-  assert.equal(LOBE_SLOTS_PER_TREE, CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE * (1 + CROWN_LIMB_LOBES))
+  // Measure the grammar's output, including blossom and landmark sizes. A table which
+  // still budgets the old four-float spherical lobes would silently corrupt its neighbour.
+  assert.equal(TREE_LOBE_STRIDE, 10, 'painted rows retain all three radii and rotation')
+  for (const height of [4.5, 11, 21, 34]) {
+    const tree = paintedTree({ x: 0, z: 0, height, width: height * 0.8, seed: 'table-capacity' }, () => 0)
+    assert.ok(tree.lobes.length <= LOBE_SLOTS_PER_TREE)
+    assert.ok(TREE_ROW >= TREE_TABLE_HEAD + TREE_LOBE_STRIDE * tree.lobes.length)
+  }
 })
 
 test('a single crown can always be paid for out of one tile budget', () => {

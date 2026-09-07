@@ -621,7 +621,8 @@ export async function plate(
   // taken before they load lays out a title that then does not fit.
   await readyForPrint()
   const h = harvest(engine)
-  const focus = focusFor(options.subject, h, engine)
+  const subject = options.subject === 'grand' && h.grandTubes.length === 0 ? 'grove' : options.subject
+  const focus = focusFor(subject, h, engine)
 
   const pose = engine.rig.getPose()
   const bearing = Math.atan2(pose.position[0] - focus.x, pose.position[2] - focus.z)
@@ -646,15 +647,16 @@ export async function plate(
   // of the tree (LAWS §7, and the review that opened this lane in three words: *diagram, not
   // etching*). At sixty metres the masses come back, because thirty-four thousand marks a tile
   // is a grey rectangle and a draughtsman drawing a distant wood draws its shape.
-  const wantsMasses = options.subject === 'whole'
+  const wantsMasses = subject === 'whole'
   const massSource: readonly Ball[] = [...h.balls, ...h.grandLobes]
   const dabSource: readonly Dab[] =
-    options.subject === 'bloom'
+    subject === 'bloom'
       ? h.dabs
-      : options.subject === 'grand'
+      : subject === 'grand'
         ? h.grandDabs
-        : options.subject === 'grove'
-          ? [...h.crownDabs, ...h.dabs]
+        : subject === 'grove'
+          // A grove includes the landmark's branches, so it must carry their foliage too.
+          ? [...h.crownDabs, ...h.grandDabs, ...h.dabs]
           : []
 
   const balls = wantsMasses
@@ -663,9 +665,9 @@ export async function plate(
   // The armature is drawn at every framing except the bloom study, which is a crouch over the
   // ground and contains no wood.
   const tubes =
-    options.subject === 'bloom'
+    subject === 'bloom'
       ? []
-      : within<Tube>(h.tubes, focus, (t) => [(t.ax + t.bx) / 2, (t.ay + t.by) / 2, (t.az + t.bz) / 2], cam, BUDGET.tubes)
+      : within<Tube>(subject === 'grand' ? h.grandTubes : h.tubes, focus, (t) => [(t.ax + t.bx) / 2, (t.ay + t.by) / 2, (t.az + t.bz) / 2], cam, BUDGET.tubes)
   const inFocus = dabSource.filter(
     (d) => flat(d.x, d.z, focus.x, focus.z) <= focus.radius * 1.25,
   ).length

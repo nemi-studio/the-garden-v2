@@ -41,16 +41,6 @@ import { guardWrite, destination, strictArgs, reportAndExit, LANES } from './evi
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(__dirname, '..')
 
-function parseArgs(argv) {
-  const args = { _: [] }
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]
-    if (a.startsWith('--')) args[a.slice(2)] = argv[++i]
-    else args._.push(a)
-  }
-  return args
-}
-
 const BG = { r: 12, g: 14, b: 20 }
 const LABEL_H = 46
 const PAD = 10
@@ -95,10 +85,11 @@ async function abSheet(cells, { out, cell = 760 }) {
   return { out: resolve(out), cols }
 }
 
-export async function ab({ name, poses, variants, times = [0], dpr, grain = null, cell = 760, out = null, lane = null, forceDest = false }) {
-  const manifest = await loadShots()
+export async function ab({ name, poses, variants, times = [0], dpr, grain = null, cell = 760, out = null, lane = null, forceDest = false, fixture = DEFAULTS.fixture }) {
+  const manifest = await loadShots(fixture)
+  if (poses.length === 1 && poses[0] === 'all') poses = manifest.shots.map((s) => s.name)
   const d = manifest.meta?.defaults ?? {}
-  const opts = { dpr: dpr != null ? Number(dpr) : (d.dpr ?? DEFAULTS.dpr) }
+  const opts = { dpr: dpr != null ? Number(dpr) : (d.dpr ?? DEFAULTS.dpr), fixture }
   const dir = destination({
     requested: out,
     fallback: resolve(LANES, lane ?? 'scratch', 'ab', name),
@@ -189,8 +180,13 @@ export async function ab({ name, poses, variants, times = [0], dpr, grain = null
 }
 
 // CLI
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const args = parseArgs(process.argv.slice(2))
+async function main() {
+  const args = strictArgs(process.argv.slice(2), {
+    tool: 'ab',
+    flags: ['name', 'poses', 't', 'variants', 'dpr', 'grain', 'cell', 'out', 'lane', 'fixture'],
+    booleans: ['force-dest'],
+    allowPositional: false,
+  })
   if (!args.name || !args.variants) {
     console.error(
       'usage: node tools/ab.mjs --name <id> --poses a,b --variants "label:query,label:query" [--t 0,780] [--cell 760] [--grain still]',
@@ -208,7 +204,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const look = parts.filter((q) => !q.startsWith('paint=')).join('&')
     return { label, query, look, paint: paint || null }
   })
-  const r = await ab({
+  const options = {
     name: args.name,
     poses: (args.poses ?? 'grove-walk').split(','),
     times: (args.t ?? '0').split(',').map(Number),
@@ -216,6 +212,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     dpr: args.dpr,
     grain: args.grain ?? null,
     cell: args.cell ? Number(args.cell) : 760,
-  })
+    out: args.out,
+    lane: args.lane,
+    forceDest: args['force-dest'],
+    fixture: args.fixture ?? DEFAULTS.fixture,
+  }
+  args.done()
+  const r = await ab(options)
   console.log(`\n${r.stats.length} captures · ${r.sheets.length} sheets -> ${r.dir}`)
 }
+
+if (import.meta.url === `file://${process.argv[1]}`) await main().catch(reportAndExit)

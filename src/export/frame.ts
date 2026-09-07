@@ -107,6 +107,9 @@ export async function grabFrame(engine: Engine, options: FrameOptions): Promise<
     }
     if (options.grain) setGrain('still')
 
+    // PassNode caches per browser frame. A print requested in the driver's current
+    // frame must wait for its own frame, or it can read the previous-sized pass.
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
     engine.render()
     await engine.settle()
 
@@ -120,16 +123,20 @@ export async function grabFrame(engine: Engine, options: FrameOptions): Promise<
 
     return { image, width: image.width, height: image.height, scale: ratio / base }
   } finally {
-    // In this order: the grain before the resize, because both are read by the next render
-    // and only the resize needs the renderer to be at its own size when it happens.
-    if (options.grain) setGrain('live')
-    if (ratio !== base) {
-      engine.renderer.setPixelRatio(base)
-      engine.resize()
+    try {
+      // In this order: the grain before the resize, because both are read by the next render
+      // and only the resize needs the renderer to be at its own size when it happens.
+      if (options.grain) setGrain('live')
+      if (ratio !== base) {
+        engine.renderer.setPixelRatio(base)
+        engine.resize()
+      }
+      // Restore a visible frame even when the driver was already paused.
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
+      engine.render()
+      await engine.settle()
+    } finally {
+      engine.paused = wasPaused
     }
-    engine.paused = wasPaused
-    // One frame at the restored size, now, rather than on the next rAF: otherwise the
-    // window holds the hi-res frame stretched across it until the driver comes back round.
-    if (!wasPaused) engine.render()
   }
 }

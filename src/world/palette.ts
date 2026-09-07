@@ -263,6 +263,10 @@ export function bloomSeedFloor(): number {
   return BLOOM_FROM > 0 ? ANCHOR_WEIGHTS[BLOOM_FROM - 1] : 0
 }
 
+export function bloomSeedFloorFrom(): number {
+  return FROM_BLOOM > 0 ? FROM_WEIGHTS[FROM_BLOOM - 1] : 0
+}
+
 /**
  * A BLOOM HUE AT FOLIAGE SATURATION — v1's `mixHex(stemColor, accent, petalMix)`, in this
  * palette's own terms.

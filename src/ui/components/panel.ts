@@ -150,6 +150,7 @@ export function dialog(options: DialogOptions): DialogHandle {
   const dismissible = options.dismissible ?? true
 
   const el = document.createElement('dialog')
+  if (options.title) el.setAttribute('aria-label', options.title)
   el.className = 'gd-dialog gd-panel gd-root'
   if (options.density === 'roomy') el.classList.add('gd-panel--roomy')
   if (options.scrim === 'clear') el.classList.add('gd-dialog--clear')

@@ -3807,3 +3807,31 @@ And the column itself, re-run against production rather than against a dev serve
 Identical to the local after-column, sentence for sentence. `"Add a pond."` reaches the
 backstop on production too — the third run in a row, so it is a property of the prompt and not
 a flake, and it is the one thing this lane leaves short.
+
+
+## Painted garden production epoch · 2026-09-07
+
+Calvin selected the painted feedback revision as the only garden at `garden.nemi.studio`.
+The current identity epoch is now **`painted-garden`**, declared under LAWS §§13, 16–17.
+`shots/epochs/painted-garden/` contains 24 authored rim frames, two sheets and `EPOCH.md`
+with the per-frame comparison against `flowers`, judgement and causal isolation. The old
+`flowers` epoch is untouched. All 24 frames intentionally differ from that old picture;
+all 24 release frames are byte-identical to the approved painted feedback sweep.
+
+The three worst differences were composed and inspected at 1:1 in
+`shots/lanes/painted-release/identity/epoch-judgement/`. The change is the approved painted
+material, tree grammar/planting, grass, petals and light treatment, not an unexplained
+identity failure. The previous original-renderer control matched `flowers` in 26/26 checks.
+The final default switch itself changed zero of the 24 approved painted frames.
+
+The six-fixture feedback gate passed 336/336; the 312-frame full sweep and 24 sheets were
+reviewed before release. The release default passed 63/63 interaction/export checks and
+241/241 unit tests, plus the production build and key-leak gate. The grand-portrait SVG-only
+correction passed its separate 6/6 checks. Walking profiles at DPR 2 on Apple/Metal measured
+599 frames each: authored p50/p95 8.4/16.7 ms, maximal 8.3/15.9 ms; neither recorded a frame
+above 33.3 ms or a long task. Retained heap grew about 1 MB in each short run. The dev-only
+analytics script returned 404 during profiling; no engine exception was reported.
+
+Evidence remains local and append-only under `shots/lanes/painted-feedback/` and
+`shots/lanes/painted-release/`. See [RELEASE-NOTES.md](RELEASE-NOTES.md) for the concise
+change record and [PAINTED-GARDEN.md](PAINTED-GARDEN.md) for scope and limitations.

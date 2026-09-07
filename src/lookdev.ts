@@ -266,6 +266,11 @@ export const LOOKDEV = {
    * a memory.
    */
   crown: pickCrown(),
+  /** Painterly-depth audition: group existing satellite lobes around the armature.
+   * No new slots or draws; the ordinary crown's CPU geometry changes, not the landmark. */
+  crownGrouping: params.get('crownGrouping') === 'branch' ? 'branch' : 'off',
+  /** Painterly-depth audition: retain a little near softness, with the same distant blur. */
+  depthSeparation: params.get('depthSeparation') === 'near' ? 'near' : 'off',
   /** The tree size distribution (Phase 2.6 §3). `?trees=uniform` is the control. */
   trees: pickTrees(),
   /** The tree POPULATION — how many and how far apart (canopy lane). `?pop=scatter` is the
@@ -345,7 +350,7 @@ export const LOOKDEV = {
  * True when the world is running exactly as shipped — reported by `__garden.info()`.
  *
  * PAINT PROOFING added a second switchboard (`paint.ts`) and this function is the one place
- * that has to know about both. A painted build is not the shipped look, and a tool that
+ * that has to know about both. A paint-proofing build is not the shipped look, and a tool that
  * reported "shipped" while five levers were on would be the exact failure LAWS §11's
  * corollary is about — a measurement of a flag, filed as a measurement of the product.
  */
@@ -359,6 +364,8 @@ export function isShippedLook(): boolean {
     LOOKDEV.grain === 1 &&
     LOOKDEV.bloom === 1 &&
     LOOKDEV.crown === CROWN_SHIPPED &&
+    LOOKDEV.crownGrouping === 'off' &&
+    LOOKDEV.depthSeparation === 'off' &&
     LOOKDEV.trees === TREES_SHIPPED &&
     LOOKDEV.pop === POPULATION_SHIPPED &&
     LOOKDEV.grass === GRASS_SHIPPED &&

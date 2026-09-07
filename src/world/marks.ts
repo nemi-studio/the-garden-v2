@@ -69,6 +69,7 @@
 
 import {
   type BufferGeometry,
+  DoubleSide,
   Euler,
   InstancedBufferAttribute,
   InstancedMesh,
@@ -118,6 +119,7 @@ import { LOOKDEV, type MarkStyle } from '../lookdev'
 import { PAINT, PAINTING, flowDir, hash13, paintKeyDir, temper, vnoise } from '../paint'
 import { SoftMarkLightingModel } from '../render/marklight'
 import { tendRamp } from './tend'
+import { paintMarkMaterial, paintedBreeze, paintedTime, type PaintedKind } from '../render/paintedGarden'
 
 type TSL = any
 
@@ -176,6 +178,8 @@ export interface MarkCloudOptions {
   /** The primitive. Defaults to the mark; the trunk cloud passes a cylinder, because a
    *  trunk is the one thing in this garden that is genuinely not a mark. */
   geometry?: BufferGeometry
+  /** Optional painted vocabulary; all placement, upload and tending remain this cloud's. */
+  paintedKind?: PaintedKind
   /**
    * Marks stop at a finite radius, and a finite field has an EDGE — which is a rim, just
    * a small one (LOOK.md §4). Marks shrink to nothing over the outer `fadeBand` fraction
@@ -773,6 +777,12 @@ export class MarkCloud {
             : axis.pow(GMARK_BOW_POW)
         placed = placed.add(vec3(bow.x, 0, bow.y).mul(shape).mul(fade))
       }
+      if (opts.paintedKind === 'grass' && axis) {
+        const breeze: TSL = paintedTime.mul(0.72).add(centre.x.mul(0.07)).add(centre.z.mul(0.045))
+          .sin().mul(axis.pow(2)).mul(0.10)
+          .mul(paintedBreeze).mul(fade).mul(presence)
+        placed = placed.add(vec3(breeze, 0, breeze.mul(0.3)))
+      }
       material.positionNode = placed
       /**
        * ── FORM II ADDENDUM · THE SHADOW SEES FROM THE LIGHT, NOT FROM THE EYE ──
@@ -889,6 +899,10 @@ export class MarkCloud {
       }
     }
 
+    if (opts.paintedKind) {
+      material.side = DoubleSide
+      paintMarkMaterial(material, opts.paintedKind)
+    }
     this.mesh = new InstancedMesh(geometry, material, opts.capacity)
     this.mesh.name = opts.name
     this.mesh.frustumCulled = false

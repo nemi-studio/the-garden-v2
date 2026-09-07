@@ -4,6 +4,8 @@
  */
 
 import { LOOKDEV, hasArmature, hasFormII, hasNearField, hasStand } from '../lookdev.ts'
+import { PAINTED_GARDEN } from '../vision'
+import { PAINTED_LIMB_SLOTS, PAINTED_LOBE_SLOTS } from './paintedRecipe'
 
 /**
  * THE DEFAULT SEED. Everything seeded in this world descends from ONE string (LAWS.md §1)
@@ -1094,7 +1096,8 @@ export const BRANCH_BOW_FRAC: [number, number] = [0.07, 0.17]
  * never by trunk slot: a limb is not a tree and must not be able to answer "is there a canopy
  * over me".
  */
-export const TRUNKS_PER_TILE = TREE_MAX_PER_TILE * (hasArmature() ? 1 + BRANCH_MAX_PER_TREE : 1)
+export const TREE_LIMB_SLOTS = PAINTED_GARDEN ? PAINTED_LIMB_SLOTS : hasArmature() ? 1 + BRANCH_MAX_PER_TREE : 1
+export const TRUNKS_PER_TILE = TREE_MAX_PER_TILE * TREE_LIMB_SLOTS
 
 /**
  * ── THE FORM LANE · §2 · THE CROWN IS LOBES, AND THEY SIT ON THE BRANCHES ────
@@ -1177,12 +1180,13 @@ export const CROWN_LIMB_LOBE_R = 0.66
  * file is importable by `node --test` and `flora.ts` is not (it reaches `three`). A constant
  * whose failure mode is silent has to live where a test can read it.
  */
-export const LOBE_SLOTS_PER_TREE = CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE * (1 + CROWN_LIMB_LOBES)
+export const LOBE_SLOTS_PER_TREE = PAINTED_GARDEN ? PAINTED_LOBE_SLOTS : CROWN_LOBES_MIN + BRANCH_MAX_PER_TREE * (1 + CROWN_LIMB_LOBES)
 /** Scalar columns before the lobe block — see the `T_*` indices in `flora.ts`, which are the
  *  names for them and are asserted against this in `tests/canopy.test.ts`. */
 export const TREE_TABLE_HEAD = 13
-/** One row of `Flora.treeTable`: the scalars, then four floats per lobe slot. */
-export const TREE_ROW = TREE_TABLE_HEAD + 4 * LOBE_SLOTS_PER_TREE
+/** One row of `Flora.treeTable`: scalars, then the renderer's fixed lobe record width. */
+export const TREE_LOBE_STRIDE = PAINTED_GARDEN ? 10 : 4
+export const TREE_ROW = TREE_TABLE_HEAD + TREE_LOBE_STRIDE * LOBE_SLOTS_PER_TREE
 
 /** Satellite lobe centres sit this fraction of the crown radius off the leader's axis. */
 export const CROWN_SATELLITE_SPREAD: [number, number] = hasFormII() ? [0.5, 1.05] : [0.35, 0.9]
@@ -2106,7 +2110,7 @@ export const DEFOCUS_SIGMA = 2.6
 /** A floor under the whole frame: a hair of softening everywhere, so the near field is
  *  not razor-crisp against a defocused distance. Zero would put a focus plane in a world
  *  that has no camera in it. */
-export const DEFOCUS_FLOOR = 0.16
+export const DEFOCUS_FLOOR = LOOKDEV.depthSeparation === 'near' ? 0.04 : 0.16
 
 // ── Phase 2.5 · near-field cosmic ─────────────────────────────────────────────
 

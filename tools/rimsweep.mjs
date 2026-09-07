@@ -32,16 +32,6 @@ import { destination, strictArgs, reportAndExit, LANES } from './evidence.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-function parseArgs(argv) {
-  const args = { _: [] }
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i]
-    if (a.startsWith('--')) args[a.slice(2)] = argv[++i]
-    else args._.push(a)
-  }
-  return args
-}
-
 /**
  * name → pose. `y` values marked EYE are resolved against heightFor in the page.
  *
@@ -67,7 +57,12 @@ export const POSES = [
 ]
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2))
+  const args = strictArgs(process.argv.slice(2), {
+    tool: 'rimsweep',
+    flags: ['t', 'label', 'fixture', 'out', 'lane', 'dpr', 'look'],
+    booleans: ['force-dest'],
+    allowPositional: false,
+  })
   const t = args.t != null ? Number(args.t) : 0
   const label = args.label ?? (t === 0 ? 'dusk' : 'night')
   const fixture = args.fixture ?? DEFAULTS.fixture
@@ -85,7 +80,8 @@ async function main() {
     forceDest: args['force-dest'],
   })
   await mkdir(dir, { recursive: true })
-  const opts = { dpr: args.dpr != null ? Number(args.dpr) : DEFAULTS.dpr, fixture }
+  const opts = { dpr: args.dpr != null ? Number(args.dpr) : DEFAULTS.dpr, fixture, look: args.look ?? '' }
+  args.done()
 
   await ensureServer()
   const browser = await launch()
@@ -118,7 +114,9 @@ async function main() {
   } finally {
     await browser.close()
   }
-  const s = await sheet(files, { out: resolve(dir, '..', `rimsweep-${label}-sheet.png`), cols: 3, cell: 560 })
+  // The sheet belongs INSIDE the pinned capture destination, just like its source frames.
+  // A sibling output escaped --out and is correctly refused by the evidence guard.
+  const s = await sheet(files, { out: resolve(dir, `rimsweep-${label}-sheet.png`), cols: 3, cell: 560 })
   console.log(`\n${files.length} adversarial poses · ${fixture} · t=${t}s -> ${s.out}`)
   console.log('Look at the sheet. A world edge is a LINE where the ground stops; a correct')
   console.log('frame has a gradient band and nothing else.')
