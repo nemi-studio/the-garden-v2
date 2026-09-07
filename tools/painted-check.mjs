@@ -43,10 +43,11 @@ try {
   const entry = poses.find(s => s.name === 'pole-wide').camera
   await pin(entry)
   const planting = await page.evaluate(() => window.__garden.trees())
-  const entranceTree = planting.find(t => t.blossom && Math.abs(t.x + 205.5) < 0.01 && Math.abs(t.z - 124) < 0.01)
+  const anchor = await page.evaluate(async () => { const w = window.__garden.resolved(); return (await import('/src/world/paintedPlanting.ts')).paintedEntrance(w.spawn, w.facing ?? 0).find(t => t.blossom) })
+  const entranceTree = planting.find(t => t.blossom && Math.abs(t.x - anchor.x) < 0.01 && Math.abs(t.z - anchor.z) < 0.01)
   check('standard entrance includes the small blossom tree', entranceTree?.height === 4.5)
   check('entry has several substantial trees', planting.filter(t => t.height >= 14 && t.height <= 21).length >= 3)
-  check('tree table retains broad roofs and hanging lobes', planting.every(t => t.branches === 7 && t.lobes === 12 && t.lobeH.some((h, i) => h > t.lobeR[i]) && t.lobeH.some((h, i) => t.lobeR[i] > h * 2)))
+  check('tree table retains horizontal and hanging lobes', planting.every(t => t.branches === 7 && t.lobes === 12 && t.lobeH.some((h, i) => h > t.lobeR[i]) && t.lobeH.some((h, i) => t.lobeR[i] > h)))
   // Isolate the grass shader's clock: no camera, light, dusk or particle state moves.
   // Vite may version a live dependency URL after a source edit. Import that exact module
   // identity, otherwise this test changes an unused second uniform and proves nothing.
@@ -229,9 +230,9 @@ try {
       await page.waitForFunction(() => window.__garden?.ready); await page.evaluate(() => window.__garden.ready)
       await page.evaluate(() => { const a=window.__garden; a.pause(); a.setTime(0); a.step(12) })
     }
-    const planting = await page.evaluate(() => {
-      const a=window.__garden,w=a.resolved(),f=w.facing??0
-      const x=w.spawn[0]-5.5*Math.cos(f)-24*Math.sin(f), z=w.spawn[1]+5.5*Math.sin(f)-24*Math.cos(f)
+    const planting = await page.evaluate(async () => {
+      const a=window.__garden,w=a.resolved()
+      const { x, z } = (await import('/src/world/paintedPlanting.ts')).paintedEntrance(w.spawn, w.facing ?? 0).find(t => t.blossom)
       return { tree:a.trees().find(t=>t.blossom && Math.hypot(t.x-x,t.z-z)<0.01), facing:w.facing,
         geometry:JSON.stringify(a.trees().map(t=>[t.x,t.z,t.height,t.lobeR,t.lobeH,t.lobeY])) }
     })

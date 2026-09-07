@@ -3,10 +3,11 @@
 import {
   BufferGeometry, CanvasTexture, Float32BufferAttribute, FrontSide, NoColorSpace, RepeatWrapping, OctahedronGeometry,
 } from 'three/webgpu'
-import { normalView, positionGeometry, positionViewDirection, smoothstep, texture, uniform } from 'three/tsl'
+import { cameraPosition, diffuseColor, mix, normalView, oneMinus, positionGeometry, positionWorld, positionViewDirection, smoothstep, texture, uniform, vec3, vec4 } from 'three/tsl'
 import { rngFor } from '../engine/rng'
 import { SoftMarkLightingModel } from './marklight'
 import { paintedEnvelope } from '../world/paintedRecipe'
+import type { Atmosphere } from '../world/atmosphere'
 export { paintedEnvelope } from '../world/paintedRecipe'
 
 type Node = any
@@ -14,6 +15,23 @@ export type PaintedKind = 'crown' | 'mass' | 'understory' | 'grass'
 export const paintedTime = uniform(0)
 export const paintedBreeze = uniform(1)
 let pigment: CanvasTexture | undefined
+
+/** Calibrate green pigment after illumination, before the common display grade. The
+ * albedo clamp alone cannot constrain a coloured light multiplied through that grade.
+ * Replace the ordinary fog mix once, using the SAME optical depth and sky-ray colour;
+ * a modest distance response lets the middle crowns join the air before the far fade.
+ * No second fog pass, new colour source, screen filter, or history. */
+export function paintedCanopyAir(material: any, atmosphere: Atmosphere): void {
+  const distance: Node = positionWorld.sub(cameraPosition).length()
+  const response: Node = smoothstep(12, 75, distance).mul(oneMinus(smoothstep(90, 180, distance))).mul(0.65).add(1)
+  const air: Node = oneMinus(oneMinus(atmosphere.hazeFactor(positionWorld)).pow(response))
+  const green: Node = smoothstep(0.0, 0.045, diffuseColor.g.sub(diffuseColor.r.max(diffuseColor.b)))
+  material.setupFog = (_builder: unknown, output: Node) => {
+    const luma: Node = output.rgb.dot(vec3(0.2126, 0.7152, 0.0722))
+    const pigment: Node = mix(output.rgb, vec3(luma), green.mul(0.42))
+    return vec4(mix(pigment, atmosphere.hazeColor(positionWorld), air), output.a)
+  }
+}
 
 /** Scalar paint coverage, constructed once. No artwork or extra colour conversion. */
 export function paintedPigment(): CanvasTexture {

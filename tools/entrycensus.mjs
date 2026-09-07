@@ -30,7 +30,7 @@
 //   node tools/entrycensus.mjs --n 48 --shots 6      also writes the six worst frames
 
 import { resolve } from 'node:path'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, access } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { guardWrite, strictArgs, reportAndExit, LANES } from './evidence.mjs'
@@ -257,18 +257,23 @@ const pct = (v) => `${(v * 100).toFixed(0)}%`
 async function run() {
   const args = strictArgs(process.argv.slice(2), {
     tool: 'entrycensus',
-    flags: ['n', 'lane', 'label', 'shots', 'look'],
-    booleans: ['live'],
+    flags: ['n', 'lane', 'label', 'shots', 'look', 'seeds'],
+    booleans: ['live', 'gate'],
     allowPositional: false,
   })
-  const n = args.n != null ? Number(args.n) : 48
+  const seedFile = args.seeds, gate = Boolean(args.gate)
+  const cohort = seedFile ? JSON.parse(await readFile(seedFile, 'utf8')).rows.map(r => r.seed) : null
+  const n = args.n != null ? Number(args.n) : cohort?.length ?? 48
   const lane = args.lane ?? 'entry'
   const label = args.label ?? 'now'
   const shots = args.shots != null ? Number(args.shots) : 0
   const look = args.look ?? undefined
   const live = Boolean(args.live)
   args.done()
+  if (!Number.isInteger(n) || n < 1 || (live && cohort)) throw new Error('Invalid census count or conflicting live/cohort inputs')
   const dir = resolve(LANES, lane)
+  const output = resolve(dir, `census-${label}.json`)
+  try { await access(output); throw new Error('Census output exists; use a new label.') } catch (e) { if (e.code !== 'ENOENT') throw e }
 
   // SEEDS A VISIT CAN ACTUALLY DRAW, exactly as `seeds.mjs` does it — through `drawSeed`, so
   // the population measured is the population that arrives. A raw seed sweep would measure
@@ -286,7 +291,10 @@ async function run() {
     const k = seeds.length * 1000 + draws
     return `census-${k.toString(36)}`
   }
-  if (!live) for (let i = 0; i < n; i++) seeds.push(drawSeed(ENTRY_SCHEMA, counted))
+  if (cohort) {
+    if (cohort.length < n) throw new Error('Cohort has fewer seeds than requested')
+    seeds.push(...cohort.slice(0, n))
+  } else if (!live) for (let i = 0; i < n; i++) seeds.push(drawSeed(ENTRY_SCHEMA, counted))
   else for (let i = 0; i < n; i++) seeds.push(null)
 
   console.log(
@@ -300,6 +308,7 @@ async function run() {
   const rows = []
   try {
     const { page } = await openWorldPage(browser, { dpr: 2, viewport: { width: 1728, height: 994 } })
+    await page.route('**/_vercel/insights/script.js', route => route.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
     for (const seed of seeds) {
       if (live) {
         await visitLive(page)
@@ -308,6 +317,8 @@ async function run() {
         await applyTime(page, 0)
         await warmup(page, DEFAULTS.warmupFrames)
       }
+      const info = await page.evaluate(() => window.__garden.info())
+      if (info.stats.vision !== 'painted') throw new Error('Census did not boot the painted renderer')
       rows.push(await censusOne(page))
     }
 
@@ -336,7 +347,7 @@ async function run() {
     const out = resolve(dir, `census-${label}.json`)
     await writeFile(
       guardWrite(out, { tool: 'entrycensus' }),
-      JSON.stringify({ label, n, draws, ENTRY_VISIBLE, ENTRY_FOREGROUND, rows }, null, 2),
+      JSON.stringify({ label, n, draws, mode: cohort ? "fixed-cohort" : live ? "fresh-browser" : "repeatable-redraw", source: BASE_URL, distinctSeeds: new Set(rows.map(r => r.seed)).size, seedFile, ENTRY_VISIBLE, ENTRY_FOREGROUND, rows }, null, 2),
     )
     console.log(`\n-> ${out}`)
 
@@ -352,6 +363,8 @@ async function run() {
       }
       console.log(`   ${worst.length} worst frames -> ${shotDir}`)
     }
+    if (new Set(rows.map(r => r.seed)).size !== n) throw new Error('Census repeated a seed')
+    if (gate && broken.length) throw new Error(`Entry acceptance failed: ${broken.length}/${n} breaks`)
   } finally {
     await browser.close()
   }

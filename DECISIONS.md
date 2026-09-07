@@ -3593,3 +3593,39 @@ an authorised visual replacement, not a claim of byte-identity to the old garden
 No schema/codec, dependency or backend-route change. Short walking profiles are recorded
 in BASELINE-V2.md, with their limits; film endurance is still open. The release record is
 [RELEASE-NOTES.md](RELEASE-NOTES.md). Git `main` remains the production deployment path.
+
+## 2026-09-07 · Census the finished painted population
+
+The user corrected the refinement order: census first as a baseline, then do all visual and
+placement work, then census the finished world as acceptance. The painted release's fixed
+entrance crowns made every baseline entry breach the old width limit. Its seed predicate
+also still used pre-painted sizes and presence. `paintedPlanting.ts` now owns the painted
+position/kind/size/presence calculation for both renderer and predicate; the latter reads
+the same pure recipe's measured crown envelope. Historical stream arity, lattice capacity,
+schema and codec do not change. Tree shoulders and the blossom sightline are composed inside
+the existing draw distance, rather than enlarging the tile field.
+
+The foliage clamp was present, but illumination followed by the display grade amplified its
+green. The correction stays local to canopy pigment and its post-lighting chroma response.
+Middle-distance foliage borrows more of the canonical air; the additional response tapers
+away by 180 m, preserving the far landmark's established dissolution. Bark gains value,
+subtle ring variation and less regular root flares. No UI, global sky/ground grade or export
+producer changes are required.
+
+The final census is 0/48 breaks on the exact baseline seeds, 0/48 on the new repeatable
+population, and 0/200 on fresh local browser visits. `--gate` now makes a broken census fail
+its process, and the tool checks distinct seeds. Charter/corpus checks explicitly pass
+224/224, with the directional grade shortfalls still reported. Film endurance closes the
+earlier open check: seven real UI downloads, 10/20/30 seconds, all camera modes, maximal
+fixture and an in-progress tend, all requested frames decoded and state restored. Occasional
+late frames are reported by the existing UI; there is no headroom refusal in this producer.
+
+See [PAINTED-REFINEMENT.md](PAINTED-REFINEMENT.md) for the measured limits and complete
+evidence. This candidate is local; no deployment or identity-epoch declaration is made.
+
+### Release approval
+
+Calvin's subsequent instruction, “go ahead and deploy please”, approves the reviewed
+refinement including its disclosed directional grade limits. Declare `painted-refinement`
+from the preserved final authored rim evidence under LAWS §§13/16/17 and publish the same
+runtime source through Git `main`. Record production checks separately from local acceptance.

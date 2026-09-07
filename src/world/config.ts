@@ -1735,6 +1735,8 @@ export const NEAR_PER_TILE = hasNearField()
     24
 
 export const TRUNK_HEX = '#3b3a31'
+/** Warm mineral bark; keep the shaded bole above a cutout black under the painted rig. */
+export const PAINTED_TRUNK_HEX = '#696354'
 
 /**
  * ── PHASE 2.6 §1 · THE TRUNK BOW ─────────────────────────────────────────────

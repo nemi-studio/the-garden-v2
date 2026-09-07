@@ -103,6 +103,9 @@ import {
   type GroveCharacter,
 } from './schema.ts'
 import { FLOOR_LIVE_GROUND_MARKS } from './floor.ts'
+import { PAINTED_GARDEN } from '../vision.ts'
+import { paintedEntrance, paintedCandidate, paintedExists } from './paintedPlanting.ts'
+import { paintedTree } from './paintedRecipe.ts'
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 
@@ -297,9 +300,13 @@ export function heightWith(seeds: readonly number[], x: number, z: number): numb
  * supposed to have removed. A copy that drifts shows up there as a break rate that stops
  * going down.
  *
- * ── WHAT IT DELIBERATELY DOES NOT REPLICATE ─────────────────────────────────
+ * ── THE PAINTED POPULATION ─────────────────────────────────────────────────
  *
- * The ARMATURE. A crown's realised envelope comes out of `treeArmature`, which is 150 lines
+ * Painted placement and existence are shared with Flora through paintedPlanting. Its
+ * pure paintedTree recipe provides the real envelope, including lean and hanging sprays.
+ * The historical branch below keeps its conservative bound for the original renderer.
+ *
+ * The original ARMATURE. A crown's realised envelope comes out of `treeArmature`, which is 150 lines
  * of branch solving, and a copy of it here would be the drift this project has already paid
  * for twice. So a candidate is treated as an occluder of radius `crownR × ENTRY_CROWN_BOUND`
  * centred on its trunk — a BOUND rather than a measurement, chosen so the predicate errs
@@ -366,7 +373,7 @@ function entryOccluded(schema: GardenSchema, seed: string): boolean {
         const key = (tx - tx0 + 512) * 1024 + (tz - tz0 + 512)
         if (seen.has(key)) continue
         seen.add(key)
-        if (treeBreaksEntry(schema, stream, grove, terrain, tx, tz, ex, ez, eyeY, ux, uz)) return true
+        if (treeBreaksEntry(schema, seed, stream, grove, terrain, tx, tz, ex, ez, eyeY, ux, uz)) return true
       }
     }
   }
@@ -379,6 +386,7 @@ function entryOccluded(schema: GardenSchema, seed: string): boolean {
  */
 function treeBreaksEntry(
   schema: GardenSchema,
+  seed: string,
   stream: ReturnType<typeof streamsFor>,
   grove: (x: number, z: number) => number,
   terrain: readonly number[],
@@ -397,6 +405,7 @@ function treeBreaksEntry(
   const clearing = schema.grandTree.present
     ? GRAND_CLEARING_R * (STATURE_HEIGHT[schema.grandTree.stature] / STATURE_REF)
     : 0
+  const entrance = PAINTED_GARDEN ? paintedEntrance(ENTRY_XZ, ENTRY_FACING) : []
   let breaks = false
   for (let i = 0; i < TREE_MAX_PER_TILE; i++) {
     const jx = place()
@@ -420,15 +429,18 @@ function treeBreaksEntry(
       x = ox + jx * FLORA_TILE
       z = oz + jz * FLORA_TILE
     }
+    const painted = PAINTED_GARDEN ? paintedCandidate(seed, tx, tz, i, x, z, heightU, crownRU, entrance) : null
+    if (painted) { x = painted.x; z = painted.z }
     const g = grove(x, z)
-    if (!(accept < g * g * mTrees)) continue
-    if (clearing > 0 && Math.hypot(x - GRAND_TREE_XZ[0], z - GRAND_TREE_XZ[1]) < clearing) continue
+    if (painted ? !paintedExists(schema, painted, g, accept, entrance) : !(accept < g * g * mTrees)) continue
+    if (!painted && clearing > 0 && Math.hypot(x - GRAND_TREE_XZ[0], z - GRAND_TREE_XZ[1]) < clearing) continue
 
     const height = lerp(TREE_HEIGHT[0], TREE_HEIGHT[1], Math.pow(heightU, TREE_HEIGHT_SKEW))
-    const crownR =
-      lerp(TREE_CROWN_R[0], TREE_CROWN_R[1], crownRU) *
-      Math.pow(height / TREE_HEIGHT_REF, TREE_SCALE_CROWN_R) *
-      ENTRY_CROWN_BOUND
+    const measured = painted ? paintedTree({ ...painted, seed: `${seed}:${tx}:${tz}:${i}` },
+      (px, pz) => heightWith(terrain, px, pz)) : null
+    const crownR = measured?.cr ?? lerp(TREE_CROWN_R[0], TREE_CROWN_R[1], crownRU) *
+      Math.pow(height / TREE_HEIGHT_REF, TREE_SCALE_CROWN_R) * ENTRY_CROWN_BOUND
+    if (measured) { x = measured.cx; z = measured.cz }
 
     // Where it stands relative to the eye, resolved along and across the sightline.
     const rx = x - ex
@@ -437,12 +449,19 @@ function treeBreaksEntry(
     const across = Math.abs(rx * uz - rz * ux)
 
     // 1 · IN THE CORRIDOR — it stands between the witness and the landmark.
-    if (along > 0 && along < ENTRY_CORRIDOR_D && across < ENTRY_CORRIDOR_R + crownR) breaks = true
+    if (along > 0 && along < ENTRY_CORRIDOR_D && across < (measured ? 1 + 14 * along / 275 : ENTRY_CORRIDOR_R) + crownR) breaks = true
 
     // 2 · IN THE FOREGROUND — near enough that its crown alone fills the frame. Any bearing,
     // because a crown beside the eye is as much in the frame as one in front of it, and the
     // pose does not look where this function is standing.
-    if (Math.hypot(rx, rz) < ENTRY_NEAR_R + crownR) breaks = true
+    if (measured) {
+      const forward = -Math.sin(ENTRY_FACING) * rx - Math.cos(ENTRY_FACING) * rz
+      const side = Math.cos(ENTRY_FACING) * rx - Math.sin(ENTRY_FACING) * rz
+      const distance = Math.hypot(rx, rz, measured.cy - eyeY)
+      const halfFrame = Math.atan(Math.tan(46 * Math.PI / 360) * (1440 / 900))
+      if (forward > 0 && Math.abs(side / forward) < Math.tan(halfFrame) * 1.4
+        && Math.atan2(crownR, distance) / halfFrame > 0.30) breaks = true
+    } else if (Math.hypot(rx, rz) < ENTRY_NEAR_R + crownR) breaks = true
     void eyeY
     void terrain
   }

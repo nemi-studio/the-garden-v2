@@ -24,7 +24,7 @@ export function paintedTree(spec: PaintedTreeSpec, ground: (x: number, z: number
       bowX: Math.cos(bearing) * bow, bowZ: Math.sin(bearing) * bow,
       tipX: bx, tipY: by, tipZ: bz })
   }
-  limb(x, gy, z, x + leanX, gy + h * 0.87, z + leanZ, h * 0.042, -h * 0.045)
+  limb(x, gy, z, x + leanX, gy + h * 0.87, z + leanZ, h * 0.034, -h * 0.045)
   const lobe = (lx: number, ly: number, lz: number, rx: number, ry: number, rz: number, hue: number, light: number): void => {
     lobes.push({ x: x + lx, y: gy + ly, z: z + lz, r: rx, h: ry, d: rz,
       phase: r() * TAU, hue, light, blossom, w: rx * ry })
@@ -45,9 +45,10 @@ export function paintedTree(spec: PaintedTreeSpec, ground: (x: number, z: number
       cz + Math.sin(a) * rz * 0.4, rx * 0.61, ry * 0.61, rz * 0.61, hue, 0.69 + r() * 0.2)
   }
   for (let k = 0; k < 5; k++) {
-    const a = k * TAU / 5 + bearing, reach = (1.4 + r() * 0.7) * Math.min(1, h / 12)
+    const rootU = r(), a = k * TAU / 5 + bearing + (rootU - 0.5) * 0.7
+    const reach = (1.25 + rootU * 0.8) * Math.min(1, h / 12)
     const dx = Math.cos(a) * reach, dz = Math.sin(a) * reach
-    limb(x, gy + h * 0.04, z, x + dx, ground(x + dx, z + dz) + 0.025, z + dz, h * 0.026, 0.02)
+    limb(x, gy + h * (0.012 + rootU * 0.01), z, x + dx, ground(x + dx, z + dz) + 0.025, z + dz, h * (0.009 + rootU * 0.006), 0.02)
   }
   // Include the deformed skin and the longest hanging sprays in the query envelope.
   const cx = x + leanX, cz = z + leanZ

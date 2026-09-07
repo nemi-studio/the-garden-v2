@@ -3835,3 +3835,43 @@ analytics script returned 404 during profiling; no engine exception was reported
 Evidence remains local and append-only under `shots/lanes/painted-feedback/` and
 `shots/lanes/painted-release/`. See [RELEASE-NOTES.md](RELEASE-NOTES.md) for the concise
 change record and [PAINTED-GARDEN.md](PAINTED-GARDEN.md) for scope and limitations.
+
+## Painted refinement candidate · 2026-09-07
+
+The published painted build's entry census regressed to 48/48 repeatable and 200/200 live
+entrances breaking the established composition limits. These baselines were taken before
+any refinement. After placement, foliage, atmospheric response and bark changes, the exact
+48 baseline seeds pass 48/48, the new repeatable population passes 48/48, and 200 distinct
+fresh browser visits to the final local build pass 200/200. Visibility ≥66% and crown width
+≤33% remain unchanged. The shared planting rule and actual painted envelope now feed the
+entry predicate; it no longer counts the previous renderer's population.
+
+`gardens.mjs` explicitly passes 224/224. All 32 corpus wake poses meet mid-tones ≥30% and
+p50 ≥55, with zero clipped blacks. Spread remains a reported shortfall in some gardens
+(91–186). The 312-frame, six-fixture 0/480-second sweep also contains zero clipped blacks.
+Its 24 contact sheets were inspected. The fixed near-canopy crop's mean/p95 saturation
+changes from 0.762/0.871 to 0.341/0.408. This is a crop measurement, not a semantic leaf mask.
+Night views still fall below some directional grades, as they did in the published build;
+the ordinary authored dusk view now has spread 116 versus the target 120. These limitations
+are reported, not hidden by the strict gate result.
+
+The candidate passes build/types/key-leak, 244 unit tests, 63 product/export checks, and
+336 determinism checks across six fixtures. Seven sustained Film downloads through the
+actual UI contain all 4,800 requested frames, decode without errors, restore the view/walk
+and held transition, and average 29.3–30.0 fps. Walking compositor p95 is 16.7 ms authored
+and 16.0 ms maximal, with no frames over 33.3 ms and 0.4 MB retained growth in each short run.
+
+New evidence is named under `shots/lanes/painted-refinement/`: `baseline/`, `acceptance/`,
+`full-visual-review/`, `grades/`, `film-acceptance-02/`, `product-check-02/`, and `validation/`.
+The complete measurements, test scope, tooling corrections and reproduction tools are in
+[PAINTED-REFINEMENT.md](PAINTED-REFINEMENT.md). This is a local candidate; the published
+deployment and declared `painted-garden` epoch remain unchanged.
+
+### Release approval · 2026-09-07
+
+After the candidate report and preview, Calvin explicitly approved deployment. Epoch
+`painted-refinement` now records the reviewed 24 authored rim frames, copied without
+alteration from the final sweep. Ten differ from `painted-garden`; the three worst
+triptychs and 1:1 crops were inspected. The prior epoch remains intact. This records an
+approved intentional picture change, not byte-identity to the predecessor. See
+`shots/lanes/painted-refinement-release/` and `shots/epochs/painted-refinement/`.

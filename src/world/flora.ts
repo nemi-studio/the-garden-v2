@@ -47,6 +47,7 @@ import { LOOKDEV, hasArmature, hasFormII, hasNearField } from '../lookdev'
 import { PAINTED_GARDEN } from '../vision'
 import { paintedDabGeometry, paintedEnvelope, paintedGrassGeometry, paintedMassGeometry, paintedLeafGeometry } from '../render/paintedGarden'
 import { paintedTree, PAINTED_LOBE_SLOTS } from './paintedRecipe'
+import { paintedEntrance, paintedCandidate, paintedExists } from './paintedPlanting'
 import {
   CROWN_COVER_FLOOR,
   CROWN_DAB_COVER,
@@ -227,6 +228,7 @@ import {
   TREE_TRUNK_R,
   TRUNKS_PER_TILE,
   TRUNK_HEX,
+  PAINTED_TRUNK_HEX,
   TUFT_FEATHER,
   TUFT_HEIGHT,
   TUFT_MARKS,
@@ -237,7 +239,7 @@ import {
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v)
-const TRUNK_ALBEDO: LinearRgb = linearOf(TRUNK_HEX)
+const TRUNK_ALBEDO: LinearRgb = linearOf(PAINTED_GARDEN ? PAINTED_TRUNK_HEX : TRUNK_HEX)
 
 /**
  * The trunk primitive. Five radial segments, open-ended: a trunk seen at 1.6 m needs a
@@ -255,8 +257,19 @@ const TRUNK_ALBEDO: LinearRgb = linearOf(TRUNK_HEX)
  * times — 59,000 in a scene of 3.3 million, which is the cheapest decision in this pass.
  */
 const TRUNK_SEGMENTS = 14
-const trunkGeometry = (): CylinderGeometry =>
-  new CylinderGeometry(0.55, 1, 1, 5, TRUNK_SEGMENTS, true)
+const trunkGeometry = (): CylinderGeometry => {
+  const g = new CylinderGeometry(0.55, 1, 1, PAINTED_GARDEN ? 9 : 5, TRUNK_SEGMENTS, true)
+  if (PAINTED_GARDEN) {
+    const p = g.getAttribute('position')
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i))
+      const ring = 1 + 0.045 * Math.sin(y * 19 + a * 2) + 0.025 * Math.sin(y * 37 - a * 3)
+      p.setXYZ(i, p.getX(i) * ring, y, p.getZ(i) * ring)
+    }
+    g.computeVertexNormals()
+  }
+  return g
+}
 
 /**
  * MEAN DAB RADIUS for a crown whose core/rim sizes are these. Uniform-in-volume placement
@@ -499,7 +512,7 @@ function paintedColour(lobe: Lobe, sat: number, light: number, from = false) {
   const hue = lobe.blossom ? floor + (1 - floor) * 0.92 : floor * (lobe.hue ?? 0.23)
   const colour = lobe.blossom ? (from ? mutedBloomColorFrom : mutedBloomColor)
     : (from ? anchoredMarkColorFrom : anchoredMarkColor)
-  return colour(hue, sat, light)
+  return colour(hue, lobe.blossom ? sat : sat * 0.30, lobe.blossom ? light : light * 0.91)
 }
 
 /** The study's surface leaves and six-leaf hanging sprays, in the existing dab budget.
@@ -659,19 +672,6 @@ function treeLobe(table: Float32Array, row: number, k: number): Lobe {
   const h = PAINTED_GARDEN ? table[o + 4] : r * (table[row + T_CH] / Math.max(1e-4, table[row + T_CROWN_R]))
   return { x: table[o], y: table[o + 1], z: table[o + 2], r, h, w: r * h,
     ...(PAINTED_GARDEN ? { d: table[o + 5], phase: table[o + 6], hue: table[o + 7], light: table[o + 8], blossom: !!table[o + 9] } : {}) }
-}
-
-/** Four stable entrance trees belong to existing lattice slots, not a second scene.
- * Facing is the immutable entry bearing; moving a light cannot move these roots. */
-function paintedEntrance(w: ResolvedWorld) {
-  const yaw = w.facing ?? 0, c = Math.cos(yaw), s = Math.sin(yaw)
-  return [[-11, -8, 16, 16], [14, -27, 18, 14], [-19, -48, 20, 15], [-5.5, -24, 4.5, 3.8]].map((v, id) => ({
-    x: w.spawn[0] + c * v[0] + s * v[1], z: w.spawn[1] - s * v[0] + c * v[1], height: v[2], width: v[3], blossom: id === 3,
-  }))
-}
-
-function blossomAcceptance(w: ResolvedWorld): number {
-  return { none: 0, rare: 0.10, occasional: 0.28, frequent: 0.65, abundant: 1 }[w.schema.palette.blooms]
 }
 
 /** Body colours have their own stream; no draw is inserted into historical recipes. */
@@ -3209,7 +3209,7 @@ export class Flora {
     // ── trees (grove-gated) ──
     Flora.crownScratch.fill(0)
     let living = 0
-    const entrance = PAINTED_GARDEN ? paintedEntrance(w) : []
+    const entrance = PAINTED_GARDEN ? paintedEntrance(w.spawn, w.facing ?? 0) : []
     for (let i = 0; i < TREE_MAX_PER_TILE; i++) {
       // ── WHERE THE CANDIDATE STANDS ──
       // Two draws, exactly as before. In `scatter` they are the tile; in `stand` they are the
@@ -3241,13 +3241,9 @@ export class Flora {
       const lumenU = lumen()
       const bowU = bow()
       const bowAzU = bow()
-      const entryTree = PAINTED_GARDEN && TREE_CELLS > 0
-        ? entrance.find(a => Math.floor(a.x / TREE_CELL) === Math.floor(x / TREE_CELL)
-          && Math.floor(a.z / TREE_CELL) === Math.floor(z / TREE_CELL)) : undefined
-      if (entryTree) { x = entryTree.x; z = entryTree.z }
-      const kind = PAINTED_GARDEN ? rngFor(`${w.seed}:painted:v2:kind:${tx}:${tz}:${i}`) : null
-      const blossom = entryTree?.blossom ?? (kind ? kind() < 0.23 : false)
-      const blossomU = kind ? kind() : 0
+      const painted = PAINTED_GARDEN ? paintedCandidate(w.seed, tx, tz, i, x, z, heightU, crownRU, entrance) : null
+      if (painted) { x = painted.x; z = painted.z }
+      const blossom = painted?.blossom ?? false
 
       // Squared: grove edges thin out, centres pack. The second clause is the grand tree's
       // clearing — see GRAND_CLEARING_R. It gates EXISTENCE only, so arity is untouched.
@@ -3258,16 +3254,9 @@ export class Flora {
       // decides the population is `plantWhatFits` in PASS 2 — the tile's own crown budget,
       // which is the thing that was limiting the picture all along. See its note.
       const grove = groveAt(x, z)
-      const paintedExists = (garden: ResolvedWorld, field: number): boolean => {
-        if (garden.species.trees <= 0) return false
-        if (blossom && (blossomAcceptance(garden) <= 0 || (!entryTree && blossomU >= blossomAcceptance(garden)))) return false
-        if (entryTree) return garden.field.corridor
-        // Keep the entry's generous crowns from becoming a thicket of crossing trunks.
-        if (entrance.some(a => Math.hypot(x - a.x, z - a.z) < (a.blossom ? 4 : 10))) return false
-        return accept < field * field * garden.species.trees && !inGrandClearing(x, z, garden)
-      }
-      const existsB = PAINTED_GARDEN ? paintedExists(w, grove) : accept < grove * grove * mTrees && !inGrandClearing(x, z, w)
-      const existsA = PAINTED_GARDEN && pair ? paintedExists(wFrom, groveFrom(x, z)) : diffFlora
+      const existsB = painted ? paintedExists(w.schema, painted, grove, accept, entrance)
+        : accept < grove * grove * mTrees && !inGrandClearing(x, z, w)
+      const existsA = painted && pair ? paintedExists(wFrom.schema, painted, groveFrom(x, z), accept, entrance) : diffFlora
         ? accept < groveFrom(x, z) ** 2 * fTrees && !inGrandClearing(x, z, wFrom)
         : existsB
       const exists = existsA || existsB
@@ -3322,11 +3311,11 @@ export class Flora {
       // ── THE SIZE HIERARCHY (Phase 2.6 §3) ──
       // A SKEWED height, then every other dimension scaled BY it. In `trees=uniform` the
       // skew is 1 and all four exponents are 0, so this is Phase 2.5 exactly.
-      const height = PAINTED_GARDEN ? entryTree?.height ?? (blossom ? 4.5 + heightU * 1.8 : 11 + Math.pow(heightU, 0.7) * 10)
+      const height = painted ? painted.height
         : lerp(TREE_HEIGHT[0], TREE_HEIGHT[1], Math.pow(heightU, TREE_HEIGHT_SKEW))
       const scale = height / TREE_HEIGHT_REF
       const trunkR = lerp(TREE_TRUNK_R[0], TREE_TRUNK_R[1], trunkU) * Math.pow(scale, TREE_SCALE_TRUNK_R)
-      const crownR = PAINTED_GARDEN ? entryTree?.width ?? height * (0.65 + crownRU * 0.25)
+      const crownR = painted ? painted.width
         : lerp(TREE_CROWN_R[0], TREE_CROWN_R[1], crownRU) * Math.pow(scale, TREE_SCALE_CROWN_R)
       const crownH = lerp(TREE_CROWN_H[0], TREE_CROWN_H[1], crownHU) * Math.pow(scale, TREE_SCALE_CROWN_H)
       // The dab scales with the tree, so the stipple's ANGULAR frequency is what stays
@@ -3472,7 +3461,7 @@ export class Flora {
       Flora.crownScratch[sc + 3] = order
       Flora.crownScratch[sc + 4] = coreSize
       Flora.crownScratch[sc + 5] = rimSize
-      Flora.crownScratch[sc + 6] = entryTree ? -1 : accept
+      Flora.crownScratch[sc + 6] = painted?.anchor ? -1 : accept
       living++
 
       // ── canopy dust: ONE SUBSTANCE inside the vault (brief §2c) ──

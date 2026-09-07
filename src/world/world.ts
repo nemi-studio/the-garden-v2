@@ -25,7 +25,7 @@ import { beginTend, finishSettling, tend, tendAt, tending } from './tend'
 import { LOOKDEV, hasArmature, hasNearField } from '../lookdev'
 import { PAINT, paintKeyDir } from '../paint'
 import { PAINTED_GARDEN } from '../vision'
-import { paintedTime } from '../render/paintedGarden'
+import { paintedTime, paintedCanopyAir } from '../render/paintedGarden'
 import { colorOf } from './palette'
 import { PaintedPetals } from './paintedPetals'
 
@@ -64,6 +64,12 @@ export class World {
     const hazeColor: TSL = this.atmosphere.hazeColor(positionWorld)
     const hazeFactor: TSL = this.atmosphere.hazeFactor(positionWorld)
     ;(this.scene as unknown as { fogNode: unknown }).fogNode = fog(hazeColor, hazeFactor)
+    if (PAINTED_GARDEN) {
+      for (const cloud of [this.flora.crownMarks, this.flora.near.marks, this.flora.paintedMass,
+        this.flora.grand.marks, this.flora.grand.paintedMass]) {
+        if (cloud) paintedCanopyAir(cloud.mesh.material, this.atmosphere)
+      }
+    }
 
     this.scene.add(this.terrain.mesh)
     this.scene.add(this.sky.mesh)
