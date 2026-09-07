@@ -60,3 +60,26 @@ The release smoke found that Vercel's prototype wildcard did not cover a trailin
 The follow-up routing rule explicitly covers those old study addresses as well. This
 changes routing only; the tested garden bundle is unchanged. Evidence:
 `shots/lanes/painted-release/production-verified/` (including the initial routing failure).
+
+## Painted refinement release · 7 September 2026
+
+Implementation `59c79d6` is live at **garden.nemi.studio**. Greens are quieter, foliage
+joins the atmospheric depth, and trunks have lighter bark, subtle rings and slimmer,
+irregular roots. Entrance trees frame an open approach with the standard small blossom.
+The renderer and fresh-seed predicate now use one planting rule and the actual painted
+crown envelope. Schema, deterministic streams, minimal UI, chat controls and export
+producers remain intact. The approved picture is recorded as epoch `painted-refinement`.
+
+Local validation: build/types/key-leak pass; 244 unit, 224 corpus, 336 determinism and 63
+product/export checks pass. Seven sustained Film downloads decode all 4,800 requested
+frames. The fixed seed cohort and final 200 fresh local visits pass the entry census.
+Directional night-grade and bright-pole spread shortfalls remain explicitly documented.
+
+Production verification: **0/200 entry failures**, 200 distinct seeds; **16/16 live product
+checks**, including real chat recolouring, seed/share preservation, walk-only pause and
+PNG/SVG downloads. The entry JavaScript/CSS match the tested build byte for byte. Shared
+routes and old preview redirects work. Production Film records and restores successfully;
+the ten-second file decodes 299 frames over 10.28 seconds (29.1 fps), with a late-frame
+warning on this run. This is not a universal 30 fps guarantee.
+
+Complete measurements and release evidence: [PAINTED-REFINEMENT.md](PAINTED-REFINEMENT.md).

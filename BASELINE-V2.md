@@ -3875,3 +3875,14 @@ alteration from the final sweep. Ten differ from `painted-garden`; the three wor
 triptychs and 1:1 crops were inspected. The prior epoch remains intact. This records an
 approved intentional picture change, not byte-identity to the predecessor. See
 `shots/lanes/painted-refinement-release/` and `shots/epochs/painted-refinement/`.
+
+### Production acceptance · 2026-09-07
+
+`59c79d6` is deployed at `garden.nemi.studio`. The live entry JavaScript/CSS bytes match
+the tested build. A new 200-distinct-seed public census passes 200/200 (minimum landmark
+visibility 68.97%, maximum foreground width 28.13%). The live product smoke passes 16/16,
+including real chat, sharing, walk-only pause and PNG/SVG downloads. A ten-second Film
+download decodes 299 frames over 10.28 s, about 29.1 fps, restores state, and reports 129/300
+render frames ran long. This observed warning stays in the record. Production evidence is
+in `shots/lanes/painted-refinement-release/`; scope and limits are in
+[PAINTED-REFINEMENT.md](PAINTED-REFINEMENT.md).

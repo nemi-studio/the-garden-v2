@@ -163,3 +163,34 @@ untouched; no runtime source changed during release preparation.
 Epoch evidence: `shots/epochs/painted-refinement/`. Release evidence:
 `shots/lanes/painted-refinement-release/`. Within-build determinism is demonstrated above;
 byte-identity to the old approved picture is neither expected nor claimed.
+
+## Production verification · 7 September 2026
+
+Implementation commit `59c79d6` was pushed to GitHub `main` and deployed by Vercel as
+`the-garden-v2-kouvnfrk7-nemi2.vercel.app`, with `garden.nemi.studio` pointing to that Ready
+production deployment. The public HTML names the tested JavaScript/CSS entry assets and
+their downloaded bytes match the local build exactly. Shared routes return 200; old
+prototype paths, including trailing slashes, redirect to the sole garden with 308 responses.
+
+The **production** fresh-browser census passes **200/200**, with 200 distinct seeds drawn
+by the deployed build, no seed or harness parameter. Minimum landmark visibility is 68.97%;
+maximum foreground crown width is 28.13%. The 66%/33% limits remain unchanged. Four worst
+visibility frames are preserved, and the worst frame was inspected.
+
+The live product smoke passes **16/16** with no browser exceptions: all four revised
+entrance anchors, standard blossom, welcome walk, walk-only pause, minimal bar, one real
+chat change to white blossom, preserved seed, share reopening, valid Still PNG and Plate/
+Field vector downloads, and restoration of the held garden after export.
+
+The actual Film panel also records and downloads a ten-second guided walk on production.
+The file decodes without errors and restores camera, time and held walk. This run contains
+**299 decoded frames**, lasts **10.28 s**, and averages **29.1 fps**. The UI reports
+**129 of 300 requested render frames ran long**. It passes the existing functional and
+duration gates, but this is a successful recording with a late-frame warning, not a claim
+that production recording always holds 30 fps. The seven local endurance results above
+remain their own measurements. The production start/middle/end sheet was inspected.
+
+Production evidence is append-only under `shots/lanes/painted-refinement-release/`:
+`production-assets-routes.json`, `census-production.json`, `worst-production/`,
+`production-smoke/report.json`, and `production-film/report.json`. Only release records
+were edited after this production verification; runtime source remains `59c79d6`.
