@@ -48,3 +48,15 @@ Film producer coverage remains one second per camera. The historical original-re
 sparse-meadow failure remains documented; the painted corpus passing does not establish
 its root cause. See [the detailed report](PAINTED-GARDEN.md) and
 [the baseline record](BASELINE-V2.md). Release evidence: `shots/lanes/painted-release/`.
+
+## Production verification
+
+Implementation commit **`271c6fd`** was pushed to GitHub `main` and deployed by Vercel on
+7 September. The public domain passed entry, default blossom, walk-only pause, real chat
+recolouring to white, seed preservation, shared-link reload, PNG and Plate SVG downloads,
+and restoration of the live canvas after exports. No browser errors were recorded.
+
+The release smoke found that Vercel's prototype wildcard did not cover a trailing slash.
+The follow-up routing rule explicitly covers those old study addresses as well. This
+changes routing only; the tested garden bundle is unchanged. Evidence:
+`shots/lanes/painted-release/production-verified/` (including the initial routing failure).
