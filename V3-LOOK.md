@@ -182,3 +182,21 @@ The review page is `shots/lanes/v3-acceptance/review/index.html`. It puts the ol
 fixed entry, supplied references, selected night/under-canopy balance, actual Plate and
 real recorded Film together. Local URL:
 `http://127.0.0.1:5174/shots/lanes/v3-acceptance/review/index.html`.
+
+## Review deployment · 2026-09-09
+
+Source commit `70bf475` is available as a Vercel-protected development preview:
+<https://the-garden-v2-fppyb44if-nemi2.vercel.app>. It uses the existing project and its
+Preview environment; sign in to Vercel to view it. Only the committed source was uploaded,
+from a clean archive. Local references, captured evidence and environment files were excluded.
+The v3 branch is local; it has not been pushed or merged into `main`.
+
+The deployed JavaScript and CSS match the tested local build by SHA-256. The compiled build
+also passes all 15 viewer checks, including actual Film playback. One real request through
+the preview gardener succeeds with a valid deep-green garden and dusty-pink blossom; its
+schema encodes and decodes through the unchanged codec. This is a live endpoint check, not
+a new recorded training/corpus entry. The existing corpus and prompt are untouched.
+
+Production still serves `index-DzUTm7Ya.js` / `index-CeMjGyQF.css`; the preview serves
+`index-3y-bf0hk.js` / `index-sQcdHBbc.css`. The custom domain was not moved. The unresolved
+strict pixel checks above still prevent a production release; this preview is for review.
