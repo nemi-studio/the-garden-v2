@@ -31,6 +31,7 @@ import { world, type ResolvedPole } from './garden'
 import { POLE_COLOURS, POLE_PLACEMENT } from './schema'
 import { tendGlobal } from './tend'
 import type { Timeline } from './time'
+import { DRAWN_GARDEN } from '../render/drawnGarden'
 
 /**
  * PHASE 3A: a pole's spec is now RESOLVED rather than authored — the schema supplies the
@@ -259,6 +260,10 @@ class Pole {
     // tended, and `x + 0 === x`.
     const coreC: TSL = (color(this.kCore) as TSL).add(this.dCore as TSL)
     const haloC: TSL = (color(this.kHalo) as TSL).add(this.dHalo as TSL)
+    if (DRAWN_GARDEN) {
+      const printed: TSL = smoothstep(0.68, 0.72, core)
+      return haloC.mul(1.12).add(coreC.mul(0.055)).mul(printed).mul(scale).mul(this.gain)
+    }
     return coreC
       .mul(core.mul(s.coreGain))
       .add(haloC.mul(halo.mul(s.haloGain)))

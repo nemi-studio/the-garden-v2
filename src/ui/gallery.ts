@@ -393,16 +393,11 @@ spec(
 /* ── the export panel ──────────────────────────────────────────────────────── */
 
 const prints = exportPanel({
-  // The gallery has no engine, so nothing is rendered and nothing is downloaded. What is
-  // being specimened is the panel: the sections, the busy state on a pull, and the two
-  // things a section can say afterwards.
-  still: async (o) => `Saved a ${o.scale}× still${o.grain ? ' with still grain' : ''}.`,
-  plate: async () => null,
-  film: async (o) =>
-    o.shot === 'walk' ? `Saved a ${o.seconds}s walk at 30 fps.` : `Saved a ${o.seconds}s ${o.radius} orbit at 30 fps.`,
-  field: async () => {
-    throw new Error('Nothing to screen — the gallery has no world in it.')
-  },
+  // The gallery can specimen failure and control states; real artwork needs the engine.
+  still: async () => { throw new Error('Open a garden to make a still.') },
+  plate: async () => { throw new Error('Open a garden to draw its plate.') },
+  film: async () => { throw new Error('Open a garden to record a film.') },
+  field: async () => { throw new Error('Open a garden to draw its field.') },
 })
 
 spec(
@@ -411,7 +406,7 @@ spec(
     const p = document.createElement('p')
     p.className = 'gd-body'
     p.textContent =
-      'Three prints, one dialog, one arrangement repeated. It reports on its own quiet line rather than in a toast, because a modal dialog is in the platform\u2019s top layer and a toast raised from inside it would be raised behind it.'
+      'The drawing viewer and its four makers. This gallery has no world to draw; open a garden to view the actual artwork. Errors stay inside the dialog.'
     return p
   })(),
   box('row', button({ text: 'Open the export panel', variant: 'secondary', onClick: prints.open })),

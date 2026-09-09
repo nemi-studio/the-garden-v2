@@ -26,6 +26,7 @@ import { LOOKDEV, hasArmature, hasNearField } from '../lookdev'
 import { PAINT, paintKeyDir } from '../paint'
 import { PAINTED_GARDEN } from '../vision'
 import { paintedTime, paintedCanopyAir } from '../render/paintedGarden'
+import { DRAWN_GARDEN, drawMaterial } from '../render/drawnGarden'
 import { colorOf } from './palette'
 import { PaintedPetals } from './paintedPetals'
 
@@ -64,7 +65,7 @@ export class World {
     const hazeColor: TSL = this.atmosphere.hazeColor(positionWorld)
     const hazeFactor: TSL = this.atmosphere.hazeFactor(positionWorld)
     ;(this.scene as unknown as { fogNode: unknown }).fogNode = fog(hazeColor, hazeFactor)
-    if (PAINTED_GARDEN) {
+    if (PAINTED_GARDEN && !DRAWN_GARDEN) {
       for (const cloud of [this.flora.crownMarks, this.flora.near.marks, this.flora.paintedMass,
         this.flora.grand.marks, this.flora.grand.paintedMass]) {
         if (cloud) paintedCanopyAir(cloud.mesh.material, this.atmosphere)
@@ -129,6 +130,18 @@ export class World {
     if (this.flora.grand.paintedMass) this.flora.grand.paintedMass.mesh.receiveShadow = true
 
     this.scene.add(this.lights.group)
+    if (DRAWN_GARDEN) {
+      for (const cloud of [this.flora.crownMarks, this.flora.near.marks, this.flora.grand.marks])
+        drawMaterial(cloud.mesh.material, 'leaf', this.timeline)
+      for (const cloud of [this.flora.paintedMass, this.flora.grand.paintedMass])
+        if (cloud) drawMaterial(cloud.mesh.material, 'mass', this.timeline)
+      for (const cloud of [this.flora.trunks, this.flora.grand.trunk])
+        drawMaterial(cloud.mesh.material, 'wood', this.timeline)
+      drawMaterial(this.terrain.mesh.material, 'ground', this.timeline)
+      drawMaterial(this.groundMarks.cloud.mesh.material, 'grass', this.timeline)
+      drawMaterial(this.flora.understory.mesh.material, 'flower', this.timeline)
+      if (this.petals) drawMaterial(this.petals.cloud.mesh.material, 'flower', this.timeline)
+    }
     if (PAINTED_GARDEN) {
       this.lights.fill.color.copy(colorOf('#829aab'))
       this.lights.fill.groundColor.copy(colorOf('#6b8064'))

@@ -13,7 +13,7 @@
  */
 
 .gd-export {
-  width: min(calc(var(--gd-space-8) * 13), calc(100vw - var(--gd-space-6)));
+  width: min(calc(var(--gd-space-8) * 25), calc(100vw - var(--gd-space-6)));
 }
 
 /* Sections carry their own separation rather than the body's default gap: the rule IS the
@@ -21,6 +21,10 @@
 .gd-export .gd-panel__body {
   gap: 0;
 }
+
+.gd-export__choices { display: flex; gap: var(--gd-space-2); padding-bottom: var(--gd-space-4); }
+.gd-export__choices .gd-button { flex: 1; }
+.gd-export__choices [aria-pressed='true'] { background: var(--gd-glass-hover); }
 
 .gd-export__section {
   display: flex;
@@ -49,6 +53,7 @@
 
 /* The instrument register — the same voice the panel's own title is in. */
 .gd-export__legend {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: var(--gd-space-3);

@@ -1,13 +1,14 @@
 /** The painted study's material vocabulary, used by production MarkClouds. Geometry,
  * presence and colour still come from the garden's seeded, paired CPU records. */
 import {
-  BufferGeometry, CanvasTexture, Float32BufferAttribute, FrontSide, NoColorSpace, RepeatWrapping, OctahedronGeometry,
+  BufferGeometry, CanvasTexture, CircleGeometry, Float32BufferAttribute, FrontSide, NoColorSpace, RepeatWrapping, OctahedronGeometry,
 } from 'three/webgpu'
 import { cameraPosition, diffuseColor, mix, normalView, oneMinus, positionGeometry, positionWorld, positionViewDirection, smoothstep, texture, uniform, vec3, vec4 } from 'three/tsl'
 import { rngFor } from '../engine/rng'
 import { SoftMarkLightingModel } from './marklight'
 import { paintedEnvelope } from '../world/paintedRecipe'
 import type { Atmosphere } from '../world/atmosphere'
+import { DRAWN_GARDEN } from './drawnGarden'
 export { paintedEnvelope } from '../world/paintedRecipe'
 
 type Node = any
@@ -59,6 +60,9 @@ export function paintedPigment(): CanvasTexture {
 
 /** Shared CPU/GPU envelope: surface dabs and the volume use this same scalar. */
 export function paintedLeafGeometry(): BufferGeometry {
+  // The same seeded leaf centres, orientations and sizes become flat printed marks.
+  // This is the render primitive only; no record, envelope or placement is changed.
+  if (DRAWN_GARDEN) return new CircleGeometry(1, 12).rotateX(-Math.PI / 2)
   const g = new OctahedronGeometry(1, 0), p = g.getAttribute('position')
   const normals: number[] = []
   for (let i = 0; i < p.count; i++) normals.push(p.getX(i), p.getY(i), p.getZ(i))

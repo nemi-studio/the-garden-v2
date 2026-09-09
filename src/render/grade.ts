@@ -56,6 +56,7 @@ import {
   TONE_START,
 } from '../world/config'
 import { LOOKDEV } from '../lookdev'
+import { DRAWN_GARDEN } from './drawnGarden'
 
 type TSL = any
 
@@ -127,7 +128,7 @@ export function buildOutput(
   //     It is also all a PURE FUNCTION OF THE FRAME — no accumulation, no reprojection, no
   //     history — so it costs nothing in LAWS §2 and the determinism gate covers it for
   //     free. That rules out TAA-class antialiasing on principle rather than on taste.
-  if (LOOKDEV.post) {
+  if (LOOKDEV.post && !DRAWN_GARDEN) {
     // FAR-FIELD DEFOCUS. A soft copy of the frame, mixed in by distance. Not a bokeh DoF:
     // there is no aperture in this world and no focus plane to justify, and the reference
     // paintings do not defocus their distance so much as stop resolving it (ref 04's far
@@ -165,7 +166,7 @@ export function buildOutput(
   // 3 — saturation about luminance. The refs sit at sat-mean 0.44–0.58: coloured, not
   //     neon (SIGNATURES §4).
   const l: TSL = luminance(c)
-  c = mix(vec3(l), c, SATURATION).max(0.0)
+  c = mix(vec3(l), c, DRAWN_GARDEN ? 1.0 : SATURATION).max(0.0)
 
   // 4 — the single highlight roll-off. Nothing here touches the mid-tones.
   c = rollOff(c)
@@ -184,9 +185,9 @@ export function buildOutput(
   //     Scaled by c^(1/3) rather than by c: grain that scales linearly with luminance
   //     disappears exactly where film grain is most visible (the mid-shadows).
   const cell: TSL = screenCoordinate.div(grainPixel).floor()
-  const grainSeed: TSL = cell.x.mul(311.7).add(cell.y.mul(1471.3)).add(grainPhase.mul(97.13))
+  const grainSeed: TSL = cell.x.mul(311.7).add(cell.y.mul(1471.3)).add(DRAWN_GARDEN ? 0 : grainPhase.mul(97.13))
   const g: TSL = grainSeed.sin().mul(43758.5453).fract().sub(0.5)
-  c = c.add(g.mul(c.max(1e-5).pow(1 / 3)).mul(grainAmount)).max(0.0)
+  c = c.add(g.mul(c.max(1e-5).pow(1 / 3)).mul(grainAmount).mul(DRAWN_GARDEN ? 1.65 : 1)).max(0.0)
 
   // 6 — the black lift.
   c = c.mul(1.0 - BLACK_LIFT).add(BLACK_LIFT)

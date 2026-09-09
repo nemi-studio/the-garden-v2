@@ -1,0 +1,80 @@
+/** v3 pixel vocabulary. The world records, geometry, placement, alpha/discard contract
+ * and temporal driver stay owned by their existing systems. Colours enter linear once;
+ * the ordinary output transform still performs the sole display encode. */
+import { attribute, color, diffuseColor, float, fwidth, luminance, mix, normalView, positionGeometry,
+  positionViewDirection, smoothstep, vec2, vec3 } from 'three/tsl'
+import { colorOf } from '../world/palette'
+import { PLOTTER } from '../export/inks'
+import type { Timeline } from '../world/time'
+import { DoubleSide } from 'three/webgpu'
+
+type Node = any
+export const DRAWN_GARDEN = true
+export const DRAWN_PAPER = colorOf(PLOTTER.paper)
+const INK = colorOf(PLOTTER.ink)
+type Kind = 'leaf' | 'mass' | 'wood' | 'ground' | 'grass' | 'flower'
+
+/** Each existing material retains its growth/fade/discard and vertex expression.
+ * Ground alone reads the existing lights/shadow maps, then resolves their value to ink
+ * areas. Foliage has one flat value per seeded mark, with no surface lighting gradient. */
+export function drawMaterial(material: any, kind: Kind, timeline: Timeline): void {
+  const originalKey = material.customProgramCacheKey.bind(material)
+  material.customProgramCacheKey = () => `${originalKey()}:drawn-v3:${kind}`
+  const light = material.setupLighting.bind(material)
+  const paper: Node = color(DRAWN_PAPER), ink: Node = color(INK)
+  const day: Node = luminance(timeline.skyHorizon).mul(8).clamp(0.48, 1)
+  const facing: Node = normalView.dot(positionViewDirection).abs()
+  const edge: Node = float(1).sub(smoothstep(0.15, float(0.15).add(fwidth(facing).mul(1.25)), facing))
+  material.aoNode = null
+  const p = positionGeometry
+  // A printed stipple inside the existing crown envelope. Every cell is keyed to the
+  // immutable mark centre and local surface coordinates; neither camera nor time seeds it.
+  const centre: Node = kind === 'mass' ? attribute('aMarkCentre', 'vec3') : vec3(0)
+  const dots = (plane: Node): Node => {
+    const uv: Node = plane.mul(vec2(57, 51))
+    const cell: Node = uv.floor()
+    const hash: Node = cell.dot(vec2(127.1, 311.7)).add(centre.dot(vec3(7.1, 13.7, 19.3))).sin().mul(43758.5453).fract()
+    const at: Node = uv.fract().sub(vec2(0.5)).sub(vec2(hash.sub(0.5).mul(0.55), hash.mul(7).fract().sub(0.5).mul(0.50)))
+    const dot: Node = at.div(vec2(0.16, 0.24)).length()
+    return float(1).sub(smoothstep(0.85, float(0.85).add(fwidth(dot)), dot))
+  }
+  // Blend three local projections so the stipple never stretches into stripes at a lobe's side.
+  const axes: Node = p.abs().pow(6)
+  const weights: Node = axes.div(axes.x.add(axes.y).add(axes.z).max(0.0001))
+  const stipple: Node = dots(p.yz).mul(weights.x).add(dots(p.xz).mul(weights.y)).add(dots(p.xy).mul(weights.z))
+  material.setupLighting = (builder: unknown) => {
+    const pigment: Node = diffuseColor.rgb
+    if (kind === 'wood') {
+      // Long cuts in the existing primitive's own frame; no world-space crawl or noise clock.
+      const cut: Node = p.x.mul(93).add(p.z.mul(77)).add(p.y.mul(5).sin().mul(2.8)).sin()
+        .mul(p.y.mul(49).add(p.x.mul(7)).sin()).greaterThan(0.64).select(float(1), float(0))
+      const body: Node = mix(ink.mul(1.2), pigment.mul(0.7), float(0.5))
+      return mix(body, ink, edge.max(cut.mul(0.55))).mul(day)
+    }
+    if (kind === 'ground' || kind === 'grass') {
+      const lit: Node = light(builder)
+      const ratio: Node = luminance(lit).div(luminance(pigment).max(0.001))
+      const value: Node = ratio.greaterThan(0.7).select(float(2.8), float(0.8))
+      return pigment.mul(value).mul(vec3(1.10, 1, 0.76)).add(paper.mul(0.026)).mul(day)
+    }
+    if (kind === 'mass') {
+      const fill: Node = pigment.mul(0.78).mul(vec3(0.88, 1, 0.82))
+      const printed: Node = pigment.mul(1.75).mul(vec3(1.18, 1, 0.68)).add(paper.mul(0.018))
+      return mix(fill, printed, stipple.mul(0.65)).mul(day)
+    }
+    const gain = kind === 'leaf' ? 2.15 : 1.85
+    const fill: Node = pigment.mul(gain).mul(vec3(1.18, 1, 0.70)).add(paper.mul(0.016))
+    const radius: Node = p.xz.length()
+    const leafEdge: Node = smoothstep(float(1).sub(fwidth(radius).mul(1.25)), 1, radius)
+    const vein: Node = float(1).sub(smoothstep(0.012, 0.04, p.x.add(p.z.mul(3).sin().mul(0.02)).abs()))
+      .mul(float(1).sub(smoothstep(0.45, 0.86, p.z.abs()))).mul(0.20)
+    return mix(fill, pigment.mul(0.38), kind === 'leaf' ? leafEdge.mul(0.65).max(vein) : edge.mul(0.35)).mul(day)
+  }
+  if (kind === 'mass' || kind === 'leaf') {
+    // Paper fills close their own contours. The seeded disappearance remains in the
+    // MarkCloud position/discard path; this only removes the former soft silhouette.
+    material.opacityNode = null
+    material.alphaToCoverage = false
+    if (kind === 'leaf') material.side = DoubleSide
+  }
+}

@@ -16,7 +16,8 @@
  */
 
 import { type PerspectiveCamera } from 'three/webgpu'
-import { cameraPosition, exp, float, mix, oneMinus, smoothstep, vec3 } from 'three/tsl'
+import { cameraPosition, color, exp, float, luminance, mix, oneMinus, smoothstep, vec3 } from 'three/tsl'
+import { DRAWN_GARDEN, DRAWN_PAPER } from '../render/drawnGarden'
 import { HAZE_SCALE_HEIGHT } from './config'
 import { PAINT, vnoise } from '../paint'
 import { world } from './garden'
@@ -48,6 +49,11 @@ export class Atmosphere {
    */
   skyColor(dir: TSL): TSL {
     const t = this.timeline
+    if (DRAWN_GARDEN) {
+      const substrate: TSL = luminance(t.skyHorizon).mul(10).clamp(0.22, 1)
+      const wash: TSL = mix(t.skyUpper, t.skyHorizon, 0.20).mul(1.7).add(color(DRAWN_PAPER).mul(0.18).mul(substrate))
+      return wash.add(this.poles.glow(dir, t.poleScale))
+    }
     const y = dir.y
     const toUpper = smoothstep(0.0, 0.34, y)
     const toZenith = smoothstep(0.26, 0.92, y)
@@ -139,6 +145,7 @@ export class Atmosphere {
   /** 0 = untouched, 1 = fully dissolved. The fog mix factor. */
   hazeFactor(worldPos: TSL): TSL {
     const continuous: TSL = oneMinus(exp(this.opticalDepth(worldPos).negate()))
+    if (DRAWN_GARDEN) return continuous.mul(0.045)
     if (!PAINT.air.on || PAINT.air.v.planes <= 0) return continuous
 
     /**

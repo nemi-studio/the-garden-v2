@@ -3886,3 +3886,31 @@ download decodes 299 frames over 10.28 s, about 29.1 fps, restores state, and re
 render frames ran long. This observed warning stays in the record. Production evidence is
 in `shots/lanes/painted-refinement-release/`; scope and limits are in
 [PAINTED-REFINEMENT.md](PAINTED-REFINEMENT.md).
+
+## v3 drawn-world candidate · 2026-09-09
+
+The separate `codex/v3-drawn-world` worktree changes pixel resolution and the drawing-machine
+viewer. Calvin selected the ink-and-stipple direction and the shade/colour of audition
+`05-leaf-print`; eight final fixed-pose captures reproduce it byte for byte. Epoch
+`drawn-v3` records that intentional picture change beside the preserved `painted-refinement`
+evidence. This is a local visual identity, not release approval.
+
+Baseline and final fresh censuses each cover 200 distinct visits with zero breaks;
+`gardens.mjs` passes 224/224 on both sides. The final candidate passes build/types/key-leak,
+244 unit, 63 existing product/export and 15 new viewer checks. All 20 schema fields reach
+the world. Seven Film cases decode all 4,800 requested frames, restore engine/tending state
+and average 29.3–30.0 fps. The 312-frame full sweep has zero clipped blacks; its 24 contact
+sheets were inspected.
+
+**Release remains blocked.** Maximal determinism is 55/56 on the isolated repeat, with two
+pixels differing by one byte; the other five fixtures pass 56/56. Identity against
+`drawn-v3` is 25/26 on both its first and isolated checks (three pixels, max delta 1, in
+`dusk/08-far-out-east.png`). These repeated small differences remain unexplained under
+LAWS §14. No tolerance or existing gate changed. Directional spread also falls materially:
+authored pole-wide is 79 at dusk / 83 at night against 120; the selected visual balance is
+retained and the shortfall disclosed.
+
+Evidence is named under `shots/lanes/v3-baseline/`, `v3-look/`, `v3-acceptance/`,
+`v3-diagnosis/`, `v3-identity/`, `v3-identity-verify/` and `v3-identity-isolated/`.
+The full scope, failed checks, numerical grades and recording limits are in [V3-LOOK.md](V3-LOOK.md).
+Production remains v2.

@@ -127,6 +127,7 @@
   --gd-scrim-clear: rgba(5, 8, 15, 0.3);      /* ○ from ink-1000 */
   --gd-shade:      rgba(0, 0, 0, 0.45);       /* ○ cast shadow */
   --gd-sheen:      rgba(223, 231, 239, 0.05); /* ○ from ink-50 — top inner edge */
+  --gd-paper-50: #f7f5ef; /* The drawing machine's paper, matching PLOTTER.paper. */
 
   /* ── type primitives ─────────────────────────────────────────────────────
      Two families and no third. Mono is the instrument voice — HUD, numbers, captions,
@@ -252,6 +253,7 @@
 
   /* surfaces */
   --gd-surface-ground:  var(--gd-ink-900);
+  --gd-surface-paper: var(--gd-paper-50);
   --gd-surface-sunken:  var(--gd-ink-850);
   --gd-surface:         var(--gd-ink-800);
   --gd-surface-raised:  var(--gd-ink-700);

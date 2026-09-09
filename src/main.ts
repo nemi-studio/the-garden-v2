@@ -70,7 +70,6 @@ import { welcome } from './ui/surfaces/welcome.ts'
 import { exportPanel } from './ui/surfaces/exportPanel.ts'
 import { toast } from './ui/components/toast.ts'
 import type { MenuEntry } from './ui/components/menu.ts'
-import { download } from './export/print.ts'
 import { still } from './export/still.ts'
 import { field } from './export/field.ts'
 import { film } from './export/film.ts'
@@ -190,6 +189,8 @@ if (!selection && named) {
  *  is reached from, on either path. */
 async function grow(sel: Selection): Promise<{ engine: Engine; api: GardenDebugApi } | null> {
   const canvas = document.createElement('canvas')
+  // Dialogs hand focus back here without adding another stop to the Tab sequence.
+  canvas.tabIndex = -1
   document.body.insertBefore(canvas, document.getElementById('gate'))
 
   let engine: Engine
@@ -610,31 +611,24 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
 
   // ── the three prints ──────────────────────────────────────────────────────
   //
-  // The panel knows how to ask; these know how to answer. Each returns the sentence the
-  // panel puts on its own quiet line — a dialog cannot raise a toast anybody can see, so a
-  // print that has something to say says it where it was asked for (DESIGN.md).
+  // The panel receives the existing producers' bytes, plus any device limitation. It
+  // presents those bytes as artwork and owns the later download; makers do not save files.
   const prints = exportPanel({
     still: async (options) => {
       const print = await still(engine, provenance(), options)
-      download(print)
-      track('export', { kind: 'still' })
       // The device's texture ceiling can refuse the multiplier that was chosen (see
       // `frame.ts`). Saying so is the difference between a smaller print and a wrong one.
       const asked = options.scale
       const got = Math.round(print.scale * 100) / 100
-      return got < asked - 0.01
-        ? `This display could not hold ${asked}×. Saved at ${got}×.`
-        : `Saved as ${print.filename}`
+      return { print, note: got < asked - 0.01
+        ? `This display could not hold ${asked}×. Made at ${got}×.`
+        : undefined }
     },
     plate: async (options) => {
-      download(await plate(engine, provenance(), options))
-      track('export', { kind: 'plate' })
-      return null
+      return { print: await plate(engine, provenance(), options) }
     },
     field: async (options) => {
-      download(await field(engine, provenance(), options))
-      track('export', { kind: 'field' })
-      return null
+      return { print: await field(engine, provenance(), options) }
     },
     /**
      * A FILM TAKES AS LONG AS IT IS LONG, and that is the one export where the panel's quiet
@@ -644,13 +638,12 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
      */
     film: async (options) => {
       const made = await film(engine, provenance(), options)
-      download(made)
-      track('export', { kind: 'film' })
       const size = `${(made.blob.size / 1024 / 1024).toFixed(1)} MB`
-      return made.late > 0
-        ? `Saved ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`
-        : `Saved ${made.seconds}s at 30 fps (${size}).`
+      return { print: made, note: made.late > 0
+        ? `Recorded ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`
+        : `Recorded ${made.seconds}s at 30 fps (${size}).` }
     },
+    onDownload: kind => track('export', { kind }),
     onClose: () => engine.canvas.focus(),
   })
 

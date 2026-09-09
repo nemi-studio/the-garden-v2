@@ -1,27 +1,13 @@
 /**
- * THE EXPORT PANEL — three prints, one dialog.
+ * THE DRAWING MACHINE — a viewer with the existing four makers underneath.
  *
- * A SURFACE: it composes `dialog()`, `button()`, `select()` and `checkbox()`, and the only
- * thing it adds is layout (`exportPanel.css`). Every section is the same three parts — a
- * legend, a way to pull it, and a row of choices — because they ARE the same thing three
- * times, and a panel where each print had invented its own arrangement would be three panels
- * sharing a border.
+ * Opening the surface pulls a real Plate. View makes an object to inspect; Download
+ * keeps that object's exact bytes. A choice change makes a new edition. Record retains
+ * the existing make-and-download Film action; View offers the same film in the viewer.
  *
- * ── THE SECTIONS ARE DATA ────────────────────────────────────────────────────
- * `section()` takes a legend, an icon, some fields and a producer. Adding a fourth print is
- * therefore an entry, not a layout, which is the property the video export will need when it
- * arrives — see DECISIONS for why it did not arrive in this lane.
- *
- * ── IT REPORTS INLINE, AND THAT IS NOT A PREFERENCE ──────────────────────────
- * A `<dialog>` opened with `showModal()` lives in the platform's top layer, which is above
- * every z-index in the system including `--gd-z-toast`. A toast raised from in here would be
- * raised behind it. So each section carries its own quiet line and says what happened there,
- * where the button that caused it is — which is where someone is already looking.
- *
- * ── AND IT MUST NOT TAKE THE POINTER ─────────────────────────────────────────
- * `dialog()`'s modality is what keeps a click meant for a select from reaching the canvas
- * and grabbing the pointer lock behind the panel (`welcome.ts` states the same rule). On
- * close, `onClose` hands the walk back — the caller's job, as everywhere else in this system.
+ * Every maker shares one renderer lock, including previews. Native dialog modality
+ * keeps controls from taking the canvas pointer. Closing drops cached blobs and viewer
+ * URLs; a producer already in flight still restores the engine, then discards its result.
  */
 
 // The foundation first, so this surface is self-sufficient: a surface that imported only
@@ -33,6 +19,8 @@ import { checkbox } from '../components/checkbox.ts'
 import { dialog, type DialogHandle } from '../components/panel.ts'
 import { select } from '../components/select.ts'
 import { icon, type IconName } from '../icons.ts'
+import { artwork, type Edition, type PrintKind } from '../components/artwork.ts'
+import { download } from '../../export/print.ts'
 import './exportPanel.css'
 import {
   CONTOURS,
@@ -59,22 +47,15 @@ import {
   type View,
 } from '../../export/options.ts'
 
-/**
- * What a section does when its button is pressed.
- *
- * Resolving with a string puts that sentence on the section's quiet line — "the device
- * capped this at 2×", "saved as …". Resolving with null says nothing, which is right when
- * the browser's own download shelf has already said it. Rejecting puts the error's message
- * on the same line, in the negative tier: a failed export is reported where it was asked
- * for, never swallowed and never in a toast nobody can see.
- */
-export type Producer<O> = (options: O) => Promise<string | null>
+/** Actual producer bytes and any device limitation, reported beside the artwork. */
+export type Producer<O> = (options: O) => Promise<Edition>
 
 export interface ExportPanelOptions {
   readonly still: Producer<StillOptions>
   readonly plate: Producer<PlateOptions>
   readonly field: Producer<FieldOptions>
   readonly film: Producer<FilmOptions>
+  readonly onDownload?: (kind: PrintKind) => void
   /** Fired after it closes, however it closed. Where the caller takes the pointer back. */
   readonly onClose?: () => void
 }
@@ -85,16 +66,34 @@ export interface ExportPanelHandle {
   readonly isOpen: boolean
 }
 
-/** One section's parts, assembled the same way every time. */
-function section(
+interface DrawingSession {
+  run(task: () => Promise<void>): Promise<void>
+  ticket(): number
+  active(ticket: number): boolean
+  readonly art: ReturnType<typeof artwork>
+  readonly onDownload?: (kind: PrintKind) => void
+}
+interface DrawingSection {
+  readonly el: HTMLElement
+  view(): Promise<void>
+  clear(): void
+}
+
+/** View first; keep the exact bytes that were viewed. Changing a choice makes a new print. */
+function section<O>(
   legend: string,
   glyph: IconName,
   action: { readonly text: string; readonly icon: IconName },
   fields: readonly HTMLElement[],
-  run: () => Promise<string | null>,
-): HTMLElement {
+  values: () => O,
+  produce: Producer<O>,
+  session: DrawingSession,
+): DrawingSection {
+  const kind = legend.toLowerCase() as PrintKind
+  let cached: { key: string; edition: Edition } | null = null
   const el = document.createElement('section')
   el.className = 'gd-export__section'
+  el.setAttribute('aria-label', `${legend} maker`)
 
   const head = document.createElement('div')
   head.className = 'gd-export__head'
@@ -109,36 +108,44 @@ function section(
 
   const status = document.createElement('p')
   status.className = 'gd-export__status'
+  status.setAttribute('role', 'status')
   status.hidden = true
 
-  const pull = button({ text: action.text, icon: action.icon, size: 'lg' })
-  pull.addEventListener('click', () => {
-    if (pull.dataset.busy === 'true') return
-    // All producers borrow the same renderer/camera. A film and a high-resolution
-    // still cannot own them simultaneously, even though they have separate buttons.
-    const actions = Array.from(el.closest('dialog')?.querySelectorAll<HTMLButtonElement>('.gd-export__head > button') ?? [pull])
-    if (actions.some(action => action.dataset.busy === 'true')) return
-    for (const action of actions) action.disabled = true
-    setBusy(pull, true)
+  const preview = button({ text: 'View', size: 'sm' })
+  const pull = button({ text: action.text, icon: action.icon, variant: 'ghost', size: 'sm' })
+  preview.dataset.exportAction = 'view'
+  pull.dataset.exportAction = 'keep'
+  if (kind === 'film') pull.title = 'Record and download a new film'
+  const make = (keep: boolean, pressed: HTMLButtonElement): Promise<void> => session.run(async () => {
+    const ticket = session.ticket()
+    setBusy(pressed, true)
     status.hidden = true
     status.dataset.tone = 'quiet'
-    void run()
-      .then((note) => {
-        if (note) {
-          status.textContent = note
-          status.hidden = false
-        }
-      })
-      .catch((e: unknown) => {
+    session.art.pending(kind)
+    try {
+      const options = values(), key = JSON.stringify(options)
+      const edition = cached?.key === key && !(kind === 'film' && keep) ? cached.edition : await produce(options)
+      if (!session.active(ticket)) return
+      cached = { key, edition }
+      await session.art.show(edition, kind)
+      if (!session.active(ticket)) return
+      for (const choice of el.closest('dialog')?.querySelectorAll<HTMLElement>('[data-art-kind]') ?? [])
+        choice.setAttribute('aria-pressed', String(choice.dataset.artKind === kind))
+      if (!keep) session.art.el.closest('.gd-panel__body')?.scrollTo(0, 0)
+      if (keep) { download(edition.print); session.onDownload?.(kind) }
+      if (edition.note) { status.textContent = edition.note; status.hidden = false }
+    } catch (e: unknown) {
+      if (session.active(ticket)) {
         status.dataset.tone = 'negative'
         status.textContent = e instanceof Error ? e.message : 'That print could not be made.'
         status.hidden = false
-      })
-      .finally(() => {
-        setBusy(pull, false)
-        for (const action of actions) action.disabled = false
-      })
+        session.art.failed(status.textContent)
+      }
+    } finally { setBusy(pressed, false) }
   })
+  preview.addEventListener('click', () => { void make(false, preview) })
+  pull.addEventListener('click', () => { void make(true, pull) })
+  head.appendChild(preview)
   head.appendChild(pull)
   el.appendChild(head)
 
@@ -147,10 +154,31 @@ function section(
   row.append(...fields)
   el.appendChild(row)
   el.appendChild(status)
-  return el
+  return { el, view: () => make(false, preview), clear: () => { cached = null; status.hidden = true } }
 }
 
 export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
+  const art = artwork(options.onDownload)
+  let generation = 0
+  let inflight: Promise<void> | null = null
+  let view: DialogHandle
+  const session: DrawingSession = {
+    art,
+    onDownload: options.onDownload,
+    ticket: () => generation,
+    active: ticket => ticket === generation && view.isOpen,
+    run(task) {
+      if (inflight) return Promise.resolve()
+      // All four makers borrow one renderer. Preview and download share this ownership.
+      const actions = Array.from(view.el.querySelectorAll<HTMLButtonElement>('[data-export-action]'))
+      for (const action of actions) action.disabled = true
+      inflight = Promise.resolve().then(task).finally(() => {
+        for (const action of actions) action.disabled = false
+        inflight = null
+      })
+      return inflight
+    },
+  }
   /* ── STILL ─────────────────────────────────────────────────────────────── */
 
   const stillScale = select({ label: 'Resolution', options: SCALES, value: '2' })
@@ -163,12 +191,11 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     'camera',
     { text: 'Download', icon: 'download' },
     [stillScale.el, wrap(stillGrain.el), wrap(stillStamp.el)],
-    () =>
-      options.still({
+    () => ({
         scale: Number(stillScale.value ?? '2'),
         grain: stillGrain.control.checked,
         timestamp: stillStamp.control.checked,
-      }),
+      }), options.still, session,
   )
 
   /* ── PLATE ─────────────────────────────────────────────────────────────── */
@@ -183,13 +210,12 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     'pen-tool',
     { text: 'Download', icon: 'zap' },
     [plateSubject.el, plateView.el, plateContour.el, wrap(plateStamp.el)],
-    () =>
-      options.plate({
+    () => ({
         subject: plateSubject.value ?? 'grand',
         view: plateView.value ?? 'three-quarter',
         contour: plateContour.value ?? 'outline',
         timestamp: plateStamp.control.checked,
-      }),
+      }), options.plate, session,
   )
 
   /* ── FIELD ─────────────────────────────────────────────────────────────── */
@@ -204,13 +230,12 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     'grid-dots',
     { text: 'Download', icon: 'zap' },
     [fieldPitch.el, fieldInk.el, fieldTexture.el, wrap(fieldStamp.el)],
-    () =>
-      options.field({
+    () => ({
         pitch: fieldPitch.value ?? 'fine',
         ink: fieldInk.value ?? 'cobalt',
         texture: fieldTexture.value ?? 'weave',
         timestamp: fieldStamp.control.checked,
-      }),
+      }), options.field, session,
   )
 
   /* ── FILM ──────────────────────────────────────────────────────────────── */
@@ -240,29 +265,62 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     'video',
     { text: 'Record', icon: 'video' },
     [filmShot.el, filmRadius.el, filmSeconds.el],
-    () =>
-      options.film({
+    () => ({
         shot: filmShot.value ?? 'grand',
         radius: filmRadius.value ?? 'medium',
         seconds: Number(filmSeconds.value ?? '20'),
-      }),
+      }), options.film, session,
   )
 
-  const view: DialogHandle = dialog({
+  const sections = [still, plate, field, film]
+  const choices = document.createElement('nav')
+  choices.className = 'gd-export__choices'
+  choices.setAttribute('aria-label', 'Drawings from this garden')
+  for (const [i, kind] of ['Still', 'Plate', 'Field', 'Film'].entries()) {
+    const choose = button({ text: kind, variant: 'ghost', size: 'sm', onClick: () => {
+      if (kind === 'Film') {
+        // Choosing Film reveals its shot and duration before any recording starts.
+        const body = view.el.querySelector('.gd-panel__body')!
+        body.scrollTop += film.el.getBoundingClientRect().top - body.getBoundingClientRect().top
+      } else void sections[i].view()
+    } })
+    choose.dataset.artKind = kind.toLowerCase()
+    choose.dataset.exportAction = 'view'
+    choose.setAttribute('aria-pressed', 'false')
+    choices.append(choose)
+  }
+  view = dialog({
     title: 'Export',
+    subtitle: 'A little of this garden, to keep.',
     register: 'instrument',
-    body: [still, plate, field, film],
+    body: [choices, art.el, ...sections.map(section => section.el)],
     // The world stays visible and keeps moving. Same decision the welcome makes, for the
     // same reason: the thing you are exporting is behind this panel, and covering it up to
     // ask about it would be asking about something you cannot see.
     scrim: 'clear',
-    onClose: options.onClose,
+    onClose: () => {
+      generation++
+      art.clear()
+      for (const section of sections) section.clear()
+      options.onClose?.()
+    },
   })
   view.el.classList.add('gd-export')
   document.body.appendChild(view.el)
 
   return {
-    open: view.open,
+    open: () => {
+      if (view.isOpen) return
+      const ticket = ++generation
+      view.open()
+      view.el.scrollTo(0, 0)
+      view.el.querySelector('.gd-panel__body')?.scrollTo(0, 0)
+      // The first thing here is the actual drawing, not a list of file formats.
+      // Reopening waits for any previous producer to return its borrowed camera.
+      void (inflight ?? Promise.resolve()).then(() => {
+        if (session.active(ticket)) void plate.view()
+      })
+    },
     close: view.close,
     get isOpen() {
       return view.isOpen
