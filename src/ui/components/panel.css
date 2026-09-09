@@ -22,16 +22,8 @@
  * squeezing the close button toward the edge.
  */
 
-/* ── IT IS A PANE, NOT A CARD ──────────────────────────────────────────────
-   The same glass the bar wears (`tokens.css`), for the same reason and by the same tokens:
-   this surface is laid over a living garden and should be lit by it. Off-white at a tenth,
-   over a blur, hairline of the same off-white, no cast shadow — and the legibility contract
-   on the text, because a translucent panel over a bright pole is the case
-   `--gd-text-shadow` exists for.
-
-   The blur is on the panel rather than only on the backdrop so that a `scrim: 'clear'`
-   dialog — the one that must NOT take the world away — still has something between its
-   words and the grass. */
+/* Paper stock and print ink share the bar's central tokens. A clear scrim keeps
+   the moving garden visible around the sheet without blurring it. */
 .gd-panel {
   /* ── THE PANEL'S OWN SPACING, IN THREE ALIASES ──────────────────────────
      Header, body, gap and footer all read these rather than the scale directly, so a
@@ -48,7 +40,7 @@
   border: var(--gd-hairline) solid var(--gd-glass-border);
   border-radius: var(--gd-panel-radius);
   background: var(--gd-glass);
-  backdrop-filter: blur(var(--gd-blur-glass));
+  backdrop-filter: none;
   box-shadow: var(--gd-shadow-glass);
   color: var(--gd-text-on-glass);
   text-shadow: var(--gd-text-shadow-glass);
@@ -190,7 +182,7 @@
 
 .gd-dialog::backdrop {
   background: var(--gd-surface-scrim);
-  backdrop-filter: blur(var(--gd-blur-glass));
+  backdrop-filter: none;
   opacity: 0;
   transition:
     opacity var(--gd-dur-base) var(--gd-ease),

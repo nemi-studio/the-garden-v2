@@ -2,11 +2,12 @@
  * and temporal driver stay owned by their existing systems. Colours enter linear once;
  * the ordinary output transform still performs the sole display encode. */
 import { attribute, color, diffuseColor, float, fwidth, luminance, mix, normalView, positionGeometry,
-  positionViewDirection, smoothstep, vec2, vec3 } from 'three/tsl'
+  positionViewDirection, positionWorld, smoothstep, vec2, vec3 } from 'three/tsl'
 import { colorOf } from '../world/palette'
 import { PLOTTER } from '../export/inks'
 import type { Timeline } from '../world/time'
 import { DoubleSide } from 'three/webgpu'
+import { vnoise } from '../paint'
 
 type Node = any
 export const DRAWN_GARDEN = true
@@ -54,8 +55,14 @@ export function drawMaterial(material: any, kind: Kind, timeline: Timeline): voi
     if (kind === 'ground' || kind === 'grass') {
       const lit: Node = light(builder)
       const ratio: Node = luminance(lit).div(luminance(pigment).max(0.001))
-      const value: Node = ratio.greaterThan(0.7).select(float(2.8), float(0.8))
-      return pigment.mul(value).mul(vec3(1.10, 1, 0.76)).add(paper.mul(0.026)).mul(day)
+      // Broad broken washes follow the ground in world coordinates. They are pigment
+      // boundaries, not an extra terrain field, light source or screen-space overlay.
+      const brush: Node = vnoise(positionWorld.mul(vec3(0.085, 0.07, 0.22)))
+        .greaterThan(0.53).select(float(2.8), float(0.8))
+      const value: Node = kind === 'ground' ? brush.max(ratio.greaterThan(0.7).select(float(2.8), float(0.8)))
+        : ratio.greaterThan(0.7).select(float(2.8), float(0.8))
+      return pigment.mul(value).mul(vec3(1.10, 1, 0.76))
+        .add(paper.mul(kind === 'ground' ? 0.034 : 0.026)).mul(day)
     }
     if (kind === 'mass') {
       const fill: Node = pigment.mul(0.78).mul(vec3(0.88, 1, 0.82))

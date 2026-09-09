@@ -439,6 +439,8 @@ export interface Limb {
  *  budget is divided by — a stipple's read is coverage, so the lobe showing the most sky
  *  behind it gets the most dabs (the same rule the grand tree has used since Phase 2.6). */
 export interface Lobe {
+  /** Entrance leaf coverage; retains every slot and draw, changes the printed footprint. */
+  printScale?: number
   x: number
   y: number
   z: number
@@ -545,7 +547,7 @@ function paintedTouch(l: Lobe, k: number, u: number, v: number, w: number, sizeU
   paintPosition.x += l.x; paintPosition.y += l.y; paintPosition.z += l.z
   paintRotation.premultiply(paintTwist.setFromAxisAngle(paintUp, phase))
   paintEuler.setFromQuaternion(paintRotation, 'XYZ')
-  const length = (0.10 + sizeU * 0.075) * (fringe ? 1 - f * 0.35 : 1)
+  const length = (0.10 + sizeU * 0.075) * (fringe ? 1 - f * 0.35 : 1) * (l.printScale ?? 1)
   return { x: paintPosition.x, y: paintPosition.y, z: paintPosition.z,
     rx: paintEuler.x, ry: paintEuler.y, rz: paintEuler.z,
     sx: length * (fringe ? 0.54 : 0.66), sy: length * (fringe ? 0.24 : 0.35), sz: length * (fringe ? 1.6 : 1.3),
@@ -667,11 +669,11 @@ function massCloud(name: string, capacity: number, fadeRadius: number, fadeBand:
 }
 
 /** Read the same measured lobe in both crown fields. Original rows keep their old layout. */
-function treeLobe(table: Float32Array, row: number, k: number): Lobe {
+function treeLobe(table: Float32Array, row: number, k: number, printScale = 1): Lobe {
   const o = row + TREE_TABLE_HEAD + k * TREE_LOBE_STRIDE, r = table[o + 3]
   const h = PAINTED_GARDEN ? table[o + 4] : r * (table[row + T_CH] / Math.max(1e-4, table[row + T_CROWN_R]))
   return { x: table[o], y: table[o + 1], z: table[o + 2], r, h, w: r * h,
-    ...(PAINTED_GARDEN ? { d: table[o + 5], phase: table[o + 6], hue: table[o + 7], light: table[o + 8], blossom: !!table[o + 9] } : {}) }
+    ...(PAINTED_GARDEN ? { d: table[o + 5], phase: table[o + 6], hue: table[o + 7], light: table[o + 8], blossom: !!table[o + 9], printScale } : {}) }
 }
 
 /** Body colours have their own stream; no draw is inserted into historical recipes. */
@@ -697,6 +699,7 @@ export interface TreeSpec {
   gy: number
   height: number
   paintedIdentity?: string
+  paintedHabit?: 'open' | 'pendant'
   blossom?: boolean
   trunkH: number
   trunkR: number
@@ -727,7 +730,7 @@ export function treeArmature(arm: () => number, t: TreeSpec): Armature {
     // Discharge the historical tile stream before using the painted tree's own identity.
     for (let k = 0; k < ARM_DRAWS_PER_TREE; k++) arm()
     return paintedTree({ x: t.x, z: t.z, height: t.height, width: t.crownR,
-      seed: t.paintedIdentity ?? `${world().seed}:${t.x}:${t.z}`, blossom: t.blossom }, heightFor)
+      seed: t.paintedIdentity ?? `${world().seed}:${t.x}:${t.z}`, blossom: t.blossom, habit: t.paintedHabit }, heightFor)
   }
   const forkU = arm()
   const jitter = 1 + (forkU - 0.5) * 2 * BRANCH_H_JITTER
@@ -2619,7 +2622,7 @@ export class NearCrowns {
 
       const nLobes = flora.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
-      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(flora.treeTable, row, k))
+      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(flora.treeTable, row, k, flora.paintedPrintScale[row / TREE_ROW]))
       if (!lobes.length) continue
 
       const dabScale = flora.treeTable[row + T_DAB]
@@ -2768,6 +2771,9 @@ export class Flora {
   private static readonly marginView = new Float64Array(TREE_MAX_PER_TILE)
 
   /** Per tree slot, what `buildTile` decided — see `TREE_ROW`. */
+  /** One footprint per tree beside the existing presence data. Keeps the historical
+   * tree-table layout intact; both near and far leaf writers consume this value. */
+  readonly paintedPrintScale = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE).fill(1)
   readonly treeTable = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE * TREE_ROW)
   /** Bumped whenever a tile slot is rebuilt, so the near field can tell that the tree table
    *  under it has moved without being told by whoever moved it. */
@@ -3046,6 +3052,7 @@ export class Flora {
     lobeY: number[]
     lobeH: number[]
     lobeD: number[]
+    printScale: number
     blossom: boolean
   }> {
     const out = []
@@ -3063,7 +3070,7 @@ export class Flora {
         const lobeY: number[] = []
         const lobeH: number[] = [], lobeD: number[] = []
         for (let k = 0; k < nLobes; k++) {
-          const l = treeLobe(this.treeTable, r, k)
+          const l = treeLobe(this.treeTable, r, k, this.paintedPrintScale[r / TREE_ROW])
           lobeR.push(l.r); lobeY.push(l.y); lobeH.push(l.h); lobeD.push(l.d ?? l.r)
         }
         const meter = slot * TREE_MAX_PER_TILE + i
@@ -3090,6 +3097,7 @@ export class Flora {
           lobeR,
           lobeY,
           lobeH, lobeD,
+          printScale: this.paintedPrintScale[r / TREE_ROW],
           blossom: Boolean(treeLobe(this.treeTable, r, 0).blossom),
         })
       }
@@ -3358,6 +3366,7 @@ export class Flora {
       // and bow like a branch" is not a question this file can answer two ways.
       const A = treeArmature(arm, {
         paintedIdentity: `${w.seed}:${tx}:${tz}:${i}`,
+        paintedHabit: painted?.anchor?.habit,
         blossom,
         x,
         z,
@@ -3411,6 +3420,7 @@ export class Flora {
 
       // ── THE TREE TABLE ── what the near field re-renders from.
       this.treeTable[row + T_EXISTS] = 1
+      this.paintedPrintScale[row / TREE_ROW] = A.lobes[0]?.printScale ?? 1
       this.paintedPresence?.set([existsA ? 1 : 0, existsB ? 1 : 0, order], (slot * TREE_MAX_PER_TILE + i) * 3)
       this.treeTable[row + T_X] = x
       this.treeTable[row + T_Z] = z
@@ -3532,7 +3542,7 @@ export class Flora {
       const row = this.rowAt(slot, i)
       const nLobes = this.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
-      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(this.treeTable, row, k))
+      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(this.treeTable, row, k, this.paintedPrintScale[row / TREE_ROW]))
       if (!lobes.length) continue
       const nCrown = shareOf(wantCrown, scale, living, CROWN_MARKS_PER_TILE)
       if (this.paintedMass) writeMasses(this.paintedMass, meter * LOBE_SLOTS_PER_TREE,

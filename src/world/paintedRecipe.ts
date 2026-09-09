@@ -9,6 +9,7 @@ const TAU = Math.PI * 2
 
 export interface PaintedTreeSpec {
   x: number; z: number; height: number; width: number; seed: string; blossom?: boolean
+  habit?: 'open' | 'pendant'
 }
 
 export function paintedTree(spec: PaintedTreeSpec, ground: (x: number, z: number) => number): Armature {
@@ -26,8 +27,19 @@ export function paintedTree(spec: PaintedTreeSpec, ground: (x: number, z: number
   }
   limb(x, gy, z, x + leanX, gy + h * 0.87, z + leanZ, h * 0.034, -h * 0.045)
   const lobe = (lx: number, ly: number, lz: number, rx: number, ry: number, rz: number, hue: number, light: number): void => {
+    // Two entrance habits, without moving their anchors or consuming another draw.
+    // The open tree separates its broad shelves; the pendant tree carries longer drops.
+    if (spec.habit === 'open') {
+      const shelf = rx > ry
+      rx *= shelf ? 1.12 : 0.84; ry *= shelf ? 0.68 : 1; rz *= shelf ? 1.08 : 0.84
+    }
+    if (spec.habit === 'pendant') {
+      const shelf = rx > ry
+      rx *= shelf ? 0.94 : 0.82; ry *= shelf ? 0.88 : 1.10; rz *= 0.84
+    }
     lobes.push({ x: x + lx, y: gy + ly, z: z + lz, r: rx, h: ry, d: rz,
-      phase: r() * TAU, hue, light, blossom, w: rx * ry })
+      phase: r() * TAU, hue, light, blossom, w: rx * ry,
+      ...(spec.habit ? { printScale: spec.habit === 'open' ? 0.72 : 1.06 } : {}) })
   }
   lobe(leanX, h * 0.90, leanZ, width * 0.77, h * 0.19, width * 0.64, 0.23, 0.85)
   for (let b = 0; b < 7; b++) {

@@ -3914,3 +3914,113 @@ Evidence is named under `shots/lanes/v3-baseline/`, `v3-look/`, `v3-acceptance/`
 `v3-diagnosis/`, `v3-identity/`, `v3-identity-verify/` and `v3-identity-isolated/`.
 The full scope, failed checks, numerical grades and recording limits are in [V3-LOOK.md](V3-LOOK.md).
 Production remains v2.
+
+
+## v3 paper UI and drawn night · 2026-09-09
+
+Epoch **`drawn-night-paper-v3`** records the user-requested next picture at t=0 and
+explicit t=3600, beside preserved `drawn-v3` evidence. The three worst predecessor
+triptychs and 1:1 crops were inspected by the agent. All 24 frames intentionally differ
+from the predecessor; the independent new-epoch identity check is **26/26 byte-identical**
+(24 frames and two sheets). Declaration records a local candidate, not release approval.
+
+Night is the entry condition, with a small bounded one-hour sky drift. Paper tokens replace
+frost across the UI, ground washes are stronger, entrance crown habits and mark footprints
+differ, and the pole is a textured flat print. The export reveal is slower and respects
+reduced motion. Schema/codec/share paths, gardener, terrain, random draw arity, entry
+predicate and export producers are unchanged. The standards, reasons and complete results
+are in [NIGHT-PAPER.md](NIGHT-PAPER.md).
+
+Build/types/key-leak, 248 unit, 63 product/export, 15 viewer, 9 paper UI, 224 corpus
+and 20 schema-reach checks pass. The new **drawn-night-1** image standard passes 11/11;
+all 334 captured frames retain the <0.5% black ceiling. Old exposure numbers remain
+reported unchanged: 320/334 frames miss spread ≥120 and 17/334 miss mid-tones ≥30%.
+This is an explicit drawn-night standard, not a widened historical grade.
+
+The original 200-seed baseline has one terrain obstruction; the same seed still fails
+final acceptance (62.07% visibility versus 66%). A separate 200-distinct-seed live cohort
+passes 200/200. Historical-time determinism starts at 335/336 with the authored isolated
+repeat passing 56/56. The supplemental hour suite starts at 335/336, but maximal's one
+isolated repeat is **54/56**, including a canopy difference at 30 pixels, maxΔ24.
+This is unresolved under LAWS §14. **Census and full determinism therefore remain red.**
+The new authored identity does not excuse those failures.
+
+Film records all seven offered-duration/adversarial cases, decodes and restores state.
+Effective cadence is 28.6–30.0fps on this machine, with late-frame warnings retained.
+Evidence: `shots/lanes/night-paper-final/`; epoch source and verification:
+`night-paper-identity/`, `night-paper-identity-check/`. All 24 final contact sheets were
+inspected. The stronger wash is pleasing at walking height but visibly repetitive overhead.
+The local review is `http://127.0.0.1:5174/shots/lanes/night-paper-final/review.html`.
+No push, preview deployment or production change is part of this iteration.
+
+
+## 2026-09-09 · release decision: carry the two reds
+
+Calvin explicitly accepts these faults for this release and authorises production after
+recording them. This supersedes the preceding candidate's release hold; it does not turn
+any failed assertion green or widen a gate.
+
+- **Known entry-predicate limitation:** seed `7o5h5f2g6q`, paired census 1/200 both before
+  and after. Landmark visibility 0.6206896551724138; obstruction by ground
+  0.3793103448275862; obstruction by crowns 0. The maximum foreground width is
+  0.21991288995 before and 0.23497312796686545 after, below the existing 0.33 limit (`tools/entrycensus.mjs:92`, unchanged from HEAD).
+  Terrain causes this pre-existing failure. Predicate, population selection and thresholds
+  are unchanged in this release lane. Independent fresh census: 0/200.
+- **Known open determinism fault, UNCLASSIFIED:** maximal fixture, check D,
+  `under-canopy`, t=3600, pose `{"position":[-189,1.857,52.5],"target":[-190.13,13.89,51.76],"fov":82}`, 2560×1600. Retained isolated-run mismatch:
+  30 pixels, bounds (440,869)–(793,915), maxΔ24, tolerance 0. The predecessor at t=780
+  was 104 pixels, maxΔ14, bounds (1287,1082)–(1471,1322): it cleared on isolated repeat,
+  whereas the current t=3600 failure did not clear in its isolated verification.
+  `shots/lanes/night-paper-final/determinism-failure/` retains both originals, diff,
+  1:1 crops and report. Also retain the isolated t=0 grove-walk 1-pixel/maxΔ1 result;
+  the verification log is not rewritten as a pass.
+
+Classification time box opened 18:53:15 UTC; stopped after the single controlled matrix
+completed at 19:15:23 UTC (22 minutes elapsed, under two hours). An initial attempt found
+no local server and produced no frames; its log is retained. CPU geometry/instance-array
+SHA-256 values, matrices and submission settings matched between two cold contexts.
+A full mark-buffer reupload changed no CPU bytes and no pixels. Reversing mesh renderOrder
+changed 2,691,171 pixels at maxΔ84, identically in both contexts; restoring it restored
+all original pixels. Neither intervention reproduced or explained the retained tiny fault.
+The cold pair in this diagnostic also matched: **that does not clear the recorded red**.
+The evidence cannot distinguish order dependence from uninitialised state, and does not
+rule out either. No speculative shader fix, draw-order change, tolerance change, or
+repeat-until-green was made. Diagnostic-only interventions died with their browser contexts.
+Evidence and executable probe: `shots/lanes/night-paper-release/classification/`.
+
+### Release candidate with paper stocks · 9 September
+
+`PAPER-STOCKS.md` records the later export request and its explicit expansion of producer
+scope. Build/types/key-leak and 252 unit tests pass. Product regression: 63/63; compiled
+viewer: 24/24; named-stock contract: 261/261. The additional independent timestamp-capture
+comparison stays red (4/5, combined print script 265/266); both the initial 3-pixel Sand
+and final 1-pixel Terracotta signatures remain in the record. No captured raster was
+replayed or substituted, and no assertion was relaxed. These further pixel-repeatability
+observations are disclosed alongside, not declared to share a proven cause with, the
+carried maximal-canopy red. The stock-contract checks do not claim to fix that open gate.
+
+The final compiled world matches `drawn-night-paper-v3` **26/26 at tolerance 0**, including
+all 24 adversarial rim frames and both sheets. Source contract: 160 files checked,
+139 unchanged, 21 explicitly authorised seams, zero unexpected changes. Frame capture,
+Film producer, CPU harvest, codec/schema/share, gardener, terrain, RNG and entry census
+remain unchanged. These are additional targeted release checks after the already-recorded
+full night acceptance, not a replacement for its carried failures.
+
+A new actual night entry `public/og.jpg` (1200×630) and updated OG/Twitter metadata replace
+the painterly preview. See `NIGHT-PAPER.md` for the launch captures and the judged Orbit
+recording: recommend revising the wash's spatial pattern; no wash/camera change is included.
+
+Short-link preflight: existing `/g/j9rrx7j8t6` resolved HTTP 200 on 9 September; its exact
+payload and SHA-256 are retained in `night-paper-release/existing-link-before.json` for
+post-deploy comparison. Upstash's current published policy archives free databases only
+after **at least 30 days without activity**, with advance warning and a restorable backup:
+https://upstash.com/docs/redis/help/faq . Paid plans avoid inactivity archival. This known
+activity is already within eight days of the 17 September launch; production mint/resolve
+will also be verified. No paid-plan change or new recurring job was made.
+
+If the database were archived, its endpoint would disappear: old `/g/` lookups and new
+short-ID writes would fail until a database was restored and wired back to the app. The
+backup is not an automatic live restore. Existing long `#g=` URLs need no database. New
+gardens and tending remain usable; failed short minting falls back to the self-contained
+long URL (`src/entry.ts`), preserving sharing. Short minting itself is not independent of
+Redis. Restoring into an empty database alone would not recover old `/g/` payloads.

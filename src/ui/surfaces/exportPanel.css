@@ -95,3 +95,10 @@
 .gd-export__status[data-tone='negative'] {
   color: var(--gd-text-negative);
 }
+
+/* A paper reveal against night, with no scale or depth motion. */
+.gd-export.gd-dialog { transform: none; transition-duration: var(--gd-dur-reveal); }
+.gd-export.gd-dialog::backdrop { transition-duration: var(--gd-dur-reveal); }
+@starting-style { .gd-export.gd-dialog[open] { opacity: 0; transform: none; } }
+
+.gd-export__stock { padding-bottom: var(--gd-space-5); }

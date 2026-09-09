@@ -10,13 +10,8 @@
  *   .gd-menu     the LIST inside it.
  *
  * ── THE MATERIAL IS THE GLASS ────────────────────────────────────────────────
- * Off-white at a tenth over a blur, a hairline of the same off-white, no cast shadow — the
- * glass family in `tokens.css`, which the bar, the panel and the toast all wear too. A menu
- * that floats out of the bar has to be made of what the bar is made of; the moment they are
- * two materials they start drifting apart at the corners.
- *
- * Legibility over a bright frame is paid for by `--gd-text-shadow` on the rows rather than
- * by thickening the fill (LOOK §3 guarantees the frame gets bright).
+ * The same paper stock, print ink and hairline as the bar. Text is separated from
+ * the world by opaque stock rather than blur or a shadow.
  *
  * ── THE MOVE ─────────────────────────────────────────────────────────────────
  * Fade plus a 4px slide toward the trigger, 175ms, decelerating. v1's timing, kept.
@@ -32,7 +27,7 @@
   border: var(--gd-hairline) solid var(--gd-glass-border);
   border-radius: var(--gd-radius-glass);
   background: var(--gd-glass);
-  backdrop-filter: blur(var(--gd-blur-glass));
+  backdrop-filter: none;
   box-shadow: var(--gd-shadow-glass);
   text-shadow: var(--gd-text-shadow-glass);
   visibility: hidden;

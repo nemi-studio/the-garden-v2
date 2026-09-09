@@ -1095,3 +1095,17 @@ or the world. Context to an endpoint is not a field, and the test of the differe
 whether the answer can be written in the eighteen leaves that already exist. Deixis that
 resolves into an existing field is reading a sentence. Deixis that needs a new field to land
 in is a place, and a place is what the line above governs.
+
+### Drawn-night amendment · 9 September 2026
+
+The user's “V3 — PAPER UI + NIGHT GARDEN” brief supersedes §8's dusk-at-entry and
+bright-pole exposure condition for the next identity. Entry stays t=0; the sky drifts
+within night over one hour. Time remains analytic, pinning remains exact, and the
+schema's sky register remains tendable. The original dusk curve, grade targets and
+capture times remain historical evidence, not the active aesthetic requirement.
+
+`NIGHT-PAPER.md` defines **drawn-night-1** before the look changes: strict black ceiling,
+readable entry exposure, local leaf/ground separation and muted saturation. Historical
+mid-tone, median and bright-pole spread are still reported unchanged. The replacement
+addresses a small printed light and flat colour masses; it does not waive determinism,
+entry obstruction, the palette clamp or the need to judge a moving picture by eye.

@@ -200,3 +200,13 @@ a new recorded training/corpus entry. The existing corpus and prompt are untouch
 Production still serves `index-DzUTm7Ya.js` / `index-CeMjGyQF.css`; the preview serves
 `index-3y-bf0hk.js` / `index-sQcdHBbc.css`. The custom domain was not moved. The unresolved
 strict pixel checks above still prevent a production release; this preview is for review.
+
+
+## Paper UI and night iteration · 2026-09-09
+
+The next local candidate is recorded in [NIGHT-PAPER.md](NIGHT-PAPER.md), including the
+new **drawn-night-1** standard, full acceptance results and unresolved census/determinism
+failures. Epoch **`drawn-night-paper-v3`** has explicit 0/3600-second metadata and an
+independent 26/26 identity check. The Vercel preview above still serves the preceding
+commit; this iteration has not been deployed. Review locally at
+`http://127.0.0.1:5174/shots/lanes/night-paper-final/review.html`.

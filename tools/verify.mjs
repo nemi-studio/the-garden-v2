@@ -106,6 +106,13 @@ async function main() {
   if (opts.look) console.log(`  look: ${opts.look}   ← NOT the shipped build`)
   const frames = d.warmupFrames ?? DEFAULTS.warmupFrames
   const [DUSK, NIGHT] = timesOf(manifest)
+  // Explicit supplemental endpoint; historical manifests are never rewritten.
+  if (args['night-time'] != null) {
+    const t = Number(args['night-time'])
+    if (!Number.isFinite(t) || t <= DUSK.t) throw new Error('Invalid --night-time')
+    NIGHT.t = t
+    console.log(`  explicit night endpoint: ${t}s (historical manifest preserved)`)
+  }
   const dir = await mkdtemp(join(tmpdir(), 'garden-verify-'))
 
   await ensureServer()

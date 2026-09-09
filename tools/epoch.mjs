@@ -109,7 +109,7 @@ export function epochPaths(e) {
   const sheet = (k) => (e.sheets?.[k] ? join(base, e.sheets[k]) : null)
   return {
     dusk: { dir: join(base, e.dirs.dusk), sheet: sheet('dusk'), t: 0 },
-    night: { dir: join(base, e.dirs.night), sheet: sheet('night'), t: T_SETTLE },
+    night: { dir: join(base, e.dirs.night), sheet: sheet('night'), t: e.times?.night ?? T_SETTLE },
   }
 }
 
@@ -337,6 +337,8 @@ async function judge(args) {
 async function declare(args) {
   const name = args.declare
   const lane = args.lane ?? '4'
+  const nightTime = Number(args['night-time'] ?? T_SETTLE)
+  if (!Number.isFinite(nightTime) || nightTime <= 0) throw new Error('Invalid --night-time')
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
     console.error('✗ an epoch name is a lowercase slug — it becomes a directory and a sentence.')
     process.exit(2)
@@ -426,6 +428,7 @@ async function declare(args) {
     supersedes: from.name,
     dirs: { dusk: 'rimsweep-dusk', night: 'rimsweep-night' },
     sheets: { dusk: 'rimsweep-dusk-sheet.png', night: 'rimsweep-night-sheet.png' },
+    times: { dusk: 0, night: nightTime },
     note: args.note ?? '',
     /** §17 rule 2: the diff against the epoch this supersedes. `false` means its frames were
      *  not on this disk to compare against — see the summary's per-frame `compared` flag. */

@@ -4,7 +4,7 @@ import { rngFor } from '../engine/rng'
 import { GRAND_CLEARING_R, GRAND_TREE_XZ, TREE_CELL, TREE_CELLS } from './config'
 import { STATURE_HEIGHT, STATURE_REF, type GardenSchema } from './schema'
 
-export interface EntranceTree { x: number; z: number; height: number; width: number; blossom: boolean }
+export interface EntranceTree { x: number; z: number; height: number; width: number; blossom: boolean; habit?: 'open' | 'pendant' }
 
 export function paintedEntrance(spawn: readonly number[], facing: number): EntranceTree[] {
   const c = Math.cos(facing), s = Math.sin(facing)
@@ -12,7 +12,8 @@ export function paintedEntrance(spawn: readonly number[], facing: number): Entra
   // sightline, and the taller crowns at a distance commensurate with their width.
   return [[-18, -32, 16, 5], [21, -32, 18, 5], [-32, -42, 20, 6], [-14, -30, 4.5, 3.8]]
     .map((v, id) => ({ x: spawn[0] + c * v[0] + s * v[1],
-      z: spawn[1] - s * v[0] + c * v[1], height: v[2], width: v[3], blossom: id === 3 }))
+      z: spawn[1] - s * v[0] + c * v[1], height: v[2], width: v[3], blossom: id === 3,
+      habit: id === 0 ? 'open' as const : id === 1 ? 'pendant' as const : undefined }))
 }
 
 export function paintedCandidate(seed: string, tx: number, tz: number, i: number,
@@ -24,7 +25,7 @@ export function paintedCandidate(seed: string, tx: number, tz: number, i: number
   const blossom = anchor?.blossom ?? kind() < 0.23, blossomU = kind()
   const height = anchor?.height ?? (blossom ? 4.5 + heightU * 1.8 : 11 + Math.pow(heightU, 0.7) * 10)
   return { x: anchor?.x ?? x, z: anchor?.z ?? z, height,
-    width: anchor?.width ?? height * (0.65 + crownU * 0.25), blossom, blossomU, anchor }
+    width: anchor?.width ?? height * (0.65 + crownU * 0.25), blossom, blossomU, anchor, habit: anchor?.habit }
 }
 
 export function paintedExists(schema: GardenSchema, tree: ReturnType<typeof paintedCandidate>,

@@ -1,45 +1,8 @@
-/**
- * THE LONG DUSK — time as a pure function.
- *
- * Every time-varying value in this world is `f(t)` where `t` is virtual elapsed seconds.
- * Not `f(path)`, not `f(frames rendered)`, not an accumulator that drifts. Set `t` to
- * 400 and the world is *exactly* what it would have been had you stood here for 400
- * seconds — reached by arriving, by scrubbing, or by a harness pinning it.
- *
- * That is what keeps LAWS §2's path independence true now that the world moves. A
- * conventional day/night cycle integrates state per frame and is therefore a history;
- * this one has no state to integrate. `Timeline` holds a scalar and derives everything.
- *
- * ── The shape of the drift ───────────────────────────────────────────────────
- * Entry is ALWAYS t = 0: dusk, the Phase 1 world. Over T_SETTLE the world drifts
- * MONOTONICALLY to deep night — sky drains and cools, stars gain population and
- * brightness, haze deepens, and the poles intensify as their surround darkens. It never
- * brightens. Reload is dusk again; the drift is something you spend presence on, not a
- * loop you can wait out.
- *
- * ── The easing, and what the walk found wrong with it ────────────────────────
- * Phase 2 eased with a bare `smoothstep` over the whole thirteen minutes, on the argument
- * that the drift should be imperceptible per minute and unmistakable over ten. It
- * succeeded at the front and failed at it: `smoothstep` has ZERO derivative at 0, so the
- * first minute moved the phase 1.8% and the first four minutes moved it 20%. The walk
- * reported 0–40% as a near-dead zone and 40–100% as right, which is exactly the shape of
- * `3x²−2x³` seen from inside.
- *
- * Phase 2.5 does TWO things, and the A/B is which of them was needed.
- *
- *   1. RE-ANCHOR ENTRY. `t = 0` maps to the state the old curve reached at about 27%, and
- *      the remaining 73% is spent over the same thirteen minutes. Nothing about the
- *      endpoints changes — entry is still a graded dusk and `t = T_SETTLE` is still the
- *      same deep night — but every minute of the arc now moves.
- *   2. RE-PACE IT. Equal steps of `phase` do NOT produce equal steps of measured change:
- *      the sky drains toward black, so 0.05 of phase moves the histogram further at the
- *      dark end than at the bright one. The shipped curve integrates a MEASURED
- *      sensitivity model so that the per-minute change, not the per-minute phase, is flat.
- *
- * `tools/easing.mjs` captures a pose at every simulated minute and reports what actually
- * moved. Legacy spread 6.0× between its quietest and loudest minute; re-anchoring alone
- * brought that to 4.0× by moving the dead zone from the front to the back; re-pacing
- * brought it to 1.4×. DECISIONS Phase 2.5 §4 has the tables.
+/** The drawn night: all changing values remain pure functions of virtual elapsed time.
+ * Entry is t=0 in the established night palette. Only a small sky drift remains over
+ * an hour; wind, petals and tending keep their original clocks. The historical dusk
+ * curve below stays available for comparison, not as a user-facing render mode.
+ * See NIGHT-PAPER.md for the replacement to LAWS §8's former dusk exposure contract.
  */
 
 import { Color } from 'three/webgpu'
@@ -56,7 +19,8 @@ import {
   SHADOW_RADIUS,
   MOTE_REVEAL_DUSK,
   MOTE_REVEAL_NIGHT,
-  T_SETTLE,
+  NIGHT_DRIFT_SECONDS,
+  NIGHT_SKY_END_GAIN,
 } from './config'
 import { LOOKDEV } from '../lookdev'
 
@@ -120,7 +84,7 @@ function perceptual(u: number): number {
  *                  per-MINUTE change is flat rather than the per-minute PHASE. SHIPPED;
  *                  DECISIONS Phase 2.5 §4 has the numbers that chose it.
  */
-function ease(u: number): number {
+export function historicalDuskPhase(u: number): number {
   const c = clamp01(u)
   switch (LOOKDEV.ease) {
     case 'legacy':
@@ -175,10 +139,13 @@ class Drift {
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 
+/** Continuous, monotone, bounded and independent of frame history. */
+export function nightDrift(t: number): number { return clamp01(t / NIGHT_DRIFT_SECONDS) }
+
 export class Timeline {
   /** Virtual elapsed seconds since entry. Never negative, never rewound by `advance`. */
   t = 0
-  /** The eased drift, 0 (dusk) → 1 (deep night). THE single scalar everything reads. */
+  /** Night drift progress, 0 at entry and 1 after one hour. */
   phase = 0
   /**
    * When true, `advance` is a no-op: t is PINNED.
@@ -221,16 +188,9 @@ export class Timeline {
    */
   readonly tNode = uniform(0)
 
-  /**
-   * THE TWO ENDPOINTS, from the schema's `mood.sky` register (Phase 3A).
-   *
-   * What the schema selects is a PAIR — four dusk hues and four night hues, authored
-   * together at matched luma. What it cannot select is a point on the arc between them:
-   * `T_SETTLE`, the monotone drift, "entry is always t = 0" and the measured perceptual
-   * pacing above are LAWS §8, and §8's pacing was chosen by `tools/easing.mjs` against a
-   * fitted sensitivity model rather than by taste. A register is a change of hue; the arc
-   * is the engine's.
-   */
+  /** Sky registers retain both authored endpoints for historical comparisons. Runtime
+   * uses the night endpoint at every time, then applies the small hour-long reduction.
+   * Tending still interpolates the selected register in linear colour. */
   private readonly dZenith: Drift
   private readonly dUpper: Drift
   private readonly dHorizon: Drift
@@ -322,17 +282,19 @@ export class Timeline {
   }
 
   private recompute(): void {
-    const p = ease(this.t / T_SETTLE)
-    this.phase = p
+    const p = 1 // Full night illumination and population, from the first frame.
+    const drift = nightDrift(this.t)
+    const skyGain = lerp(1, NIGHT_SKY_END_GAIN, drift)
+    this.phase = drift
     this.tNode.value = this.t
 
     // WHICH SKY, on the global ramp. Zero unless a revision is in flight, and exactly zero
     // — so every sky this world has ever drifted through is the sky it drifts through now.
     const g = tendGlobal()
-    this.skyZenith.value.copy(this.dZenith.at(p, g))
-    this.skyUpper.value.copy(this.dUpper.at(p, g))
-    this.skyHorizon.value.copy(this.dHorizon.at(p, g))
-    this.skyNadir.value.copy(this.dNadir.at(p, g))
+    this.skyZenith.value.copy(this.dZenith.at(p, g)).multiplyScalar(skyGain)
+    this.skyUpper.value.copy(this.dUpper.at(p, g)).multiplyScalar(skyGain)
+    this.skyHorizon.value.copy(this.dHorizon.at(p, g)).multiplyScalar(skyGain)
+    this.skyNadir.value.copy(this.dNadir.at(p, g)).multiplyScalar(skyGain)
     this.hazeDelta.value = lerp(this.hazeFrom, this.hazeTo, g) - this.hazeConst
 
     this.hazeScale.value = lerp(1, NIGHT.hazeScale, p)

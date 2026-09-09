@@ -5,16 +5,8 @@
  * the bottom of the window, on the part of the grade with the least to say — it never covers
  * the world and it never takes the middle.
  *
- * ── IT IS A PANE, NOT A CARD ─────────────────────────────────────────────────
- * Off-white at a tenth, over a blur, with a hairline of the same off-white and no cast
- * shadow — the glass family in `tokens.css`, which the panel, the menu and the toast all
- * wear too. A shadow would say the chrome is a solid object floating above the picture; the
- * point of the pane is that it is in the same air, lit by the garden behind it.
- *
- * What a translucent fill costs is legibility over a bright pole, and the frame is
- * *designed* to get bright (LOOK §3). That is paid for explicitly rather than by thickening
- * the fill: every line of text in here carries `--gd-text-shadow`, which is the legibility
- * contract the token file wrote for exactly this situation.
+ * Paper stock and ink hairlines come from the shared chrome tokens. No blur or
+ * cast shadow; the same material serves the panel, menu, welcome and toast.
  *
  * ── FOUR STATES, AND THE ONE THAT MATTERS IS `considering` ───────────────────
  * The world holds its breath for about seven real seconds (measured), so this line has to be
@@ -56,7 +48,7 @@
   border: var(--gd-hairline) solid var(--gd-glass-border);
   border-radius: var(--gd-bar-radius);
   background: var(--gd-glass);
-  backdrop-filter: blur(var(--gd-blur-glass));
+  backdrop-filter: none;
   box-shadow: var(--gd-shadow-glass);
   color: var(--gd-text-on-glass);
   text-shadow: var(--gd-text-shadow-glass);

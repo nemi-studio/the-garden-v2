@@ -6,7 +6,7 @@
   padding: var(--gd-space-5);
   overflow: auto;
   background: var(--gd-surface-paper);
-  box-shadow: var(--gd-shadow-float);
+  border: var(--gd-hairline) solid var(--gd-glass-border);
 }
 .gd-artwork__well:focus-visible { outline: none; box-shadow: var(--gd-shadow-focus); }
 .gd-artwork__image { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
@@ -17,3 +17,7 @@
 .gd-artwork__note { margin: var(--gd-space-1) 0 0; font-size: var(--gd-text-sm); color: var(--gd-text-on-glass-quiet); }
 .gd-artwork__actions { display: flex; gap: var(--gd-space-2); }
 .gd-artwork__actions[hidden] { display: none; }
+
+/* The stock arrives with the dialog; decoded marks settle onto it afterwards. */
+.gd-artwork__image { animation: gd-print-reveal var(--gd-dur-reveal) var(--gd-ease) both; }
+@keyframes gd-print-reveal { from { opacity: 0; } to { opacity: 1; } }

@@ -33,8 +33,9 @@ try {
     window.__viewerUrls = new Set()
     URL.createObjectURL = blob => { const url = create(blob); window.__viewerUrls.add(url); return url }
     URL.revokeObjectURL = url => { window.__viewerUrls.delete(url); revoke(url) }
-    document.querySelector('.gd-welcome')?.close()
+
   })
+  await page.locator('.gd-welcome[open]').getByRole('button', { name: 'Go in', exact: true }).click()
   const open = async () => {
     await page.locator('.gd-bar__leaf').click()
     await page.getByRole('menuitem', { name: 'Export', exact: true }).click()
@@ -54,9 +55,21 @@ try {
   const plate = await shown()
   check('opening shows actual SVG artwork before any download', plate.type.includes('svg') && plate.bytes > 1000 && downloads.length === 0)
   await page.screenshot({ path: guardWrite(join(out, 'plate-viewer.png'), { tool }) })
+  const stockChoice = page.getByRole('combobox', { name: 'Paper stock', exact: true })
+  check('one stock selector defaults to Cream', await stockChoice.count() === 1 && (await stockChoice.innerText()).includes('Cream'))
+  for (const name of ['Sand', 'Terracotta', 'Deep blue', 'Ink', 'Cream']) {
+    await stockChoice.click()
+    await page.getByRole('option', { name, exact: true }).click()
+    await ready()
+    const metadata = await page.locator('.gd-artwork img').evaluate(async img => (await (await fetch(img.src)).text()))
+    check(`${name} selection redraws the visible Plate`, metadata.includes(`Stock: ${name};`) && (await page.locator('.gd-artwork__note').innerText()).includes(`${name} edition.`))
+  }
+  await stockChoice.click(); await page.getByRole('option', { name: 'Deep blue', exact: true }).click(); await ready()
+
   const sections = page.locator('.gd-export__section')
   await page.getByRole('navigation', { name: 'Drawings from this garden' }).getByRole('button', { name: 'Still', exact: true }).click(); await ready()
   const still = await shown()
+  check('Still inherits the shared Deep blue stock', await page.locator('.gd-artwork__note').innerText().then(t => t.includes('Deep blue edition.')))
   check('Still is shown without downloading', still.type.includes('png') && still.width > 1000 && downloads.length === 0)
   check('navigation identifies the artwork being viewed', await page.getByRole('navigation', { name: 'Drawings from this garden' }).getByRole('button', { name: 'Still', exact: true }).getAttribute('aria-pressed') === 'true')
   await page.locator('.gd-artwork').getByRole('button', { name: 'Look closer' }).click()
@@ -68,6 +81,7 @@ try {
   check('download contains exactly the bytes being viewed', createHash('sha256').update(await readFile(png)).digest('hex') === still.hash)
   await sections.nth(2).getByRole('button', { name: 'View', exact: true }).click(); await ready()
   const field = await shown()
+  check('Field inherits the shared Deep blue stock without a separate ink control', await page.locator('.gd-artwork__note').innerText().then(t => t.includes('Deep blue edition.')) && await page.getByRole('combobox', { name: 'Ink', exact: true }).count() === 0)
   check('Field is the actual SVG producer output', field.type.includes('svg') && field.bytes > 1_000_000 && field.hash !== plate.hash)
   check('switching artwork resets zoom', await page.locator('.gd-artwork__well').getAttribute('data-zoom') === 'false')
   await page.screenshot({ path: guardWrite(join(out, 'field-viewer.png'), { tool }) })
@@ -94,6 +108,7 @@ try {
   check('a completed producer cannot repopulate a closed viewer', await page.evaluate(() => !document.querySelector('.gd-artwork img') && window.__viewerUrls.size === 0))
   await open(); await ready()
   check('reopening starts with a new Plate', (await shown()).type.includes('svg'))
+  check('closing and reopening retains this edition stock', (await stockChoice.innerText()).includes('Deep blue') && (await page.locator('.gd-artwork__note').innerText()).includes('Deep blue edition.'))
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ path: guardWrite(join(out, 'mobile-viewer.png'), { tool }) })
   check('mobile viewer fits without horizontal overflow', await page.locator('.gd-export').evaluate(el => el.getBoundingClientRect().width <= innerWidth && el.scrollWidth <= el.clientWidth))

@@ -21,11 +21,11 @@ import { select } from '../components/select.ts'
 import { icon, type IconName } from '../icons.ts'
 import { artwork, type Edition, type PrintKind } from '../components/artwork.ts'
 import { download } from '../../export/print.ts'
+import { STOCKS, DEFAULT_STOCK, type StockId } from '../../export/stocks.ts'
 import './exportPanel.css'
 import {
   CONTOURS,
   DURATIONS,
-  INKS,
   PITCHES,
   RADII,
   SCALES,
@@ -34,7 +34,6 @@ import {
   TEXTURES,
   VIEWS,
   type Contour,
-  type FieldInk,
   type FieldOptions,
   type FilmOptions,
   type Pitch,
@@ -179,6 +178,24 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
       return inflight
     },
   }
+  const stock = select<StockId>({
+    label: 'Paper stock', options: STOCKS, value: DEFAULT_STOCK,
+    caption: 'One edition, across Still, Plate and Field.',
+    onChange: () => {
+      const kind = art.el.querySelector<HTMLElement>('.gd-artwork__well')?.dataset.kind ?? 'plate'
+      const current = kind === 'still' ? still : kind === 'field' ? field : plate
+      for (const section of [still, plate, field]) section.clear()
+      if (kind === 'film') return
+      const ticket = ++generation
+      art.clear()
+      void (inflight ?? Promise.resolve()).then(() => {
+        if (session.active(ticket)) void current.view()
+      })
+    },
+  })
+  stock.el.classList.add('gd-export__stock')
+  // Same renderer lock as the makers: no stock can change underneath an active print.
+  stock.el.querySelector<HTMLButtonElement>('[role="combobox"]')!.dataset.exportAction = 'stock'
   /* ── STILL ─────────────────────────────────────────────────────────────── */
 
   const stillScale = select({ label: 'Resolution', options: SCALES, value: '2' })
@@ -192,6 +209,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     { text: 'Download', icon: 'download' },
     [stillScale.el, wrap(stillGrain.el), wrap(stillStamp.el)],
     () => ({
+        stock: stock.value ?? DEFAULT_STOCK,
         scale: Number(stillScale.value ?? '2'),
         grain: stillGrain.control.checked,
         timestamp: stillStamp.control.checked,
@@ -211,6 +229,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     { text: 'Download', icon: 'zap' },
     [plateSubject.el, plateView.el, plateContour.el, wrap(plateStamp.el)],
     () => ({
+        stock: stock.value ?? DEFAULT_STOCK,
         subject: plateSubject.value ?? 'grand',
         view: plateView.value ?? 'three-quarter',
         contour: plateContour.value ?? 'outline',
@@ -221,7 +240,6 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   /* ── FIELD ─────────────────────────────────────────────────────────────── */
 
   const fieldPitch = select<Pitch>({ label: 'Pitch', options: PITCHES, value: 'fine' })
-  const fieldInk = select<FieldInk>({ label: 'Ink', options: INKS, value: 'cobalt' })
   const fieldTexture = select<Texture>({ label: 'Texture', options: TEXTURES, value: 'weave' })
   const fieldStamp = checkbox({ label: 'Timestamp', checked: false })
 
@@ -229,10 +247,10 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     'Field',
     'grid-dots',
     { text: 'Download', icon: 'zap' },
-    [fieldPitch.el, fieldInk.el, fieldTexture.el, wrap(fieldStamp.el)],
+    [fieldPitch.el, fieldTexture.el, wrap(fieldStamp.el)],
     () => ({
         pitch: fieldPitch.value ?? 'fine',
-        ink: fieldInk.value ?? 'cobalt',
+        stock: stock.value ?? DEFAULT_STOCK,
         texture: fieldTexture.value ?? 'weave',
         timestamp: fieldStamp.control.checked,
       }), options.field, session,
@@ -293,7 +311,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     title: 'Export',
     subtitle: 'A little of this garden, to keep.',
     register: 'instrument',
-    body: [choices, art.el, ...sections.map(section => section.el)],
+    body: [choices, stock.el, art.el, ...sections.map(section => section.el)],
     // The world stays visible and keeps moving. Same decision the welcome makes, for the
     // same reason: the thing you are exporting is behind this panel, and covering it up to
     // ask about it would be asking about something you cannot see.

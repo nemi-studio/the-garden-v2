@@ -1,4 +1,5 @@
 /** A print as an object to look at. The bytes come from the existing producers. */
+import { stockFor } from '../../export/stocks'
 import { button } from './button'
 import { download, type Print } from '../../export/print'
 import './artwork.css'
@@ -103,7 +104,7 @@ export function artwork(onDownload?: (kind: PrintKind) => void) {
         well.append(media)
         well.dataset.kind = kind
         title.textContent = words[kind]
-        note.textContent = edition.note ?? 'Yours to look at, and to keep.'
+        note.textContent = [edition.print.stock ? `${stockFor(edition.print.stock).text} edition.` : '', edition.note ?? 'Yours to look at, and to keep.'].filter(Boolean).join(' ')
         actions.hidden = false
         zoom.hidden = kind === 'film'
       } catch (error) {

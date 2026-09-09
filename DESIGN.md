@@ -524,3 +524,12 @@ import { button, input, select, toast } from './ui/index.ts'
 One import brings the typefaces, the tokens and the base scope with it. Put `.gd-root` on the
 container that holds your interface — components work outside it, but prose inside a panel
 needs somewhere to inherit from.
+
+### Paper chrome · 9 September 2026
+
+The user now asks for paper laid on the drawn night. This supersedes the glass material
+above. `src/ui/tokens.css` replaces the frost ramp with near-white stock and PLOTTER's
+ink hue. Existing chrome aliases remain shared by bar, menu, panel, welcome and toast;
+no surface chooses its own colour. Blur, luminous edges and cast shadows are removed.
+Focus remains a crisp ink ring. Export uses a 720ms paper/mark reveal, with reduced-motion
+preferences honoured. See `NIGHT-PAPER.md` for the night world's separate exposure standard.

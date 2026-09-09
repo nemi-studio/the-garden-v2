@@ -7,10 +7,12 @@
  * a value the panel can offer is a value some printer has a branch for **because it does not
  * compile otherwise**.
  *
- * This module imports nothing, deliberately. It sits under both `src/export/**` (which
+ * This module imports only a stock type, deliberately. It sits under both `src/export/**` (which
  * reaches the engine) and `src/ui/**` (which must never), so it has to be reachable from the
  * design system without dragging a renderer in behind it.
  */
+
+import type { StockId } from './stocks.ts'
 
 /** One offer in a dropdown: what it is called, and what it means. */
 export interface Choice<T extends string> {
@@ -29,6 +31,8 @@ export interface Choice<T extends string> {
  */
 export interface Stamped {
   readonly timestamp: boolean
+  /** One named edition across Still, Plate and Field. Omitted means Cream. */
+  readonly stock?: StockId
 }
 
 export interface StillOptions extends Stamped {
@@ -48,12 +52,10 @@ export const SCALES: readonly Choice<string>[] = [
 /* ── FIELD ─────────────────────────────────────────────────────────────────── */
 
 export type Pitch = 'fine' | 'medium' | 'coarse'
-export type FieldInk = 'cobalt' | 'dusk' | 'night' | 'mono'
 export type Texture = 'weave' | 'even' | 'scatter'
 
 export interface FieldOptions extends Stamped {
   readonly pitch: Pitch
-  readonly ink: FieldInk
   readonly texture: Texture
 }
 
@@ -61,13 +63,6 @@ export const PITCHES: readonly Choice<Pitch>[] = [
   { value: 'fine', text: 'Fine' },
   { value: 'medium', text: 'Medium' },
   { value: 'coarse', text: 'Coarse' },
-]
-
-export const INKS: readonly Choice<FieldInk>[] = [
-  { value: 'cobalt', text: 'Cobalt' },
-  { value: 'dusk', text: 'Dusk' },
-  { value: 'night', text: 'Night' },
-  { value: 'mono', text: 'Mono' },
 ]
 
 export const TEXTURES: readonly Choice<Texture>[] = [

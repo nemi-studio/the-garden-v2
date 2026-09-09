@@ -82,19 +82,14 @@
 /* The popover matches the trigger's width rather than its own content, because a list that
    is narrower than the box it came out of looks like a different control.
 
-   AND IT IS THE ONE GLASS SURFACE THAT IS NOT GLASS. The bar is legible at a tenth because
-   it sits low over grass; a dropdown opens wherever its control happens to be and may land
-   squarely over the light pole, and off-white writing on off-white glass over a bright
-   backdrop is not writing. So a list wears the dark veil under a heavier blur, inside the
-   same frost hairline. It is a deliberate divergence and it is the only one — see
-   `--gd-ink-veil`. */
+   A list uses the opaque step of the same paper ramp, inside the shared ink hairline. */
 .gd-select__list {
   width: 100%;
   min-width: 100%;
   /* Nothing inside may be wider than the box. See `.gd-select__list .gd-menu` below. */
   overflow: hidden;
   background: var(--gd-glass-dense);
-  backdrop-filter: blur(var(--gd-blur-glass-strong));
+  backdrop-filter: none;
 }
 
 /* THE ROWS TAKE THEIR WIDTH FROM THE TRIGGER, NOT FROM THE MENU'S MINIMUM.

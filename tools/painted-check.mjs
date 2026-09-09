@@ -71,7 +71,7 @@ try {
   const before = await page.evaluate(() => window.__garden.info())
   const printCases = [
     ['still', { scale: 2, grain: true, timestamp: false }, 'still.png'],
-    ['field', { pitch: 'fine', ink: 'cobalt', texture: 'weave', timestamp: false }, 'field.svg'],
+    ['field', { pitch: 'fine', stock: 'cream', texture: 'weave', timestamp: false }, 'field.svg'],
     ['plate', { subject: 'grand', view: 'three-quarter', contour: 'outline', timestamp: false }, 'grand.svg'],
     ['plate', { subject: 'grove', view: 'front', contour: 'construction', timestamp: false }, 'grove.svg'],
     ['plate', { subject: 'bloom', view: 'three-quarter', contour: 'hatched', timestamp: false }, 'bloom.svg'],

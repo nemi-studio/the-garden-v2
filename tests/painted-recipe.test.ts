@@ -5,6 +5,19 @@ import { paintedTree, paintedEnvelope, PAINTED_LIMB_SLOTS, PAINTED_LOBE_SLOTS } 
 const spec = { x: -11, z: 23, height: 18, width: 16, seed: 'painted-recipe-test' }
 const ground = (x: number, z: number) => Math.sin(x * 0.08) + Math.cos(z * 0.1)
 
+test('entrance habits vary crowns and print coverage without rerolling the wood or lobe phases', () => {
+  const open = paintedTree({ ...spec, habit: 'open' }, ground)
+  const pendant = paintedTree({ ...spec, habit: 'pendant' }, ground)
+  assert.deepEqual(open.limbs, pendant.limbs)
+  assert.deepEqual(open.lobes.map(l => l.phase), pendant.lobes.map(l => l.phase))
+  assert.ok(open.lobes.some((l, i) => l.r > pendant.lobes[i].r && l.h < pendant.lobes[i].h))
+  for (const a of [open, pendant]) {
+    assert.ok(a.lobes.some(l => l.h > l.r))
+    assert.ok(a.lobes.some(l => l.r > l.h))
+  }
+  assert.ok(open.lobes.every((l, i) => l.printScale! < pendant.lobes[i].printScale!))
+})
+
 test('painted tree identity is independent of build order and blossom colour', () => {
   const first = paintedTree(spec, ground)
   for (let i = 0; i < 20; i++) paintedTree({ ...spec, seed: `other-${i}` }, ground)

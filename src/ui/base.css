@@ -124,7 +124,9 @@
    the preference is one rule here rather than a media query in seven files. */
 @media (prefers-reduced-motion: reduce) {
   [class^='gd-'],
-  [class*=' gd-'] {
+  [class*=' gd-'],
+  [class^='gd-']::backdrop,
+  [class*=' gd-']::backdrop {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;

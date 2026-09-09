@@ -1,3 +1,5 @@
+import type { StockId } from './stocks.ts'
+
 /**
  * WHAT A PRINT IS, AND HOW IT LEAVES.
  *
@@ -17,6 +19,8 @@ export interface Print {
   readonly blob: Blob
   readonly filename: string
   readonly scale: number
+  /** The named edition, present on Still / Plate / Field, absent on Film. */
+  readonly stock?: StockId
   /** What a PLATE drew, when it was one. Absent on the raster prints, which have no elements
    *  to count and no grain to declare. See `plate.ts`'s `BUDGET.dabs`. */
   readonly plate?: {

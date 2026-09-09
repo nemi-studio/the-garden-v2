@@ -47,12 +47,12 @@ export class Atmosphere {
    * The sky drains from dusk to deep night as a pure function of t (world/time.ts). The
    * expression never changed; only what feeds it.
    */
-  skyColor(dir: TSL): TSL {
+  skyColor(dir: TSL, includePole = true): TSL {
     const t = this.timeline
     if (DRAWN_GARDEN) {
       const substrate: TSL = luminance(t.skyHorizon).mul(10).clamp(0.22, 1)
       const wash: TSL = mix(t.skyUpper, t.skyHorizon, 0.20).mul(1.7).add(color(DRAWN_PAPER).mul(0.18).mul(substrate))
-      return wash.add(this.poles.glow(dir, t.poleScale))
+      return includePole ? wash.add(this.poles.glow(dir, t.poleScale)) : wash
     }
     const y = dir.y
     const toUpper = smoothstep(0.0, 0.34, y)
@@ -188,6 +188,8 @@ export class Atmosphere {
 
   /** The haze colour at a world position: the sky, looked at along that very ray. */
   hazeColor(worldPos: TSL): TSL {
-    return this.skyColor(vec3(worldPos.sub(cameraPosition)).normalize())
+    // A printed light is occluded by the drawn ground. It must not be stamped a
+    // second time onto foreground paper through the old luminous haze target.
+    return this.skyColor(vec3(worldPos.sub(cameraPosition)).normalize(), !DRAWN_GARDEN)
   }
 }

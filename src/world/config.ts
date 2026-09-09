@@ -248,7 +248,11 @@ export const ENTRY_FACING = -0.288498
  * this is epoch work (LAWS §17) and why the endpoint is imported rather than transcribed
  * everywhere it is read — see `WALK_T` in `src/export/film.ts`, which had it as a literal.
  */
-export const T_SETTLE = 480
+export const T_SETTLE = 480 // Historical dusk duration; retained for existing export paths.
+
+/** Drawn night: one small, monotone sky drift. No virtual-time offset at entry. */
+export const NIGHT_DRIFT_SECONDS = 3600
+export const NIGHT_SKY_END_GAIN = 0.84
 
 // ── Atmosphere ────────────────────────────────────────────────────────────────
 

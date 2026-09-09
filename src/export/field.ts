@@ -37,7 +37,7 @@
 
 import type { Engine } from '../engine'
 import { grabFrame } from './frame.ts'
-import { fieldStock } from './inks.ts'
+import { stockFor, stockMetadata } from './stocks.ts'
 import type { FieldOptions, Pitch } from './options.ts'
 import { filenameFor, readyForPrint, type Provenance } from './sheet.ts'
 import { stampFor, stampSvg } from './stamp.ts'
@@ -198,7 +198,7 @@ export async function field(
   frame.image.close()
   const data = cellCtx.getImageData(0, 0, cols, rows).data
 
-  const stock = fieldStock(options.ink)
+  const stock = stockFor(options.stock)
   const stamp = stampFor(printW, provenance, new Date(), options.timestamp)
 
   const seed = seedNumber(provenance.seed)
@@ -252,16 +252,18 @@ export async function field(
   const markup =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${printW}" height="${height}"` +
     ` viewBox="0 0 ${printW} ${height}">\n` +
+    `  <metadata>${stockMetadata(stock)}</metadata>\n` +
     `  <defs><clipPath id="frame"><rect width="${printW}" height="${printH}"/></clipPath></defs>\n` +
     `  <rect width="${printW}" height="${printH}" fill="${stock.paper}"/>\n` +
     `  <g clip-path="url(#frame)" fill="${stock.ink}">\n    ${dots.join('\n    ')}\n  </g>\n` +
-    `  ${stampSvg(stamp, 0, printH, printW)}\n` +
+    `  ${stampSvg(stamp, 0, printH, printW, stock)}\n` +
     `</svg>\n`
 
   return {
     blob: toSvg(markup),
-    filename: filenameFor(provenance, `field-${options.pitch}-${options.ink}`, 'svg'),
+    filename: filenameFor(provenance, `field-${options.pitch}-${stock.value}`, 'svg'),
     scale: 1,
+    stock: stock.value,
   }
 }
 

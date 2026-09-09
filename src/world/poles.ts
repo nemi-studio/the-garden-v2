@@ -25,7 +25,7 @@ import {
   SHADOW_NORMAL_BIAS,
 } from './config'
 import { LOOKDEV } from '../lookdev'
-import { clamp, color, exp, smoothstep, uniform } from 'three/tsl'
+import { clamp, color, exp, float, fwidth, smoothstep, uniform } from 'three/tsl'
 import { PALETTE, colorOf } from './palette'
 import { world, type ResolvedPole } from './garden'
 import { POLE_COLOURS, POLE_PLACEMENT } from './schema'
@@ -261,8 +261,15 @@ class Pole {
     const coreC: TSL = (color(this.kCore) as TSL).add(this.dCore as TSL)
     const haloC: TSL = (color(this.kHalo) as TSL).add(this.dHalo as TSL)
     if (DRAWN_GARDEN) {
-      const printed: TSL = smoothstep(0.68, 0.72, core)
-      return haloC.mul(1.12).add(coreC.mul(0.055)).mul(printed).mul(scale).mul(this.gain)
+      // A cut paper shape, not a smooth oval or a shaded sphere. Texture lives in
+      // the pole's own coordinates so it stays attached while the witness walks.
+      const radius: TSL = eh.mul(eh).add(ev.mul(ev)).sqrt()
+      const rim: TSL = eh.mul(13).add(ev.mul(3)).sin().mul(0.015)
+        .add(ev.mul(19).sub(eh.mul(4)).sin().mul(0.010)).add(0.55)
+      const printed: TSL = float(1).sub(smoothstep(rim, rim.add(fwidth(radius)), radius)).mul(ahead)
+      const tooth: TSL = eh.mul(163).sin().mul(ev.mul(147).sin())
+        .greaterThan(0.73).select(float(0.78), float(1))
+      return haloC.mul(1.12).add(coreC.mul(0.055)).mul(tooth).mul(printed).mul(scale).mul(this.gain)
     }
     return coreC
       .mul(core.mul(s.coreGain))

@@ -27,14 +27,11 @@
  * generated from a ◆ anchor's hue. They are the ones to overwrite from Figma first.
  *
  * ── ONE THEME ────────────────────────────────────────────────────────────────
- * Dark only. The garden is a night garden and `index.html` already declares
- * `color-scheme: dark`; a light theme that nothing renders would be two palettes to keep
- * honest and one of them unverifiable. Adding one later is a second SEMANTICS block under
- * a `[data-theme='light']` selector — the primitives do not move. See DESIGN.md.
+ * One paper theme, laid over a drawn night. The world keeps its own palette.
  */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* ═══ PRIMITIVES ═══════════════════════════════════════════════════════════
      Nothing outside this file may reference these. */
@@ -89,45 +86,17 @@
   --gd-clay-wash:  rgba(183, 138, 122, 0.12); /* ○ from clay-400 */
   --gd-clay-glow:  rgba(183, 138, 122, 0.34); /* ○ from clay-400 */
   --gd-sage-wash:  rgba(147, 184, 158, 0.12); /* ○ from sage-400 */
-  /* ── frost · the glass ramp ──────────────────────────────────────────────
-     THE IN-WORLD CHROME IS OFF-WHITE AT LOW OPACITY, NOT DARK.
-     Calvin's in-situ art direction, 2026-08-11, and it supersedes the mockup-faithful dark
-     treatment: chrome laid over a night garden should be a pane you can see the garden
-     through, lit by the garden, rather than a dark card sitting on top of it.
-
-     Every step is `--gd-ink-50` — the same off-white the text is — at a stated alpha, so
-     the fill, the hairline, the text and the icons are ONE colour at four distances. That
-     is what makes the treatment read as glass rather than as a grey: a pane and the writing
-     on it are the same material seen at different thicknesses.
-
-     Alpha cannot be expressed by referencing an opaque token, so these repeat the hue by
-     hand, exactly as the washes above do. Keep them in step with `--gd-ink-50`. */
-  --gd-frost-10: rgba(223, 231, 239, 0.1);  /* ○ the pane */
-  --gd-frost-16: rgba(223, 231, 239, 0.16); /* ○ the pane, touched */
-  --gd-frost-22: rgba(223, 231, 239, 0.22); /* ○ the edge of the pane */
-  --gd-frost-38: rgba(223, 231, 239, 0.38); /* ○ the edge, engaged */
-  --gd-frost-44: rgba(223, 231, 239, 0.44); /* ○ writing, previewed */
-  --gd-frost-64: rgba(223, 231, 239, 0.64); /* ○ writing, quiet */
-  --gd-frost-92: rgba(223, 231, 239, 0.92); /* ○ writing */
-
-  /* THE PANE, MADE OPAQUE ENOUGH TO READ A LIST ON.
-     The glass is off-white, and off-white writing on it is legible only while the world
-     behind it is dark. That is true of the bar, which sits low over grass; it is NOT true
-     of a dropdown, which opens wherever the control happens to be and may land over the
-     light pole. So a list gets a dark veil instead — the void the world opens into, at
-     high alpha, under the same blur and inside the same frost hairline.
-
-     Legibility beats glass. Calvin, 2026-08-11. */
-  --gd-ink-veil: rgba(10, 13, 20, 0.88); /* ○ from ink-900 */
-
-  --gd-scrim:      rgba(5, 8, 15, 0.72);      /* ○ from ink-1000 */
-  /* The scrim for a dialog that must NOT take the world away — light enough that the
-     garden keeps moving behind it, dark enough that a panel over a bright pole still
-     reads. See the `clear` scrim in panel.css. */
-  --gd-scrim-clear: rgba(5, 8, 15, 0.3);      /* ○ from ink-1000 */
-  --gd-shade:      rgba(0, 0, 0, 0.45);       /* ○ cast shadow */
-  --gd-sheen:      rgba(223, 231, 239, 0.05); /* ○ from ink-50 — top inner edge */
-  --gd-paper-50: #f7f5ef; /* The drawing machine's paper, matching PLOTTER.paper. */
+  /* Paper stock and print ink match PLOTTER; the ramp replaces the old frost. */
+  --gd-paper-50: #f7f5ef;
+  --gd-paper-100: #eeece5;
+  --gd-paper-200: #e5e3db;
+  --gd-paper-veil: rgba(247, 245, 239, 0.97);
+  --gd-print-ink: #1b2430;
+  --gd-print-secondary: #626760;
+  --gd-print-faint: #70746e;
+  --gd-print-hairline: rgba(27, 36, 48, 0.42);
+  --gd-scrim: rgba(5, 8, 15, 0.48);
+  --gd-scrim-clear: rgba(5, 8, 15, 0.18);
 
   /* ── type primitives ─────────────────────────────────────────────────────
      Two families and no third. Mono is the instrument voice — HUD, numbers, captions,
@@ -244,95 +213,70 @@
   --gd-z-modal:   1000;
   --gd-z-toast:   1100;
 
-  --gd-blur-glass: 16px;
-  /* For the one surface that must be readable over anything — see `--gd-ink-veil`. */
-  --gd-blur-glass-strong: 28px;
+  --gd-blur-glass: 0px;
+  /* Compatibility primitives; no component applies backdrop blur. */
+  --gd-blur-glass-strong: 0px;
+
+  --gd-dur-reveal: 720ms;
 
   /* ═══ SEMANTICS ════════════════════════════════════════════════════════════
      What components consume. Every one of these is a var(), never a literal. */
 
   /* surfaces */
-  --gd-surface-ground:  var(--gd-ink-900);
+  --gd-surface-ground: var(--gd-paper-50);
   --gd-surface-paper: var(--gd-paper-50);
-  --gd-surface-sunken:  var(--gd-ink-850);
-  --gd-surface:         var(--gd-ink-800);
-  --gd-surface-raised:  var(--gd-ink-700);
-  --gd-surface-hover:   var(--gd-ink-600);
+  --gd-surface-sunken: var(--gd-paper-100);
+  --gd-surface: var(--gd-paper-50);
+  --gd-surface-raised: var(--gd-paper-50);
+  --gd-surface-hover: var(--gd-paper-200);
   --gd-surface-accent:  var(--gd-azure-wash);
   --gd-surface-scrim:   var(--gd-scrim);
   --gd-surface-scrim-clear: var(--gd-scrim-clear);
 
   /* text tiers */
-  --gd-text-primary:   var(--gd-ink-50);
-  --gd-text-secondary: var(--gd-ink-100);
-  --gd-text-muted:     var(--gd-ink-200);
-  --gd-text-faint:     var(--gd-ink-300);
-  --gd-text-accent:    var(--gd-azure-500);
-  --gd-text-on-accent: var(--gd-ink-900);
-  --gd-text-positive:  var(--gd-sage-400);
-  --gd-text-negative:  var(--gd-clay-400);
+  --gd-text-primary: var(--gd-print-ink);
+  --gd-text-secondary: var(--gd-print-secondary);
+  --gd-text-muted: var(--gd-print-secondary);
+  --gd-text-faint: var(--gd-print-faint);
+  --gd-text-accent: var(--gd-ink-350);
+  --gd-text-on-accent: var(--gd-paper-50);
+  --gd-text-positive: var(--gd-sage-600);
+  --gd-text-negative: var(--gd-clay-600);
 
   /* borders */
-  --gd-border:        var(--gd-ink-500);
-  --gd-border-hover:  var(--gd-ink-450);
-  --gd-border-accent: var(--gd-ink-350);
+  --gd-border: var(--gd-print-hairline);
+  --gd-border-hover: var(--gd-print-ink);
+  --gd-border-accent: var(--gd-print-ink);
 
   /* accent */
-  --gd-accent:        var(--gd-azure-500);
-  --gd-accent-hover:  var(--gd-azure-400);
+  --gd-accent: var(--gd-print-ink);
+  --gd-accent-hover: var(--gd-ink-350);
   --gd-accent-active: var(--gd-azure-700);
   --gd-accent-wash:   var(--gd-azure-wash);
 
   /* feedback */
-  --gd-positive:      var(--gd-sage-400);
+  --gd-positive: var(--gd-sage-600);
   --gd-positive-wash: var(--gd-sage-wash);
-  --gd-negative:      var(--gd-clay-400);
+  --gd-negative: var(--gd-clay-600);
   --gd-negative-wash: var(--gd-clay-wash);
 
-  /* elevation. `--gd-shadow-focus` is the ONE focus treatment in the system: every
-     focusable thing wears this ring and nothing wears an outline. */
-  --gd-shadow-float: 0 4px 24px var(--gd-shade);
-  --gd-shadow-edge:  inset 0 var(--gd-hairline) 0 var(--gd-sheen);
-  --gd-shadow-focus: 0 0 0 2px var(--gd-azure-glow);
-  --gd-shadow-focus-negative: 0 0 0 2px var(--gd-clay-glow);
+  /* Focus is a crisp ink ring. No luminous edge or cast elevation. */
+  --gd-shadow-float: none;
+  --gd-shadow-edge: none;
+  --gd-shadow-focus: 0 0 0 2px var(--gd-print-ink);
+  --gd-shadow-focus-negative: 0 0 0 2px var(--gd-clay-600);
+  --gd-text-shadow: none;
 
-  /* the legibility contract: any UI text that may sit over the rendered frame carries
-     this, so nothing has to guess whether the world behind it is bright. */
-  --gd-text-shadow: 0 1px 3px var(--gd-ink-1000);
-
-  /* ── glass · the in-world chrome ──────────────────────────────────────
-     One pane, four distances (see the frost ramp). Everything that floats over the
-     rendered frame consumes THESE and not the surface/text/border tiers above: the bar,
-     the panel and dialog, the popover a menu and a select share, and the toast. Change a
-     value here and all four move together, which is the whole reason the family exists.
-
-     The dark tiers above are not deleted and are not deprecated. They are what a surface
-     wears when there is nothing behind it — the gallery's own page, and any future screen
-     that is not laid over the garden. */
-  --gd-glass:              var(--gd-frost-10);
-  --gd-glass-hover:        var(--gd-frost-16);
-  --gd-glass-border:       var(--gd-frost-22);
-  --gd-glass-border-active: var(--gd-frost-38);
-  /* Writing on the pane. `--gd-text-on-glass` is the tier the bar's typed line, its
-     placeholder and its icons all share — one tone, because Calvin asked for one tone and
-     because a placeholder in a different hue from the icon beside it reads as two systems. */
-  --gd-text-on-glass:       var(--gd-frost-92);
-  --gd-text-on-glass-quiet: var(--gd-frost-64);
-  /* PREVIEW, never input. The rotating placeholder is the only thing wearing this: it has
-     to be legible enough to read and quiet enough that nobody mistakes it for something
-     they typed. It also carries no text shadow, which is the other half of the same
-     distinction — a shadow is what makes text sit ON the world rather than behind it. */
-  --gd-text-on-glass-faint: var(--gd-frost-44);
-  /* A list that has to be readable over any backdrop. Not the glass, on purpose. */
-  --gd-glass-dense:        var(--gd-ink-veil);
-  /* NO SHADOW. A cast shadow says the chrome is a solid object above the picture; the whole
-     point of the pane is that it is in the same air. Kept as a token rather than deleted
-     from the components, so turning it back on is one edit here. */
+  /* Existing chrome semantics retained so every surface moves together. Their
+     material is now paper; no component owns a colour or opacity override. */
+  --gd-glass: var(--gd-paper-veil);
+  --gd-glass-hover: var(--gd-paper-200);
+  --gd-glass-border: var(--gd-print-hairline);
+  --gd-glass-border-active: var(--gd-print-ink);
+  --gd-text-on-glass: var(--gd-print-ink);
+  --gd-text-on-glass-quiet: var(--gd-print-secondary);
+  --gd-text-on-glass-faint: var(--gd-print-faint);
+  --gd-glass-dense: var(--gd-paper-50);
   --gd-shadow-glass: none;
-  /* AND NO TEXT SHADOW EITHER. `--gd-text-shadow` still exists and `.gd-over-world` still
-     wears it — it is the right treatment for a line of type with nothing behind it at all,
-     which is what `#notes` is. On a pane it is the wrong one: the pane already separates the
-     words from the world, and a shadow on top of that reads as muddy rather than as legible.
-     Judged in situ, 2026-08-11. */
   --gd-text-shadow-glass: none;
 }

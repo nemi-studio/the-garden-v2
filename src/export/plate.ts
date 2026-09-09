@@ -27,7 +27,7 @@
 import type { Engine } from '../engine'
 import { heightFor } from '../world/terrain'
 import { harvest, limbAt, limbRadiusAt, type Ball, type Dab, type Harvest, type Tube } from './harvest.ts'
-import { PLOTTER } from './inks.ts'
+import { stockFor, stockMetadata } from './stocks.ts'
 import { colophonOf, filenameFor, readyForPrint, titleOf, type Provenance } from './sheet.ts'
 import { stampFor, stampSvg } from './stamp.ts'
 import { toSvg, type Print } from './print.ts'
@@ -733,7 +733,8 @@ export async function plate(
   // the crowns would be two correctly-ordered drawings laid on top of each other, and the
   // near trunk would be erased by the paper fill of a crown thirty metres behind it.
   const filled = options.contour !== 'construction'
-  const pen: Pen = { out: [], paper: PLOTTER.paper, ink: PLOTTER.ink, unit: imageW }
+  const stock = stockFor(options.stock)
+  const pen: Pen = { out: [], paper: stock.paper, ink: stock.ink, unit: imageW }
   const vertical = (r: number, hh: number): number =>
     Math.sqrt(r * r * (1 - cam.tilt * cam.tilt) + hh * hh * cam.tilt * cam.tilt) * fit
 
@@ -848,11 +849,13 @@ export async function plate(
     limbs: tubes.length,
   })
 
+  const blob = toSvg(svg)
   return {
-    blob: toSvg(svg),
-    filename: filenameFor(provenance, `plate-${options.subject}-${options.contour}`, 'svg'),
+    blob,
+    filename: filenameFor(provenance, `plate-${options.subject}-${options.contour}-${stock.value}`, 'svg'),
     scale: 1,
-    plate: { elements: pen.out.length, dabs: dabs.length, dabsInFocus: inFocus, grain, limbs: tubes.length, bytes: svg.length },
+    stock: stock.value,
+    plate: { elements: pen.out.length, dabs: dabs.length, dabsInFocus: inFocus, grain, limbs: tubes.length, bytes: blob.size },
   }
 }
 
@@ -911,6 +914,7 @@ function document_(
 ): string {
   // One clock reading for the whole document: the bar and the `<desc>` are the same sentence,
   // and a print pulled across midnight should not disagree with itself.
+  const stock = stockFor(options.stock)
   const now = new Date()
   const stamp = stampFor(imageW, provenance, now, options.timestamp)
   const height = imageH + stamp.height
@@ -934,7 +938,7 @@ function document_(
   const serif = imageW * 0.006
   const scaleBar =
     metre > imageW * 0.01 && metre < imageW * 0.5
-      ? `<g stroke="${PLOTTER.quiet}" stroke-width="${n(imageW * PEN.construction)}">` +
+      ? `<g stroke="${stock.ink}" stroke-width="${n(imageW * PEN.construction)}">` +
         `<line x1="${n(imageW * 0.02)}" y1="${n(barY)}" x2="${n(imageW * 0.02 + metre)}" y2="${n(barY)}"/>` +
         `<line x1="${n(imageW * 0.02)}" y1="${n(barY - serif)}" x2="${n(imageW * 0.02)}" y2="${n(barY + serif)}"/>` +
         `<line x1="${n(imageW * 0.02 + metre)}" y1="${n(barY - serif)}" x2="${n(imageW * 0.02 + metre)}" y2="${n(barY + serif)}"/>` +
@@ -954,14 +958,15 @@ function document_(
     // Metadata, not ink. Everything the sheet used to print is still recorded here, so a
     // stripped drawing is not an anonymous one — it is one that keeps its provenance out of
     // the picture.
+    `  <metadata>${esc(stockMetadata(stock))}</metadata>\n` +
     `  <title>${esc(titleOf(provenance))}</title>\n` +
     `  <desc>${esc(`${colophonOf(provenance, now)}  ·  ${study}${scaleBar ? '  ·  scale bar = 1 m' : ''}`)}</desc>\n` +
-    `  <rect width="${imageW}" height="${imageH}" fill="${PLOTTER.paper}"/>\n` +
+    `  <rect width="${imageW}" height="${imageH}" fill="${stock.paper}"/>\n` +
     `  <g stroke-linecap="round">\n` +
     `    ${pen.out.join('\n    ')}\n` +
     `  </g>\n` +
     `  ${scaleBar}\n` +
-    `  ${stampSvg(stamp, 0, imageH, imageW)}\n` +
+    `  ${stampSvg(stamp, 0, imageH, imageW, stock)}\n` +
     `</svg>\n`
   )
 }

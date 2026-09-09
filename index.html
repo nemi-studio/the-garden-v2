@@ -37,7 +37,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <title>The Garden</title>
-    <meta name="description" content="Describe a garden in a sentence and walk into it. Real light, unreal garden — and every garden is a link." />
+    <meta name="description" content="Describe a garden in a sentence and walk into it. A living drawing under a night sky — and every garden is a link." />
     <link rel="canonical" href="https://garden.nemi.studio/" />
 
     <!--
@@ -51,19 +51,19 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="The Garden" />
     <meta property="og:title" content="The Garden" />
-    <meta property="og:description" content="Describe a garden in a sentence and walk into it. Real light, unreal garden — and every garden is a link." />
+    <meta property="og:description" content="Describe a garden in a sentence and walk into it. A living drawing under a night sky — and every garden is a link." />
     <meta property="og:url" content="https://garden.nemi.studio/" />
-    <meta property="og:image" content="https://garden.nemi.studio/og.jpg" />
+    <meta property="og:image" content="https://garden.nemi.studio/og.jpg?v=drawn-night-paper-v3" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A lone tree on an open rise at dusk, silhouetted against a low sun, beneath a deepening blue sky full of stars." />
+    <meta property="og:image:alt" content="An ink-and-stipple night garden: sage trees, pink blossom and a warm printed moon above broad brushwork in the grass." />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="The Garden" />
-    <meta name="twitter:description" content="Describe a garden in a sentence and walk into it. Real light, unreal garden — and every garden is a link." />
-    <meta name="twitter:image" content="https://garden.nemi.studio/og.jpg" />
-    <meta name="twitter:image:alt" content="A lone tree on an open rise at dusk, silhouetted against a low sun, beneath a deepening blue sky full of stars." />
+    <meta name="twitter:description" content="Describe a garden in a sentence and walk into it. A living drawing under a night sky — and every garden is a link." />
+    <meta name="twitter:image" content="https://garden.nemi.studio/og.jpg?v=drawn-night-paper-v3" />
+    <meta name="twitter:image:alt" content="An ink-and-stipple night garden: sage trees, pink blossom and a warm printed moon above broad brushwork in the grass." />
     <style>
       /*
         The entry chrome. Deliberately small, deliberately quiet, and deliberately in this
@@ -114,8 +114,11 @@
       #notes {
         position: fixed; left: 50%; bottom: 9.5rem; transform: translateX(-50%);
         max-width: 60ch; text-align: center; pointer-events: none;
-        font: 13px/1.6 ui-monospace, Menlo, monospace; color: #7f8b9b;
-        text-shadow: 0 1px 3px #000;
+        font: var(--gd-text-sm)/var(--gd-leading-base) var(--gd-font-mono);
+        color: var(--gd-text-on-glass); background: var(--gd-glass);
+        border: var(--gd-hairline) solid var(--gd-glass-border);
+        padding: var(--gd-space-2) var(--gd-space-3);
+        border-radius: var(--gd-radius-sm); text-shadow: none;
         opacity: 0; transition: opacity 1.2s ease;
       }
       #notes.on { opacity: 1; }

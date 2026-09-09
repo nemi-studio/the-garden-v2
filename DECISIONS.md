@@ -3629,3 +3629,70 @@ Calvin's subsequent instruction, “go ahead and deploy please”, approves the 
 refinement including its disclosed directional grade limits. Declare `painted-refinement`
 from the preserved final authored rim evidence under LAWS §§13/16/17 and publish the same
 runtime source through Git `main`. Record production checks separately from local acceptance.
+
+
+## 2026-09-09 · release decision: carry the two reds
+
+Calvin explicitly accepts these faults for this release and authorises production after
+recording them. This supersedes the preceding candidate's release hold; it does not turn
+any failed assertion green or widen a gate.
+
+- **Known entry-predicate limitation:** seed `7o5h5f2g6q`, paired census 1/200 both before
+  and after. Landmark visibility 0.6206896551724138; obstruction by ground
+  0.3793103448275862; obstruction by crowns 0. The maximum foreground width is
+  0.21991288995 before and 0.23497312796686545 after, below the existing 0.33 limit (`tools/entrycensus.mjs:92`, unchanged from HEAD).
+  Terrain causes this pre-existing failure. Predicate, population selection and thresholds
+  are unchanged in this release lane. Independent fresh census: 0/200.
+- **Known open determinism fault, UNCLASSIFIED:** maximal fixture, check D,
+  `under-canopy`, t=3600, pose `{"position":[-189,1.857,52.5],"target":[-190.13,13.89,51.76],"fov":82}`, 2560×1600. Retained isolated-run mismatch:
+  30 pixels, bounds (440,869)–(793,915), maxΔ24, tolerance 0. The predecessor at t=780
+  was 104 pixels, maxΔ14, bounds (1287,1082)–(1471,1322): it cleared on isolated repeat,
+  whereas the current t=3600 failure did not clear in its isolated verification.
+  `shots/lanes/night-paper-final/determinism-failure/` retains both originals, diff,
+  1:1 crops and report. Also retain the isolated t=0 grove-walk 1-pixel/maxΔ1 result;
+  the verification log is not rewritten as a pass.
+
+Classification time box opened 18:53:15 UTC; stopped after the single controlled matrix
+completed at 19:15:23 UTC (22 minutes elapsed, under two hours). An initial attempt found
+no local server and produced no frames; its log is retained. CPU geometry/instance-array
+SHA-256 values, matrices and submission settings matched between two cold contexts.
+A full mark-buffer reupload changed no CPU bytes and no pixels. Reversing mesh renderOrder
+changed 2,691,171 pixels at maxΔ84, identically in both contexts; restoring it restored
+all original pixels. Neither intervention reproduced or explained the retained tiny fault.
+The cold pair in this diagnostic also matched: **that does not clear the recorded red**.
+The evidence cannot distinguish order dependence from uninitialised state, and does not
+rule out either. No speculative shader fix, draw-order change, tolerance change, or
+repeat-until-green was made. Diagnostic-only interventions died with their browser contexts.
+Evidence and executable probe: `shots/lanes/night-paper-release/classification/`.
+
+## 2026-09-09 · one paper edition; launch imagery and orbit judgement
+
+User instruction replaces per-format inks with the five named stocks in PAPER-STOCKS.md.
+All three printers share the viewer's stock. Cream is #F0EEE5; dark ink is the existing
+#1b2430; the three dark stocks use Cream ink. Solid pairs must exceed 4.5:1 measured
+contrast, including timestamp/colophon and the unlabelled scale bar. The build owns this
+gate and its 1:1 negative control fails. Field dot geometry and one-element-per-dot encoding
+are retained. Still becomes continuous paper/ink tone from its unchanged capture path;
+Film stays in colour. Metadata and filenames identify the edition. A stock is an export
+choice, not a schema leaf or part of share identity. The live drawing anchors keep their
+exact old values; final world identity remains 26/26 byte-identical to drawn-night-paper-v3.
+
+Print byte accounting now measures the Blob (UTF-8), correcting a character-count report;
+no drawing budget was enlarged. Stock-contract checks pass 261/261. The extra full-raster
+repeat comparison remains strictly red: initial Sand 3px/maxΔ1 at (780,1423)–(796,1438),
+final Terracotta 1px/maxΔ1 at (2846,1070), authored entry t=0, 5120×3200, scale 2. Evidence is
+in night-paper-release/stocks-01 and stocks-final. No cause is asserted and no further
+renderer tuning or re-running to obtain agreement follows these observations.
+
+Actual Orbit — here, 20s, confirms the wash pattern is visible at the existing six-metre
+height. Recommend broader, irregular wash regions with quieter gaps; keep the current
+camera for this release. This is a proposal for the next visual edit, not a silent change.
+The new OG image and launch bundle come from actual night captures. Historical imagery
+and references are retained as evidence; external case-study files were not available here.
+
+The existing short-link store responds on 9 September. Under Upstash's current minimum
+30-day inactivity policy, that activity places inactivity archival beyond the 17th.
+Verify another real mint/resolve on production. No billing upgrade is needed to bridge
+that interval. A future archival would break existing short links and short minting;
+long self-contained URLs and the client's long-URL fallback remain available. See BASELINE
+for the source, qualification and restore requirements.

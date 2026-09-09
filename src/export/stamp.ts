@@ -9,7 +9,7 @@
  *
  * So the furniture is gone and this is what replaced it — off by default, and when it is on:
  *
- *     A BLACK BAR APPENDED BENEATH THE FRAME. NEVER OVER IT.
+ *     A STOCK-COLOURED BAR APPENDED BENEATH THE FRAME. NEVER OVER IT.
  *
  * That "never over it" is the whole difference from an overlay. An overlay costs you pixels
  * of the picture and cannot be removed afterwards; a bar below costs you nothing you wanted
@@ -23,19 +23,15 @@
  * each other. What differs between them is only how a rectangle and a line of text are
  * spelled.
  *
- * It is BLACK on every stock, including the plotter's near-white and the field's cream. A
- * bar that took the paper's colour would be part of the picture; this one is deliberately
- * not — it is a label attached to the bottom, and it should look attached.
+ * The label uses the edition's own paper and ink. No fixed black or second quiet ink.
  */
 
+import { stockFor, type Stock } from './stocks.ts'
 import { colophonOf, PRINT_FACE, titleOf, type Provenance } from './sheet.ts'
 
 /** JetBrains Mono, as the review asked for. Same face the interface's instrument register
  *  uses (`fonts.css`), so a bar and a HUD line are recognisably the same voice. */
 export const STAMP_FACE = PRINT_FACE
-
-export const STAMP_INK = '#e8ecf1'
-export const STAMP_PAPER = '#000000'
 
 /**
  * The bar's proportions, against the picture's WIDTH — the same rule the sheet used, and for
@@ -114,11 +110,12 @@ export function drawStamp(
   x: number,
   y: number,
   width: number,
+  stock: Stock = stockFor(),
 ): void {
   if (stamp.height === 0) return
-  ctx.fillStyle = STAMP_PAPER
+  ctx.fillStyle = stock.paper
   ctx.fillRect(x, y, width, stamp.height)
-  ctx.fillStyle = STAMP_INK
+  ctx.fillStyle = stock.ink
   ctx.textBaseline = 'middle'
   ctx.font = `400 ${stamp.size}px ${STAMP_FACE}`
   ctx.fillText(stamp.text, x + stamp.padX, y + stamp.height / 2)
@@ -126,13 +123,13 @@ export function drawStamp(
 }
 
 /** The same bar as SVG, for the two prints that leave as vectors. */
-export function stampSvg(stamp: Stamp, x: number, y: number, width: number): string {
+export function stampSvg(stamp: Stamp, x: number, y: number, width: number, stock: Stock = stockFor()): string {
   if (stamp.height === 0) return ''
   return (
     `<g>` +
-    `<rect x="${x}" y="${y}" width="${width}" height="${stamp.height}" fill="${STAMP_PAPER}"/>` +
+    `<rect x="${x}" y="${y}" width="${width}" height="${stamp.height}" fill="${stock.paper}"/>` +
     `<text x="${x + stamp.padX}" y="${y + stamp.height / 2}" dominant-baseline="middle"` +
-    ` font-family="${STAMP_FACE}" font-size="${stamp.size}" fill="${STAMP_INK}">${escapeText(stamp.text)}</text>` +
+    ` font-family="${STAMP_FACE}" font-size="${stamp.size}" fill="${stock.ink}">${escapeText(stamp.text)}</text>` +
     `</g>`
   )
 }

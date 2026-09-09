@@ -177,6 +177,13 @@ async function main() {
     process.exit(2)
   }
   const ep = epochPaths(against)
+  // Endpoint selection for an intentional new epoch, without relabelling its predecessor.
+  if (args['night-time'] != null) {
+    const t = Number(args['night-time'])
+    if (!Number.isFinite(t) || t <= 0) throw new Error('Invalid --night-time')
+    ep.night.t = t
+    console.log(`  candidate night endpoint: ${t}s; predecessor pixels retain their recorded time`)
+  }
 
   // Rule 1, enforced rather than trusted: the recorded evidence must already exist and this
   // tool must not be able to write into it.
