@@ -4024,3 +4024,47 @@ backup is not an automatic live restore. Existing long `#g=` URLs need no databa
 gardens and tending remain usable; failed short minting falls back to the self-contained
 long URL (`src/entry.ts`), preserving sharing. Short minting itself is not independent of
 Redis. Restoring into an empty database alone would not recover old `/g/` payloads.
+
+### Production verified by name · 9 September 2026
+
+Source `0e21dd7ff36d20e34005cbc2c51e5fdd01725714` was fast-forwarded to GitHub `main`.
+Vercel deployment `dpl_6ku97oNwZJwfcdfYrXcLZtJy38Lh`
+(`the-garden-v2-3achksevb-nemi2.vercel.app`) became Ready and was aliased to
+**https://garden.nemi.studio**. No new project, domain, schema or store was created.
+
+The domain's served JavaScript matches the tested local bundle byte-for-byte. Its HTML
+contains the absolute versioned night OG URL; the served JPEG matches `public/og.jpg`
+byte-for-byte. Live acceptance combines **27/27 checks, zero browser exceptions**:
+
+- Fresh, unflagged entry seed `3m697n2u6b` is full night; paper bar, no blur/glow, guided
+  pause holds the camera while time continues. The entry image was inspected.
+- Exactly one real tend, “Make the blossom white”, returned HTTP 200 and changed the
+  schema through the existing gardener. Seed retained. A real short-link POST returned
+  HTTP 200 at **20:27:23 UTC** and minted `/g/h6n6sc2n6d`; GET and page round-trip preserved
+  its decoded schema and seed. No chat endpoint was mocked.
+- The live viewer defaults to Cream and offers all five named stocks. Actual Terracotta
+  Still, Plate and Field carry stock metadata and filenames. Each downloaded file matches
+  the exact bytes shown in the viewer.
+- Live Film Walk 10s records and restores state: VP9, 2560×1600, **300 decoded frames,
+  9.970333s**, 11,132,830 bytes. The recorder reports 30fps; the decoded middle frame was
+  inspected. The offered Orbit recording is also retained and judged above.
+- Previously issued `/g/j9rrx7j8t6` retains exactly its pre-deploy payload and opens that
+  same garden in the new night look. A self-contained `#g=` URL opens the new garden
+  with **zero short-store requests**.
+
+Evidence: `shots/lanes/night-paper-release/production-acceptance.json`, `production/`
+and `production-complete-02/`. The initial probe read stock options before the menu was
+visible; its first continuation encountered the new browser context's welcome. These
+partial probes are retained. The corrected continuation waited for the actual menu and
+entered through Go in, reused the already minted garden, and made no second tend and no
+production change. They are UI-test timing corrections, not hidden endpoint failures.
+
+The successful real Redis write/read on 9 September confirms activity before launch.
+Even if this is a free database, Upstash's published minimum 30-day inactivity interval
+places inactivity archival beyond **9 October**, therefore beyond **17 September**.
+This is a conclusion about inactivity under the current published policy, not a claim
+that account billing or other service risks were audited. No plan upgrade was made.
+
+Release retains the explicitly accepted census limitation and unclassified repeatability
+fault, including the additional tiny print-capture observations. Exact tolerances and all
+historical thresholds remain unchanged; the full suite is not represented as all green.

@@ -71,3 +71,11 @@ hatched Plate, are beside it. The agent inspected the sheet and actual source fr
 The combined print script remains red because its extra cross-capture comparison is
 strict. The named-stock feature does not claim to repair renderer repeatability. That
 open gate travels with the explicitly carried determinism fault in the release record.
+
+## Live
+
+Source `0e21dd7` is deployed to https://garden.nemi.studio. Production offers all five
+stocks and a single shared selection; actual Terracotta Still/Plate/Field downloads match
+their viewed bytes and record the stock in both metadata and filename. Live verification
+and the complete release record are in BASELINE-V2.md. The comparison sheet is local review
+material, not a new user-facing render mode.

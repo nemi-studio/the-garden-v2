@@ -3696,3 +3696,13 @@ Verify another real mint/resolve on production. No billing upgrade is needed to 
 that interval. A future archival would break existing short links and short minting;
 long self-contained URLs and the client's long-URL fallback remain available. See BASELINE
 for the source, qualification and restore requirements.
+
+### Production completion, 9 September
+
+Deployed source `0e21dd7` through the existing GitHub main → Vercel project route;
+`garden.nemi.studio` serves the tested bundle and new night OG. The live checks pass
+27/27, including exactly one real tend, stored and old share round-trips, three shared-stock
+print downloads and a decoded 300-frame/9.970333s Film. BASELINE records the exact evidence,
+partial probe timing corrections and the still-carried reds. Redis accepted a real write
+and read on 9 September; its published 30-day free-tier inactivity interval extends beyond
+the 17 September launch. No billing or runtime architecture change was needed.
