@@ -4448,3 +4448,38 @@ grades with the existing thresholds. No new pixel exception appeared in these sw
 Their passing results do not close the earlier unclassified faults or the carried entry
 predicate limitations. Passing temporary full-sweep captures are removed after measurement;
 logs, reports, source loop endpoints and representative movies remain.
+
+### Original-colour / 360 production verification — 10 September
+
+**5a98495** is live at **garden.nemi.studio**. Served `index-DiNWaHcF.js`,
+`index-SxnyUCqO.css` and the existing night `og.jpg` match the tested files byte-for-byte.
+The served HTML still names the night Open Graph image. The lane's `live-fingerprint.json`
+records their hashes and the verification time.
+
+The live 360 shot automatically downloads a valid **600-frame /20.038s** VP9 file, restores
+the view, retains one camera altitude, and closes at exactly the starting pose/time.
+The live garden passes **6/6** fresh-night/edit/share checks: `Make the blossom white`
+succeeds through the actual gardener; seed and complete schema survive the real Share
+action and a fresh-context round-trip through `https://garden.nemi.studio/g/1m0pwxccnp`.
+
+Live original-colour PNG/JPG downloads, exact screen pixels, dropdown order/default,
+metadata, paper synchronisation and view restoration pass. The first live Still run is
+**15/16**, not green: the optional timestamp comparison was unequal. That initial harness
+version retained its Boolean failure but not the timestamped bytes, so the original pixel
+count/bounds/maxΔ are unavailable; do not invent a signature or assert a cause. Source
+fixture was authored, seed `the-garden-v2`, t=73.25,2560×1600. One bounded diagnostic adds
+stored timestamp images and explicit pixel accounting. It passes **16/16**, including
+**0 changed pixels / maxΔ0** for the timestamped picture. Both reports and the diagnostic
+source/stamped pair remain. This isolated pass does not close or classify the initial
+intermittent observation. No shader change, tolerance change, or further repeat follows.
+Future runs of `still-none.mjs` retain the full view/time and stamp pixel evidence.
+
+After validation, remove **132 redundant generated media files /851,711,211 bytes**
+from this lane under the requested storage policy. Retain91 files /128,654,035 bytes,
+including all reports/logs, strict source loop endpoints, timestamp diagnostic images,
+compact sheets, and representative local/live downloads; retained hashes are unchanged.
+`cleanup-reviewed.json` and `cleanup-result.json` record the inventory and result. The
+initial cleanup plan is retained too; its revision adds the timestamp diagnostic pair.
+The successful authored sweep's84 temporary images (465,449,122 bytes) are also removed,
+with their inventory recorded separately. All previous fault evidence and epochs remain
+untouched.

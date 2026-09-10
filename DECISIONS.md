@@ -3878,3 +3878,11 @@ schema, codec, seed stream, population, terrain, entry predicate or grade target
 The source loop's actual first/last 2560×1600 frames are byte-identical (maxΔ0). Encoded
 VP9 is lossy, so decoded-image fidelity is reported separately from that strict result.
 BASELINE records the complete checks and the production verification.
+
+Production **5a98495** verified with matching served assets, a real600-frame20.038s loop,
+and live tend/share6/6. The first live Still check is15/16: an optional timestamp redraw
+comparison fails, with insufficient pixel instrumentation to quantify the initial result.
+One evidence-instrumented diagnostic passes16/16 at maxΔ0. Carry the first observation as
+unclassified; the repeat is not a fix. Keep both reports, the diagnostic source/stamp pair,
+and explicit future pixel/view recording; do not alter rendering or widen a gate.
+BASELINE records this limitation and the removal of852MB of redundant lane media.

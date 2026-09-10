@@ -16,6 +16,7 @@ try{
  await page.waitForFunction(()=>window.__garden?.ready);await page.evaluate(()=>window.__garden.ready)
  await page.locator('.gd-welcome[open]').getByRole('button',{name:'Go in',exact:true}).click()
  const before=await page.evaluate(async()=>{const a=window.__garden;a.pause();a.setTime(73.25);a.step(12);await new Promise(requestAnimationFrame);a.step(1);return{info:a.info(),image:await a.capture()}})
+ report.world=before.info
  const expected=Buffer.from(before.image.split(',')[1],'base64');await save('screen.png',expected)
  await page.locator('.gd-bar__leaf').click();await page.getByRole('menuitem',{name:'Export',exact:true}).click()
  await page.getByRole('button',{name:'Export static',exact:true}).click()
@@ -43,7 +44,11 @@ try{
  await choose('File type','PNG')
  await page.locator('.gd-checkbox').filter({hasText:'Timestamp'}).click();await ready()
  const stamped=Buffer.from(await page.locator('.gd-artwork img').evaluate(async img=>[...new Uint8Array(await(await fetch(img.src)).arrayBuffer())]))
+ await save('timestamped.png',stamped)
  const size=await sharp(expected).metadata(),top=await sharp(stamped).extract({left:0,top:0,width:size.width,height:size.height}).ensureAlpha().raw().toBuffer()
+ const diff={changed:0,maxDelta:0,bounds:null},hits=[]
+ for(let i=0;i<top.length;i+=4){let d=0;for(let c=0;c<4;c++)d=Math.max(d,Math.abs(top[i+c]-screen[i+c]));if(d){const x=i/4%size.width,y=Math.floor(i/4/size.width);diff.changed++;diff.maxDelta=Math.max(diff.maxDelta,d);diff.bounds=diff.bounds?[Math.min(diff.bounds[0],x),Math.min(diff.bounds[1],y),Math.max(diff.bounds[2],x),Math.max(diff.bounds[3],y)]:[x,y,x,y];if(hits.length<100)hits.push({x,y,before:[...screen.subarray(i,i+4)],after:[...top.subarray(i,i+4)]})}}
+ report.timestampDiff={...diff,hits}
  check('optional timestamp never changes the screen image',top.equals(screen))
  await page.locator('.gd-checkbox').filter({hasText:'Timestamp'}).click();await ready()
  for(const format of ['Line drawing','Dot print']){
