@@ -4304,3 +4304,65 @@ The complete inventory/deletion record is `shots/cleanup-2026-09-10.json` and
 `shots/cleanup-2026-09-10-result.json`; [SCREENSHOT-CLEANUP.md](SCREENSHOT-CLEANUP.md)
 records the retention policy and totals. Prior full-frame claims remain historical records,
 not claims that every superseded diagnostic is still available after this requested cleanup.
+
+### Film at the visitor's pace — 10 September
+
+The supplied Walk WebM is a valid 300-frame, roughly ten-second VP9 file. Its accelerated
+movement came from `film.ts`: the old Walk preset swept t=0…480 across every recording,
+so a ten-second film compressed eight minutes of ambient motion. The recorder's delivery
+rate was not the cause. Orbits instead pinned t=90, freezing their ambience, and calculated
+camera altitude from local terrain each frame, producing the reported vertical bob.
+
+Film now starts at the visitor's current t and samples `start + frame/30` for every shot.
+Walk offers Slow (.432m/s, guided pace), Medium (3.4m/s, normal walking), and Fast (6.1m/s,
+Shift walking); speed affects camera distance only. It retains the walking rig's terrain
+eye smoothing. Both orbit types sample the circle once and hold one altitude six metres
+above its highest sampled ground. Their target stays fixed. The camera circle joins at
+the seam; running ambience is deliberately not a seamless animation loop.
+
+An export-only revision hold preserves an in-progress tend while ambient time advances.
+Success, abort, hidden-tab interruption and recorder errors restore pose, mode, input,
+timeline, engine clock, guided walk and tend state, and stop capture tracks. Back/Close
+cancel. Every completed motion shot downloads automatically, with no preview. The compact
+paper panel has a Walk speed selector and a right-aligned Record button. A dropdown outside
+the sheet must not count as a backdrop click; the final UI check caught and corrected that
+interaction, and closed dialogs no longer inherit the panel's visible flex layout.
+
+The only world-look edit is sky-wash strength **.032 → .0384 (+20%)**. Declare
+**drawn-night-film-realtime-v3**, t=0/3600, under Calvin's explicit request for direct
+deployment without another preview. Existing epochs remain untouched. Schema, codec,
+share version, garden populations, terrain, seed streams and entry thresholds are unchanged.
+The standing entry census and its carried limitations above remain applicable; this lane
+does not claim a new fresh-seed census or repair those exceptions.
+
+Evidence: `shots/lanes/film-real-time/`:
+
+- Build/types, stock contrast and key-leak pass; **258/258** units.
+- **8/8** sustained Film functional/realtime cases: all three speeds, both orbits,
+  10/20/30s, maximal gardens and an active tend. Every requested ambient sample advances
+  at 1/30s. Every recorded orbit holds constant altitude and ≥6m sampled clearance.
+  5,399/5,400 frames decode; maximal grand-orbit decodes 899/900. Rates are 29.3–30.0fps,
+  durations within the unchanged budget. Long frames remain reported, not concealed.
+- **14/14** recorder fault/clock checks, **19/19** queue/cancellation checks,
+  **72/72** final viewer checks, **64/64** product/export integration checks.
+- **11/11 drawn-night-1** grades, unchanged. **336/336** six-fixture determinism at
+  t=0/3600. New-epoch repeat **26/26**, including 24 adversarial frames and both sheets.
+  Passing this sweep does not classify or close earlier repeat faults.
+- Corpus **222/224**, not green. All schema digests, mark counts and black ceilings pass.
+  Cold repeat and link comparison share the same one-pixel difference in
+  `the-cottage-border / wake / t=0`: (1718,500), maxΔ1, RGB (93,132,75) → (93,132,76).
+  Seed `the-garden-v2`, 2560×1600; position `[-200,-.3762434844738285,148]`, target
+  `[-399.87126181776387,1.6637565155261715,140.8251341911572]`, fov46. This is a newly
+  observed location of the still-unclassified strict repeat fault, not an asserted codec
+  change or a claimed GPU-contention diagnosis. `strict-exceptions.json` and the original
+  A/B/L/A2 frames retain its full signature. No isolated repeat or gate widening follows.
+
+The initial source-inspecting integration invocation used the compiled server and could
+not import source modules; its corrected dev-server invocation passes. The first clock
+diagnostic imported a duplicate Vite HMR uniform; the diagnostic now resolves the actual
+engine module graph. Both initial logs remain, distinct from product failures. The compact
+panel's real dropdown failure and its corrected final test are also retained.
+
+Publication carries the strict single-pixel finding under the existing instruction to
+record these faults rather than widen gates. All recording fixes and functional acceptance
+checks pass. Live verification is recorded separately below.

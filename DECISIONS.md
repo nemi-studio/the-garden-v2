@@ -3806,3 +3806,38 @@ This is a deliberate exception to retaining entire old lane capture directories,
 the immutable epoch rule. A reviewed inventory precedes deletion; every retained regular
 file is hashed before and after. Result: **4,958 files, 23.55 GB removed**, about **2.06 GB**
 remaining across the two folders. See SCREENSHOT-CLEANUP.md and the complete local manifest.
+
+### 2026-09-10 — Film runs in seconds, camera speed is a separate choice
+
+Calvin reported accelerated foliage, grass and petals in Walk exports, requested three
+walking speeds, automatic motion downloads, level orbits, and +20% sky gradients, with
+direct deployment after validation. The old Walk was still an evening time-lapse:
+`WALK_T=[0,T_SETTLE]` compressed 480 virtual seconds into any offered duration. Its WebM
+timestamps were normal. Orbits pinned t=90 and followed terrain height every frame.
+
+Use the visitor's current time plus `frame/30` for all Film ambience. Precompute camera
+poses separately: guided forward pace .432m/s, walking 3.4m/s, sprint 6.1m/s. Retain live
+walking eye smoothing. Survey an orbit's sampled ground once and hold its highest point
+plus6m; keep the target fixed. This removes vertical bob without changing terrain or the
+world population. The camera circle remains continuous, while naturally running ambience
+means the complete movie is no longer advertised as a seamless loop.
+
+Hold only the garden's revision transition during capture, through an export-only World
+override, so an active tend can be restored without freezing ambient motion. Always release
+capture tracks and restore the full visitor state, including engine clock, on failures and
+cancellation. Do not catch up late frames by speeding time. Retain late-frame reporting.
+
+Motion has settings, progress and Record; success automatically downloads exactly once.
+Back/Close abort, and a closed panel cannot start a recording. The compact panel exposed
+the shared dialog's coordinate-only backdrop handler: an overflowing dropdown option could
+close its own dialog. Ignore descendant presses in backdrop detection, and hide closed
+native dialogs even though the shared panel has display:flex. Keep the fix in the shared
+component and its existing tokens. Final viewer72 and queue19 checks pass.
+
+Sky-only wash gain changes .032→.0384, under the user's explicit no-preview authorisation.
+Epoch **drawn-night-film-realtime-v3** records this intentional difference. The night grade,
+schema, codec and strict tolerances do not change. 336 determinism and26 epoch comparisons
+pass; corpus222/224 carries a single-pixel cold/link repeat at cottage-border wake t=0,
+(1718,500), maxΔ1. BASELINE and `film-real-time/strict-exceptions.json` record its full
+signature. This observation is unclassified; neither these passing sweeps nor a new epoch
+repair the historical maximal/far-out-east faults. No repeat-until-green run or wider gate.

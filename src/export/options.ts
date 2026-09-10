@@ -118,14 +118,23 @@ export const CONTOURS: readonly Choice<Contour>[] = [
  */
 export type Shot = 'orbit' | 'grand' | 'walk'
 export type Radius = 'close' | 'medium' | 'wide'
+export type WalkSpeed = 'slow' | 'medium' | 'fast'
 
 export interface FilmOptions {
   readonly shot: Shot
   /** Seconds of film. The frame rate is fixed at 30 — it has to divide 60. */
   readonly seconds: number
-  /** Orbits only. A walk has no radius, and the panel disables it rather than pretending. */
+  /** Orbits only; hidden when the shot is a walk. */
   readonly radius: Radius
+  /** Camera pace only; ambient motion always advances in real seconds. */
+  readonly speed?: WalkSpeed
 }
+
+export const WALK_SPEEDS: readonly Choice<WalkSpeed>[] = [
+  { value: 'slow', text: 'Slow' },
+  { value: 'medium', text: 'Medium' },
+  { value: 'fast', text: 'Fast' },
+]
 
 export const SHOTS: readonly Choice<Shot>[] = [
   { value: 'orbit', text: 'Orbit — here' },

@@ -8,8 +8,9 @@ import { type IconName } from '../icons.ts'
 import { artwork, type Edition, type PrintKind } from '../components/artwork.ts'
 import { STOCKS, DEFAULT_STOCK } from '../../export/stocks.ts'
 import { formatPrint, RASTER_FORMATS, VECTOR_FORMATS, type PrintFormat } from '../../export/format.ts'
+import { download } from '../../export/print.ts'
 import {
-  CONTOURS, DURATIONS, PITCHES, RADII, SCALES, SHOTS, SUBJECTS, TEXTURES, VIEWS,
+  CONTOURS, DURATIONS, PITCHES, RADII, SCALES, SHOTS, SUBJECTS, TEXTURES, VIEWS, WALK_SPEEDS,
   type StillOptions, type PlateOptions, type FieldOptions, type FilmOptions,
 } from '../../export/options.ts'
 import './exportPanel.css'
@@ -19,7 +20,7 @@ export interface ExportPanelOptions {
   readonly still: Producer<StillOptions>
   readonly plate: Producer<PlateOptions>
   readonly field: Producer<FieldOptions>
-  readonly film: Producer<FilmOptions>
+  readonly film: (options: FilmOptions, signal?: AbortSignal, progress?: (done: number, total: number) => void) => Promise<Edition>
   readonly onDownload?: (kind: PrintKind) => void
   readonly onClose?: () => void
 }
@@ -35,6 +36,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   type Job = { ticket: number; kind: PrintKind; make: () => Promise<Edition> }
   let queued: Job | null = null
   let running = false
+  let motionAbort: AbortController | null = null
   let visit = 0
   let source: { key: string; edition: Edition } | null = null
 
@@ -53,12 +55,27 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   motion.className = 'gd-export__fields'
   motion.setAttribute('role', 'group')
   motion.setAttribute('aria-label', 'Motion settings')
+  const motionFooter = document.createElement('div')
+  motionFooter.className = 'gd-artwork__caption'
+  const motionNote = document.createElement('p')
+  motionNote.className = 'gd-artwork__note gd-export__motion-status'
+  motionNote.setAttribute('role', 'status')
   const record = button({ text: 'Record', icon: 'video', onClick: () => {
-    if (running || page !== 'motion') return
-    const settings: FilmOptions = { shot: shot.value!, seconds: Number(length.value), radius: radius.value! }
-    request('film', () => options.film(settings))
+    if (running || page !== 'motion' || !view.isOpen) return
+    const settings: FilmOptions = { shot: shot.value!, seconds: Number(length.value), radius: radius.value!, speed: speed.value! }
+    const controller = new AbortController()
+    motionAbort = controller
+    request('film', async () => {
+      try { return await options.film(settings, controller.signal, (done, total) => {
+        if (!controller.signal.aborted && page === 'motion') motionNote.textContent = `Recording ${Math.ceil(done / total * settings.seconds)} / ${settings.seconds} s…`
+      }) } finally { if (motionAbort === controller) motionAbort = null }
+    })
   } })
-  const art = artwork(options.onDownload, [record])
+  const motionActions = document.createElement('div')
+  motionActions.className = 'gd-artwork__actions'
+  motionActions.append(record)
+  motionFooter.append(motionNote, motionActions)
+  const art = artwork(options.onDownload)
 
   const active = (ticket: number): boolean => generation === ticket && view.isOpen
   const busy = (): void => {
@@ -80,16 +97,27 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
         queued = null
         try {
           const edition = await job.make()
-          if (active(job.ticket)) await art.show(edition, job.kind)
+          if (active(job.ticket)) {
+            if (job.kind === 'film') {
+              download(edition.print)
+              options.onDownload?.('film')
+              motionNote.textContent = edition.note ?? 'Downloaded.'
+            } else await art.show(edition, job.kind)
+          }
         } catch (error) {
-          if (active(job.ticket)) art.failed(error instanceof Error ? error.message : String(error))
+          if (active(job.ticket)) {
+            const message = error instanceof Error ? error.message : String(error)
+            if (job.kind === 'film') motionNote.textContent = message
+            else art.failed(message)
+          }
         }
       }
     } finally { running = false; busy() }
   }
   const request = (next: PrintKind, make: () => Promise<Edition>): void => {
     queued = { ticket: ++generation, kind: next, make }
-    art.pending(next)
+    if (next === 'film') motionNote.textContent = 'Recording…'
+    else art.pending(next)
     void drain()
   }
   const refresh = (): void => {
@@ -127,13 +155,15 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   const pitch = select({ label: 'Pitch', options: PITCHES, value: 'fine', onChange: refresh })
   const texture = select({ label: 'Texture', options: TEXTURES, value: 'weave', onChange: refresh })
   const motionChanged = (): void => {
-    if (page === 'motion') { generation++; art.clear() }
+    if (page === 'motion') { generation++; motionNote.textContent = '' }
     radius.el.hidden = shot.value === 'walk'
+    speed.el.hidden = shot.value !== 'walk'
   }
   const shot = select({ label: 'Shot', options: SHOTS, value: 'grand', onChange: motionChanged })
   const radius = select({ label: 'Radius', options: RADII, value: 'medium', onChange: motionChanged })
   const length = select({ label: 'Length', options: DURATIONS, value: '20', onChange: motionChanged })
-  motion.append(shot.el, radius.el, length.el)
+  const speed = select({ label: 'Speed', options: WALK_SPEEDS, value: 'slow', onChange: motionChanged })
+  motion.append(shot.el, radius.el, speed.el, length.el)
   extras.append(grain.el, stamp.el)
 
   const formats: readonly { kind: StaticKind; text: string; icon: IconName }[] = [
@@ -158,16 +188,22 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     formatButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(formats[i].kind === kind)))
   }
   const navigate = (next: Page): void => {
+    motionAbort?.abort()
     generation++
     visit++; source = null
     queued = null
     art.clear()
+    motionNote.textContent = ''
     page = next
     landing.hidden = next !== 'choose'
     workspace.hidden = next === 'choose'
     back.hidden = next === 'choose'
     choices.hidden = fields.hidden = extras.hidden = next !== 'static'
     motion.hidden = record.hidden = next !== 'motion'
+    art.el.hidden = art.footer.hidden = next !== 'static'
+    motionFooter.hidden = next !== 'motion'
+    radius.el.hidden = shot.value === 'walk'
+    speed.el.hidden = shot.value !== 'walk'
     view.el.dataset.page = next
     view.el.querySelector('.gd-panel__title')!.textContent = next === 'choose' ? 'Export' : `Export ${next}`
     view.el.querySelector('.gd-panel__body')!.scrollTop = 0
@@ -188,11 +224,13 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     ;(previous === 'motion' ? motionEntry : staticEntry).focus()
   } })
   workspace.append(choices, fields, extras, motion, art.el)
-  view = dialog({ title: 'Export', leading: back, register: 'instrument', body: [landing, workspace], footer: [art.footer], scrim: 'clear', onClose: () => {
+  view = dialog({ title: 'Export', leading: back, register: 'instrument', body: [landing, workspace], footer: [art.footer, motionFooter], scrim: 'clear', onClose: () => {
+    motionAbort?.abort()
     generation++
     visit++; source = null
     queued = null
     art.clear()
+    motionNote.textContent = ''
     options.onClose?.()
   } })
   view.el.classList.add('gd-export')

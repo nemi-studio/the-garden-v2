@@ -17,9 +17,10 @@ try { await access(out); throw new Error('Output exists; choose a fresh destinat
 destination({ requested: out, tool })
 const cases = [
   { id: 'authored-walk-10', fixture: 'authored', shot: 'walk', seconds: 10 },
+  { id: 'authored-walk-medium-20', fixture: 'authored', shot: 'walk', speed: 'medium', seconds: 20 },
   { id: 'authored-orbit-20', fixture: 'authored', shot: 'orbit', seconds: 20 },
   { id: 'authored-grand-30', fixture: 'authored', shot: 'grand', seconds: 30 },
-  { id: 'maximal-walk-30', fixture: 'maximal', shot: 'walk', seconds: 30 },
+  { id: 'maximal-walk-30', fixture: 'maximal', shot: 'walk', speed: 'fast', seconds: 30 },
   { id: 'maximal-orbit-30', fixture: 'maximal', shot: 'orbit', seconds: 30 },
   { id: 'maximal-grand-30', fixture: 'maximal', shot: 'grand', seconds: 30 },
   { id: 'tending-walk-10', fixture: 'authored', shot: 'walk', seconds: 10, tending: true },
@@ -52,33 +53,52 @@ try {
       await section.getByRole('combobox', { name: label, exact: true }).click()
       await page.getByRole('option', { name: value, exact: true }).click()
     }
+    if (c.shot === 'walk') {
+      await section.getByRole('combobox', {name:'Speed',exact:true}).click()
+      const value=c.speed ?? 'slow'
+      await page.getByRole('option',{name:value[0].toUpperCase()+value.slice(1),exact:true}).click()
+    }
     const before = await page.evaluate(tending => {
       const a = window.__garden
-      a.pause(); a.setTime(0); a.step(12)
+      a.pause(); a.setTime(113.25); a.step(12)
       if (tending) {
         const s = structuredClone(a.schema()); s.palette.bloomColour = 'white'; s.palette.blooms = 'abundant'
         a.tend(s); a.setTime(a.tending().tStart + 2); a.step(12)
         if (a.tending().phase === 'idle') throw new Error('Tending case did not enter a transition')
       }
+      const canvas=a.__engine.canvas, capture=canvas.captureStream.bind(canvas)
+      window.__filmSamples=[]
+      canvas.captureStream=(...args)=>{
+        const stream=capture(...args), track=stream.getVideoTracks()[0], request=track.requestFrame.bind(track)
+        track.requestFrame=()=>{const info=a.info();window.__filmSamples.push({t:info.t,pose:info.pose,ground:a.heightFor(info.pose.position[0],info.pose.position[2])});request()}
+        return stream
+      }
       return { info: a.info(), tending: a.tending() }
     }, Boolean(c.tending))
     const start = Date.now()
+    const downloading = page.waitForEvent('download', {timeout: 240_000})
     await section.getByRole('button', { name: 'Record', exact: true }).click()
-    await page.waitForFunction(() => document.querySelector('.gd-artwork video')?.readyState >= 2, null, { timeout: 240_000 })
-    const downloading = page.waitForEvent('download')
-    await section.getByRole('button', { name: 'Download', exact: true }).click()
     const download = await downloading
     await download.saveAs(guardWrite(join(out, `${c.id}.webm`), { tool }))
     await section.getByRole('button', { name: 'Record', exact: true }).waitFor({ state: 'visible' })
     await page.waitForFunction(() => document.querySelector('.gd-export').dataset.producing === 'false')
     const after = await page.evaluate(() => ({ info: window.__garden.info(), tending: window.__garden.tending() }))
-    const status = await section.locator('.gd-artwork__note').innerText()
+    const status = await section.locator('.gd-export__motion-status').innerText()
+    const samples=await page.evaluate(()=>window.__filmSamples)
+    const clockPass=samples.length===c.seconds*30 && samples.every((s,i)=>Math.abs(s.t-before.info.t-i/30)<1e-9)
+    const noPreview=await page.locator('.gd-artwork video').count()===0 && await page.locator('.gd-artwork').isHidden()
+    const orbitPass=c.shot==='walk' || (new Set(samples.map(s=>s.pose.position[1])).size===1 && samples.every(s=>s.pose.position[1]-s.ground>=6-1e-8))
+    const expectedSpeed={slow:.432,medium:3.4,fast:6.1}[c.speed??'slow']
+    const p=samples.at(-1)?.pose.position, p0=before.info.pose.position
+    const walkPass=c.shot!=='walk' || Math.abs(Math.hypot(p[0]-p0[0],p[2]-p0[2])-expectedSpeed*(samples.length-1)/30)<1e-8
     const a = before.info, b = after.info
     const restored = a.paused === b.paused && a.walkPaused === b.walkPaused && a.walking === b.walking
       && a.t === b.t && a.frozen === b.frozen && a.dpr === b.dpr && JSON.stringify(a.pose) === JSON.stringify(b.pose)
     const transitionHeld = !c.tending || JSON.stringify(before.tending) === JSON.stringify(after.tending)
     const r = { ...c, bytes: (await readFile(join(out, `${c.id}.webm`))).length,
-      wallSeconds: (Date.now() - start) / 1000, status, restored, transitionHeld, before, after }
+      wallSeconds: (Date.now() - start) / 1000, status, restored, transitionHeld, clockPass, noPreview, orbitPass, walkPass, before, after,
+      first:samples[0],last:samples.at(-1), filename:download.suggestedFilename() }
+    await save(`${c.id}-samples.json`,JSON.stringify(samples))
     report.cases.push(r)
     console.log(`${c.id}: ${status} · restored ${restored} · transition held ${transitionHeld}`)
   }
@@ -96,7 +116,7 @@ for (const c of report.cases) {
     const decode = await exec('ffmpeg', ['-v', 'error', '-i', file, '-fps_mode', 'passthrough', '-enc_time_base', '1:1000', '-f', 'null', '-'], { maxBuffer: 8e6 })
     c.decoded = { codec: video.codec_name, width: video.width, height: video.height, frames, duration,
       effectiveFps: frames / duration, errors: decode.stderr }
-    c.functionalPass = c.bytes > 1000 && frames >= c.seconds * 30 * 0.9 && !decode.stderr && c.restored && c.transitionHeld
+    c.functionalPass = c.bytes > 1000 && frames >= c.seconds * 30 * 0.9 && !decode.stderr && c.restored && c.transitionHeld && c.clockPass && c.noPreview && c.orbitPass && c.walkPass
     c.realtimePass = duration <= c.seconds * 1.1 && frames >= c.seconds * 30 * 0.97
     const files = []
     for (const [label, t] of [['start', 0], ['middle', duration * 0.5], ['end', duration * 0.96]]) {
@@ -109,4 +129,4 @@ for (const c of report.cases) {
   } catch (e) { report.errors.push(`${c.id}: ${e.stack}`) }
 }
 await save('report.json', JSON.stringify(report, null, 2))
-if (report.errors.length || report.cases.length !== cases.length || report.cases.some(c => !c.functionalPass)) process.exitCode = 1
+if (report.errors.length || report.cases.length !== cases.length || report.cases.some(c => !c.functionalPass || !c.realtimePass)) process.exitCode = 1

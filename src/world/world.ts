@@ -35,6 +35,9 @@ type TSL = any
 export class World {
   readonly scene = new Scene()
   readonly timeline = new Timeline()
+  /** Export-only hold on the current revision. Ambient time can keep moving in Film
+   * without committing a tend that must still be in progress when the visitor returns. */
+  captureRevisionTime: number | null = null
   readonly poles = new Poles()
   readonly atmosphere: Atmosphere
   readonly terrain = new TerrainField()
@@ -158,10 +161,10 @@ export class World {
     // THE TRANSITION'S CLOCK IS THE WORLD'S CLOCK (TENDING.md §4.1). `τ = t − tStart`, so
     // pinning `t` pins the transition, and there is no second clock to get out of step.
     // Set BEFORE anything reads it, so every system in this tick sees one τ.
-    tendAt(this.timeline.t)
+    tendAt(this.captureRevisionTime ?? this.timeline.t)
     // The window has closed and the world has to become single-world again before `τ` may
     // drop back to idle — see `finishSettling` for the reversion bug that proves it.
-    if (tend().phase === 'settled') this.settleTend()
+    if (this.captureRevisionTime === null && tend().phase === 'settled') this.settleTend()
     this.eye.copy(camera.position)
     this.terrain.update(this.eye.x, this.eye.z)
     this.groundSubstance.update(camera)

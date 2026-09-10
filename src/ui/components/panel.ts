@@ -176,6 +176,9 @@ export function dialog(options: DialogOptions): DialogHandle {
     // backdrop. `mousedown` rather than `click`, so a drag that starts inside the dialog
     // and ends outside it does not close it.
     el.addEventListener('mousedown', (e) => {
+      // A dropdown may extend beyond the sheet. Its options are still dialog
+      // content; only a press retargeted to the dialog itself can be the backdrop.
+      if (e.target !== el) return
       const box = el.getBoundingClientRect()
       const inside =
         e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom

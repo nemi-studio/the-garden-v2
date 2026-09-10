@@ -171,6 +171,9 @@
   transform: translateY(0);
 }
 
+/* The shared panel's display:flex must not override a closed native dialog. */
+.gd-dialog:not([open]) { display: none; }
+
 /* The entry keyframe of a discrete transition: what it looks like the instant before it is
    shown. Without this the dialog would fade out but appear instantly. */
 @starting-style {

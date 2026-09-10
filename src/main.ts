@@ -637,12 +637,12 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
      * could not keep up, how far behind it fell — because a film that quietly ran slow is a
      * film somebody would only discover was wrong after sharing it.
      */
-    film: async (options) => {
-      const made = await film(engine, provenance(), options)
+    film: async (options, signal, progress) => {
+      const made = await film(engine, provenance(), options, progress, signal)
       const size = `${(made.blob.size / 1024 / 1024).toFixed(1)} MB`
       return { print: made, note: made.late > 0
-        ? `Recorded ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`
-        : `Recorded ${made.seconds}s at 30 fps (${size}).` }
+        ? `Downloaded ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`
+        : `Downloaded ${made.seconds}s at 30 fps (${size}).` }
     },
     onDownload: kind => track('export', { kind }),
     onClose: () => engine.canvas.focus(),

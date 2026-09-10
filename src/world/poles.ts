@@ -235,7 +235,7 @@ class Pole {
     const angle = clamp(f, -1, 1).acos()
     const radius = angle.div(this.haloAngle.mul(1.1))
     const falloff = exp(radius.mul(radius).mul(-2)).mul(smoothstep(0, 0.18, f))
-    return (color(this.kHalo) as TSL).add(this.dHalo).mul(falloff).mul(0.032).mul(scale).mul(this.gain)
+    return (color(this.kHalo) as TSL).add(this.dHalo).mul(falloff).mul(0.0384).mul(scale).mul(this.gain)
   }
 
   glow(dir: TSL, scale: TSL): TSL {

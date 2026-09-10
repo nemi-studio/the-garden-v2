@@ -22,9 +22,12 @@ try {
     const create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL)
     URL.createObjectURL=b=>{const u=create(b);window.__urls.add(u);return u}
     URL.revokeObjectURL=u=>{window.__urls.delete(u);revoke(u)}
-    const make=kind=>async options=>{
+    const make=kind=>async (options,signal)=>{
       window.__active++;window.__peak=Math.max(window.__active,window.__peak);window.__calls.push({kind,options})
-      try {await new Promise((resolve,reject)=>window.__waiting.push({resolve,reject}))}finally{window.__active--}
+      try {await new Promise((resolve,reject)=>{
+        const waiting={resolve,reject};window.__waiting.push(waiting)
+        signal?.addEventListener('abort',()=>{window.__waiting.splice(window.__waiting.indexOf(waiting),1);reject(new DOMException('Cancelled','AbortError'))},{once:true})
+      })}finally{window.__active--}
       return {print:{blob:new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><metadata>${JSON.stringify({kind,options})}</metadata><rect width="1600" height="1000" fill="#f0eee5"/><circle cx="800" cy="500" r="300" fill="#1a1a1a"/></svg>`],{type:'image/svg+xml'}),filename:'test.svg',scale:1,stock:options.stock}}
     }
     window.__panel=exportPanel({still:make('still'),plate:make('plate'),field:make('field'),film:make('film')})
@@ -80,6 +83,19 @@ try {
   await page.getByRole('button',{name:'Close',exact:true}).click()
   await page.waitForFunction(()=>window.__urls.size===0)
   check('closing releases all URLs after queue and error paths',await page.evaluate(()=>window.__urls.size===0))
+  await page.evaluate(()=>window.__panel.open())
+  await page.getByRole('button',{name:'Export motion',exact:true}).click()
+  await page.getByRole('button',{name:'Record',exact:true}).click()
+  check('recording owns the renderer and has no preview',await page.evaluate(()=>window.__active===1)&&await page.locator('.gd-artwork').isHidden())
+  await page.getByRole('button',{name:'Back',exact:true}).click()
+  await page.waitForFunction(()=>window.__active===0)
+  check('Back cancels recording and releases the producer',await page.evaluate(()=>window.__waiting.length===0&&window.__urls.size===0))
+  await page.getByRole('button',{name:'Export motion',exact:true}).click()
+  await page.getByRole('button',{name:'Record',exact:true}).click()
+  const downloaded=page.waitForEvent('download')
+  await finish();await downloaded
+  await page.waitForFunction(()=>document.querySelector('.gd-export').dataset.producing==='false'&&window.__urls.size===0)
+  check('a successful recording downloads without retaining preview bytes',await page.locator('.gd-artwork video').count()===0&&await page.evaluate(()=>window.__urls.size===0))
 } catch(e){report.errors.push(e.stack);console.error(e)} finally {await b.close()}
 await writeFile(guardWrite(join(out,'report.json'),{tool}),JSON.stringify(report,null,2))
 if(report.errors.length||Object.values(report.checks).some(v=>!v))process.exitCode=1

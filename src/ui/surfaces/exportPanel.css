@@ -20,3 +20,7 @@
 
 .gd-export[data-page='choose'] .gd-panel__footer { display: none; }
 .gd-export .gd-panel__body { min-height: 0; }
+/* The compact motion sheet has no scrolling preview. Let its short lists open over
+   the garden, instead of scrolling the field labels underneath the fixed header. */
+.gd-export.gd-dialog[data-page='motion'],
+.gd-export[data-page='motion'] .gd-panel__body { overflow: visible; }
