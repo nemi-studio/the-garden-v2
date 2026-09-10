@@ -3794,3 +3794,15 @@ and one corpus repeat have 1–3px/maxΔ1 signatures. BASELINE and the retained 
 directory record all exact signatures. No repeat-until-green attempt or gate widening.
 The older maximal fault (t=3600,30px,maxΔ24; predecessor t=780,104px,maxΔ14 cleared only on
 isolated repeat) and t=3600 far-out-east one-pixel observation remain open historical facts.
+
+Publication verified: **463f434**, live domain assets/OG byte-identical; **6/6** real
+entry/tend/short-link checks and **67/67** live viewer checks including Film. The gate
+exceptions remain recorded, without reclassification or relaxed limits.
+
+On Calvin's subsequent explicit request, remove redundant media from both v2/v3 `shots`
+folders after release. Preserve every epoch, all reports/logs, compact visual summaries,
+current approved preview/live proof, representative Film captures and open-fault pairs.
+This is a deliberate exception to retaining entire old lane capture directories, not to
+the immutable epoch rule. A reviewed inventory precedes deletion; every retained regular
+file is hashed before and after. Result: **4,958 files, 23.55 GB removed**, about **2.06 GB**
+remaining across the two folders. See SCREENSHOT-CLEANUP.md and the complete local manifest.

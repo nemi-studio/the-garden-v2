@@ -4275,3 +4275,32 @@ one-pixel far-out-east at t=3600 is likewise not declared repaired.
 
 Release proceeds under the user's explicit publication request and direction to retain
 carried reds rather than widen gates. Production verification follows separately.
+
+### Production verification and requested capture cleanup — 10 September
+
+**463f434** is live at **garden.nemi.studio**. The served JavaScript
+`index-5bnnE3aq.js`, CSS `index-BBCJlQ1e.css`, and updated `og.jpg` all match the tested
+local files byte-for-byte; served HTML carries the new epoch image URL.
+`release/live-fingerprint.json` records the hashes and verification time.
+
+The live domain passes **6/6** fresh-entry/tending/link checks: full night from entry,
+one real `Make the blossom white` request through `/api/garden`, unchanged seed, actual
+short-link minting, and identical complete schema/seed after a fresh-context round trip
+through `https://garden.nemi.studio/g/b67pd59mzx`. The live viewer passes **67/67** with no
+page errors: actual PNG/JPG/SVG downloads match their previews, navigation and zoom work,
+and a real 10s Film records, plays and restores the engine. This does not erase the
+strict image/census exceptions above. Records and screenshots: `release/live-entry/`,
+`release/live-viewer/` under the sky-overhang-formats lane.
+
+After publication Calvin explicitly requested removal of unnecessary old image checks
+from both v2/v3 `shots` folders. **4,958 generated files / 23,548,715,630 bytes** were
+removed. This authorised storage cleanup supersedes earlier statements that all full
+lane captures remain on disk: successful and superseded full sweeps/duplicate exports
+were pruned. Reports/logs, every declared epoch, compact sheets, current approved review,
+live proof, representative Film files and the actual unresolved-fault source pairs remain.
+All **1,096 retained files** were checked; regular-file SHA-256 values are unchanged.
+No tracked source file, reference asset or file outside the requested folders was deleted.
+The complete inventory/deletion record is `shots/cleanup-2026-09-10.json` and
+`shots/cleanup-2026-09-10-result.json`; [SCREENSHOT-CLEANUP.md](SCREENSHOT-CLEANUP.md)
+records the retention policy and totals. Prior full-frame claims remain historical records,
+not claims that every superseded diagnostic is still available after this requested cleanup.
