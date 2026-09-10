@@ -2,7 +2,7 @@
  * raster copies include the entire artboard, including every ink annotation. */
 import type { Print } from './print'
 import { withPngMetadata } from './pngMetadata'
-import { stockFor, stockMetadata } from './stocks'
+import { stockFor, stockMetadata, SCREEN_METADATA } from './stocks'
 
 export const RASTER_FORMATS = [{ value: 'png', text: 'PNG' }, { value: 'jpg', text: 'JPG' }] as const
 export const VECTOR_FORMATS = [{ value: 'svg', text: 'SVG' }, ...RASTER_FORMATS] as const
@@ -35,7 +35,8 @@ export async function formatPrint(print: Print, format: PrintFormat): Promise<Pr
     if (!canvas.width || !canvas.height) throw new Error('This drawing has no image size.')
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('This browser could not prepare the print.')
-    const stock = stockFor(print.stock)
+    const original = print.stock === 'none'
+    const stock = stockFor(original ? undefined : print.stock)
     ctx.fillStyle = stock.paper
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(image, 0, 0)
@@ -44,7 +45,7 @@ export async function formatPrint(print: Print, format: PrintFormat): Promise<Pr
       else reject(new Error(`This browser could not encode ${format.toUpperCase()}.`))
     // Maximum JPEG quality avoids chroma subsampling eroding fine coloured dots.
     }, mime[format], 1))
-    const metadata = stockMetadata(stock)
+    const metadata = original ? SCREEN_METADATA : stockMetadata(stock)
     const blob = await (format === 'png' ? withPngMetadata(encoded, metadata) : withJpegMetadata(encoded, metadata))
     return { ...print, blob, plate: undefined, filename: print.filename.replace(/\.[^.]+$/, `.${format}`) }
   } finally {

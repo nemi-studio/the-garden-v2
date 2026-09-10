@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {FILM_FPS, FILM_SPEED, filmTime, walkFrames, orbitFrames} from '../src/export/filmPath.ts'
+import {FILM_FPS, FILM_SPEED, filmTime, loopTime, loopTurn, walkFrames, orbitFrames} from '../src/export/filmPath.ts'
 import {EYE_HEIGHT, EYE_SMOOTHING, WALK_SPEED, SPRINT_SPEED} from '../src/world/config.ts'
 import {GUIDED_WALK_SPEED} from '../src/view/walk.ts'
 import type {Pose} from '../src/view/rig.ts'
@@ -47,5 +47,29 @@ test('orbits keep one altitude and target while clearing every hill on the compl
     assert.notDeepEqual(poses[0],poses.at(-1))
     const distance=(a:Pose,b:Pose)=>Math.hypot(...a.position.map((v,i)=>v-b.position[i]))
     assert.ok(Math.abs(distance(poses[0],poses[1])-distance(poses[0],poses.at(-1)!))<1e-10)
+  }
+})
+test('the 360 portfolio loop returns exactly to its first pose with a gentle camera seam',()=>{
+  const n=600,centre={x:10,y:20,z:-40},ground=(x:number,z:number)=>Math.sin(x*.12)*13+Math.cos(z*.2)*7
+  const poses=orbitFrames(centre,39,n,ground,47,true)
+  assert.deepEqual(poses.at(-1),poses[0])
+  assert.equal(new Set(poses.map(p=>p.position[1])).size,1)
+  const progress=Array.from({length:n},(_,i)=>loopTurn(i,n))
+  assert.equal(progress[0],0);assert.equal(progress.at(-1),1)
+  progress.slice(1).forEach((p,i)=>assert.ok(p>progress[i]))
+  assert.ok(progress[1]<1/n/100)
+  assert.ok(1-progress[n-2]<1/n/100)
+  for(const p of poses) assert.ok(p.position[1]>=ground(p.position[0],p.position[2])+6-1e-10)
+})
+test('360 ambience closes at the same time without ever exceeding live speed or going negative',()=>{
+  for(const start of [0,73.25,3600]){
+    const values=Array.from({length:600},(_,i)=>loopTime(start,i,600))
+    assert.equal(values[0],start);assert.equal(values.at(-1),start)
+    assert.ok(Math.max(...values)>start+6)
+    for(let i=1;i<values.length;i++){
+      assert.ok(values[i]>=start)
+      assert.ok(Math.abs(values[i]-values[i-1])<=1/FILM_FPS)
+      assert.ok(Math.abs(values[i]-values[599-i])<1e-10)
+    }
   }
 })

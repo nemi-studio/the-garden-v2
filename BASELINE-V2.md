@@ -4388,3 +4388,63 @@ evidence files (257,421,198 bytes), including strict-fault source pairs, compact
 representative speed/shot recordings and live proof; retained hashes are unchanged.
 The new118MB canonical epoch and all previous epochs are untouched. The lane's
 `cleanup.json` and `cleanup-result.json` record the complete inventory and result.
+
+### Original-colour Still and Orbit — 360 — 10 September
+
+Add **None**, last after the five colour papers, to Still's Paper colour selector. Cream
+remains the initial selection. None exports the original screen colours as PNG or JPG,
+without ink conversion or the additional print-grain preset. Filename and embedded
+metadata explicitly declare `none`. Its optional timestamp is an appended cream strip;
+picture pixels are unchanged. This is not another contrast-tested paper pair. Line drawing
+and Dot print keep the last actual paper choice, and choosing any actual paper restores
+the shared edition across all three.
+
+Add **Orbit — 360**, an automatic twenty-second turn around the grand tree (current place
+if absent), with the existing radius choice and no speed/length controls. Camera height
+remains constant. Ease into the exact first/last pose and sample a gently reversing ambient
+breath so foliage, grass, petals and sky also return to the starting state. Only this
+portfolio preset loops its time; regular Film still uses `start + frame/30`. Downloads
+remain automatic, with no motion preview.
+
+The scope is export/UI only. No world rendering, schema, codec, seed streams, population,
+terrain, entry thresholds or grade standards change. Retain epoch
+**drawn-night-film-realtime-v3**. The standing fresh-entry census and its known limitations,
+and the historical unclassified strict-pixel faults above, remain applicable and open.
+This lane does not claim to have rerun the census or the 224-check prose corpus.
+
+Evidence: `shots/lanes/still-none-orbit360/`:
+
+- Build/types, five stock contrasts, key-leak and **261/261** units pass.
+- Original Still product checks **16/16**: all six choices in the requested order;
+  None's 2560×1600 PNG is pixel-identical to a settled screen capture; JPG fidelity
+  **50.89dB**; preview/download bytes, metadata, optional timestamp, shared paper state,
+  and restored view/time pass.
+- Existing viewer **72/72**, all-paper file formats **130/130**, queue lifecycle **19/19**,
+  recorder failures/clock checks **16/16**, including cancelling the new loop.
+- Film **11/11 functional and timing cases** pass: the existing eight speed/shot/duration
+  cases and three new 360 cases (authored, maximal, active tend). All 7,200 requested
+  frames decode in this non-instrumented matrix, with unchanged timing budgets. The three
+  360 clips each decode600 frames in20.033/20.037/20.062s and return exactly to their
+  starting camera pose and virtual time. All orbit heights and restoration checks pass.
+- `seams-decoded/` reads those same movies. First/last decoded images retain the same
+  composition, with30.50/31.05/30.48dB fidelity (lossy VP9, not claimed byte-identical).
+  The separately instrumented authored loop's actual raw first/last frames are
+  **byte-identical: 0/4,096,000 pixels changed, maxΔ0**. Its two extra raw readbacks add
+  capture cost;599/600 frames decode in20.078s, inside the unchanged recorder budget.
+
+The first Still diagnostic read an old PassNode frame before a browser-frame boundary
+and inspected the dropdown before its reveal. Correcting that test timing gives the strict
+pixel/ordering results above, without changing the producer or its tolerances. The first
+Film extraction invocation lost a comma escape; the recorded movies already passed their
+functional/decoding checks. `film-seam.mjs` extracts their endpoints with the corrected
+filter, without re-recording them. The initial diagnostic logs remain. A grade-frame
+collection helper also assumed an `entrance` pose existed in the old determinism manifest;
+it does not. The finished authored sweep is retained as a result, the remaining fixtures
+continue once, and the standard eight-frame night audition supplies the grade input.
+
+Lane-end acceptance: **336/336** six-fixture determinism at t=0/3600; **26/26**
+byte-identical comparisons against `drawn-night-film-realtime-v3`; **11/11 drawn-night-1**
+grades with the existing thresholds. No new pixel exception appeared in these sweeps.
+Their passing results do not close the earlier unclassified faults or the carried entry
+predicate limitations. Passing temporary full-sweep captures are removed after measurement;
+logs, reports, source loop endpoints and representative movies remain.

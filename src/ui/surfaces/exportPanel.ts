@@ -6,11 +6,11 @@ import { dialog, type DialogHandle } from '../components/panel.ts'
 import { select } from '../components/select.ts'
 import { type IconName } from '../icons.ts'
 import { artwork, type Edition, type PrintKind } from '../components/artwork.ts'
-import { STOCKS, DEFAULT_STOCK } from '../../export/stocks.ts'
+import { STOCKS, STILL_STOCKS, DEFAULT_STOCK } from '../../export/stocks.ts'
 import { formatPrint, RASTER_FORMATS, VECTOR_FORMATS, type PrintFormat } from '../../export/format.ts'
 import { download } from '../../export/print.ts'
 import {
-  CONTOURS, DURATIONS, PITCHES, RADII, SCALES, SHOTS, SUBJECTS, TEXTURES, VIEWS, WALK_SPEEDS,
+  CONTOURS, DURATIONS, PITCHES, RADII, SCALES, SHOTS, SUBJECTS, TEXTURES, VIEWS, WALK_SPEEDS, ORBIT_360_SECONDS,
   type StillOptions, type PlateOptions, type FieldOptions, type FilmOptions,
 } from '../../export/options.ts'
 import './exportPanel.css'
@@ -62,7 +62,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   motionNote.setAttribute('role', 'status')
   const record = button({ text: 'Record', icon: 'video', onClick: () => {
     if (running || page !== 'motion' || !view.isOpen) return
-    const settings: FilmOptions = { shot: shot.value!, seconds: Number(length.value), radius: radius.value!, speed: speed.value! }
+    const settings: FilmOptions = { shot: shot.value!, seconds: shot.value === 'orbit-360' ? ORBIT_360_SECONDS : Number(length.value), radius: radius.value!, speed: speed.value! }
     const controller = new AbortController()
     motionAbort = controller
     request('film', async () => {
@@ -122,6 +122,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   }
   const refresh = (): void => {
     if (!view?.isOpen || page !== 'static') return
+    grain.el.hidden = kind !== 'still' || stillStock.value === 'none'
     const shared = { stock: stock.value!, timestamp: stamp.control.checked }
     const format = kind === 'still' ? rasterFormat.value! : vectorFormat.value!
     const produce = <O,>(settings: O, make: Producer<O>, format: PrintFormat): void => {
@@ -133,7 +134,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
       })
     }
     if (kind === 'still') {
-      const settings = { ...shared, scale: Number(scale.value), grain: grain.control.checked }
+      const settings = { ...shared, stock: stillStock.value!, scale: Number(scale.value), grain: stillStock.value === 'none' ? false : grain.control.checked }
       produce(settings, options.still, format)
     } else if (kind === 'plate') {
       const settings = { ...shared, subject: subject.value!, view: angle.value!, contour: contour.value! }
@@ -143,7 +144,14 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
       produce(settings, options.field, format)
     }
   }
-  const stock = select({ label: 'Paper colour', options: STOCKS, value: DEFAULT_STOCK, onChange: refresh })
+  const stock = select({ label: 'Paper colour', options: STOCKS, value: DEFAULT_STOCK, onChange: value => {
+    stillStock.setValue(value)
+    refresh()
+  } })
+  const stillStock = select({ label: 'Paper colour', options: STILL_STOCKS, value: DEFAULT_STOCK, onChange: value => {
+    if (value !== 'none') stock.setValue(value)
+    refresh()
+  } })
   const rasterFormat = select({ label: 'File type', options: RASTER_FORMATS, value: 'png', onChange: refresh })
   const vectorFormat = select({ label: 'File type', options: VECTOR_FORMATS, value: 'svg', onChange: refresh })
   const scale = select({ label: 'Resolution', options: SCALES, value: '2', onChange: refresh })
@@ -158,6 +166,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     if (page === 'motion') { generation++; motionNote.textContent = '' }
     radius.el.hidden = shot.value === 'walk'
     speed.el.hidden = shot.value !== 'walk'
+    length.el.hidden = shot.value === 'orbit-360'
   }
   const shot = select({ label: 'Shot', options: SHOTS, value: 'grand', onChange: motionChanged })
   const radius = select({ label: 'Radius', options: RADII, value: 'medium', onChange: motionChanged })
@@ -182,9 +191,9 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     return choose
   })
   const arrange = (): void => {
-    fields.replaceChildren(stock.el, (kind === 'still' ? rasterFormat : vectorFormat).el, ...(kind === 'still' ? [scale.el] : kind === 'plate'
+    fields.replaceChildren((kind === 'still' ? stillStock : stock).el, (kind === 'still' ? rasterFormat : vectorFormat).el, ...(kind === 'still' ? [scale.el] : kind === 'plate'
       ? [subject.el, angle.el, contour.el] : [pitch.el, texture.el]))
-    grain.el.hidden = kind !== 'still'
+    grain.el.hidden = kind !== 'still' || stillStock.value === 'none'
     formatButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(formats[i].kind === kind)))
   }
   const navigate = (next: Page): void => {
@@ -204,6 +213,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     motionFooter.hidden = next !== 'motion'
     radius.el.hidden = shot.value === 'walk'
     speed.el.hidden = shot.value !== 'walk'
+    length.el.hidden = shot.value === 'orbit-360'
     view.el.dataset.page = next
     view.el.querySelector('.gd-panel__title')!.textContent = next === 'choose' ? 'Export' : `Export ${next}`
     view.el.querySelector('.gd-panel__body')!.scrollTop = 0

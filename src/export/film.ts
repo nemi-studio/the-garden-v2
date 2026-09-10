@@ -1,4 +1,5 @@
-/** Film samples the visitor's current garden at one virtual second per video second.
+/** Standard shots sample one virtual second per video second. Orbit — 360 explicitly
+ * closes both the camera path and ambient breath for a portfolio loop.
  * Camera paths are prepared independently of ambient time. MediaRecorder is paced at
  * 30fps; a slow device can lengthen a shot, but it never catches up by accelerating it.
  * Every success, cancellation and recorder failure restores the visitor's state. */
@@ -6,8 +7,9 @@ import type { Engine } from '../engine'
 import { heightFor } from '../world/terrain'
 import { filenameFor, type Provenance } from './sheet.ts'
 import type { FilmOptions, Radius, Shot } from './options.ts'
+import { ORBIT_360_SECONDS } from './options.ts'
 import type { Print } from './print.ts'
-import { FILM_FPS, FILM_SPEED, filmTime, orbitFrames, walkFrames } from './filmPath.ts'
+import { FILM_FPS, FILM_SPEED, filmTime, loopTime, orbitFrames, walkFrames } from './filmPath.ts'
 
 const RADIUS: Readonly<Record<Radius, number>> = { close: 0.9, medium: 1.5, wide: 2.6 }
 const CODECS = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
@@ -20,7 +22,7 @@ const wait = (ms: number): Promise<void> => new Promise(r => setTimeout(r, Math.
 
 function centreFor(engine: Engine, shot: Shot): { x: number; z: number; y: number; size: number } {
   const pose = engine.rig.getPose()
-  if (shot === 'grand') {
+  if (shot === 'grand' || shot === 'orbit-360') {
     const g = engine.world.flora.grand
     if (g.lobes.length > 0) return { x: g.base.x, z: g.base.z, y: g.base.y + g.stats.crownTop * 0.45, size: g.stats.crownTop }
   }
@@ -35,14 +37,16 @@ export async function film(
   signal?: AbortSignal,
 ): Promise<FilmResult> {
   signal?.throwIfAborted()
+  const closed = options.shot === 'orbit-360'
+  const seconds = closed ? ORBIT_360_SECONDS : options.seconds
   const speed = options.speed ?? 'slow'
-  if (!Number.isFinite(options.seconds) || options.seconds <= 0 || options.seconds > 30 ||
-    !['walk', 'orbit', 'grand'].includes(options.shot) || !(options.radius in RADIUS) || !(speed in FILM_SPEED)) {
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 30 ||
+    !['walk', 'orbit', 'grand', 'orbit-360'].includes(options.shot) || !(options.radius in RADIUS) || !(speed in FILM_SPEED)) {
     throw new Error('Choose a supported recording length, shot and speed.')
   }
   const mime = CODECS.find(c => MediaRecorder.isTypeSupported(c))
   if (!mime) throw new Error('This browser cannot record video from a canvas.')
-  const frames = Math.max(1, Math.round(options.seconds * FILM_FPS))
+  const frames = Math.max(1, Math.round(seconds * FILM_FPS))
   const centre = centreFor(engine, options.shot)
   const radius = Math.max(12, centre.size * RADIUS[options.radius])
   const wasPose = engine.rig.getPose(), wasMode = engine.rig.mode
@@ -52,7 +56,7 @@ export async function film(
   const wasRevisionTime = engine.world.captureRevisionTime
   const poses = options.shot === 'walk'
     ? walkFrames(wasPose, frames, speed, heightFor)
-    : orbitFrames(centre, radius, frames, heightFor, wasPose.fov)
+    : orbitFrames(centre, radius, frames, heightFor, wasPose.fov, closed)
   let stream: MediaStream | undefined, recorder: MediaRecorder | undefined
   let recorderError: Error | undefined, resolveFinished = (): void => {}
   const finished = new Promise<void>(resolve => { resolveFinished = resolve })
@@ -87,7 +91,7 @@ export async function film(
       checkRecording()
       if (recorder.state !== 'recording') throw new Error('The recorder stopped before the shot finished.')
       engine.rig.setPose(poses[i])
-      engine.world.timeline.setTime(filmTime(wasT, i))
+      engine.world.timeline.setTime(closed ? loopTime(wasT, i, frames) : filmTime(wasT, i))
       engine.step(2)
       await engine.settle()
       checkRecording()
@@ -127,5 +131,5 @@ export async function film(
   }
   const blob = new Blob(chunks, { type: mime })
   if (blob.size === 0) throw new Error('The recorder produced nothing. This browser may not allow canvas capture.')
-  return { blob, filename: filenameFor(provenance, `film-${options.shot}${options.shot === 'walk' ? `-${speed}` : ''}`, 'webm'), scale: 1, seconds: options.seconds, frames, late }
+  return { blob, filename: filenameFor(provenance, `film-${options.shot}${options.shot === 'walk' ? `-${speed}` : ''}`, 'webm'), scale: 1, seconds, frames, late }
 }

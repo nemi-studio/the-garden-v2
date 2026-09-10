@@ -8,6 +8,10 @@ export const STOCKS = [
 ] as const
 export type StockId = typeof STOCKS[number]['value']
 export type Stock = typeof STOCKS[number]
+/** Screen colour is a Still-only choice, not a sixth paper/ink pair. */
+export type StillStockId = StockId | 'none'
+export const STILL_STOCKS = [...STOCKS, { value: 'none', text: 'None' }] as const
+export const SCREEN_METADATA = 'Paper: None; edition: none; colours: original garden'
 export const DEFAULT_STOCK: StockId = 'cream'
 export const CONTRAST_FLOOR = 4.5
 export function stockFor(id: StockId = DEFAULT_STOCK): Stock {

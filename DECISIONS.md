@@ -3848,3 +3848,33 @@ Both orbit movies retain the measured altitude and ambient cadence and decode wi
 the existing budget. Retain the known strict-pixel exceptions. After verification remove
 977MB of duplicate lane captures under the requested retention policy; reports, fault
 pairs, representative movies, live proof and all canonical epochs remain.
+
+### 2026-09-10 — Original-colour Still and a closed portfolio orbit
+
+Calvin requested the screen-colour capture alongside the five paper editions, with the
+papers remaining primary, and an “Orbit — 360” preset suitable for looping, at an automatic
+medium pace. Direct deployment is authorised after checks.
+
+Add **None** as the last Still-only paper choice. Cream remains the initial selection.
+None bypasses ink conversion and the extra print grain; the existing frame capture,
+resolution controls and PNG/JPG encoders remain the source. Record `none` in filenames
+and metadata. An optional timestamp is appended on the existing cream caption strip,
+without changing picture pixels. None is not a sixth ink/paper pair or a waiver of the
+contrast gate. The other prints keep the last actual paper choice; choosing any real
+paper synchronises all three prints again.
+
+**Orbit — 360** makes one twenty-second circle around the grand tree, falling back to the
+current place when that tree is absent. Keep the radius choice, with no speed or length
+control for this preset. Use the existing fixed-altitude survey. Ease the first and last
+tenth of the turn and return to the exact first pose, including fov and target. To close
+the entire moving image, this preset alone samples a cosine ambient breath: forward and
+back over the same short interval, never faster than live time. It starts and ends at the
+visitor's exact t, with zero time velocity at the seam. This treatment was stated before
+validation. Standard Walk and orbit shots continue sampling one second per video second.
+No crossfade, duplicate scene, shader-clock override, or world change is introduced.
+
+This is an export-only addition. Retain **drawn-night-film-realtime-v3**: no renderer,
+schema, codec, seed stream, population, terrain, entry predicate or grade target changes.
+The source loop's actual first/last 2560×1600 frames are byte-identical (maxΔ0). Encoded
+VP9 is lossy, so decoded-image fidelity is reported separately from that strict result.
+BASELINE records the complete checks and the production verification.

@@ -2,7 +2,7 @@
  * Capture, resolution, grain and optional appended label retain their existing path.
  * Colour conversion happens only on the returned raster; the live world is untouched. */
 
-import { inkStill, stockFor, stockMetadata } from './stocks.ts'
+import { inkStill, stockFor, stockMetadata, SCREEN_METADATA } from './stocks.ts'
 import { withPngMetadata } from './pngMetadata.ts'
 import type { Engine } from '../engine'
 import { grabFrame } from './frame.ts'
@@ -21,8 +21,10 @@ export async function still(
   // nothing after the first call and is skipped for nobody, because a conditional await here
   // would be a second code path for one boolean.
   await readyForPrint()
-  const frame = await grabFrame(engine, options)
-  const stock = stockFor(options.stock)
+  const original = options.stock === 'none'
+  const frame = await grabFrame(engine, { ...options, grain: original ? false : options.grain })
+  // The optional appended timestamp still uses the established cream caption stock.
+  const stock = stockFor(original ? undefined : options.stock)
   const stamp = stampFor(frame.width, provenance, new Date(), options.timestamp)
 
   const out = document.createElement('canvas')
@@ -33,17 +35,19 @@ export async function still(
 
   ctx.drawImage(frame.image, 0, 0)
   frame.image.close()
-  const pixels = ctx.getImageData(0, 0, frame.width, frame.height)
-  inkStill(pixels.data, stock)
-  ctx.putImageData(pixels, 0, 0)
+  if (!original) {
+    const pixels = ctx.getImageData(0, 0, frame.width, frame.height)
+    inkStill(pixels.data, stock)
+    ctx.putImageData(pixels, 0, 0)
+  }
   drawStamp(ctx, stamp, 0, frame.height, frame.width, stock)
 
   return {
-    blob: await withPngMetadata(await toPng(out), stockMetadata(stock)),
-    filename: filenameFor(provenance, `still-${stock.value}`, 'png'),
+    blob: await withPngMetadata(await toPng(out), original ? SCREEN_METADATA : stockMetadata(stock)),
+    filename: filenameFor(provenance, `still-${original ? 'none' : stock.value}`, 'png'),
     // The scale that was actually rendered, so the panel can say so when the device
     // refused the one that was asked for.
     scale: frame.scale,
-    stock: stock.value,
+    stock: original ? 'none' : stock.value,
   }
 }

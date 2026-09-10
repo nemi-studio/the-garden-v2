@@ -12,7 +12,7 @@
  * design system without dragging a renderer in behind it.
  */
 
-import type { StockId } from './stocks.ts'
+import type { StockId, StillStockId } from './stocks.ts'
 
 /** One offer in a dropdown: what it is called, and what it means. */
 export interface Choice<T extends string> {
@@ -35,7 +35,8 @@ export interface Stamped {
   readonly stock?: StockId
 }
 
-export interface StillOptions extends Stamped {
+export interface StillOptions extends Omit<Stamped, 'stock'> {
+  readonly stock?: StillStockId
   /** A multiple of what is on screen. Clamped by the device, not by this list. */
   readonly scale: number
   /** The heavier grain, authored for print (`render/grade.ts`). */
@@ -116,7 +117,9 @@ export const CONTOURS: readonly Choice<Contour>[] = [
  * FACING IS NOT A CONTROL. A walk takes the direction you are already looking — the one
  * thing the panel can read for free and the one thing nobody wants to type in degrees.
  */
-export type Shot = 'orbit' | 'grand' | 'walk'
+export type Shot = 'orbit' | 'grand' | 'walk' | 'orbit-360'
+/** One complete portfolio loop at the medium, twenty-second pace. */
+export const ORBIT_360_SECONDS = 20
 export type Radius = 'close' | 'medium' | 'wide'
 export type WalkSpeed = 'slow' | 'medium' | 'fast'
 
@@ -139,6 +142,7 @@ export const WALK_SPEEDS: readonly Choice<WalkSpeed>[] = [
 export const SHOTS: readonly Choice<Shot>[] = [
   { value: 'orbit', text: 'Orbit — here' },
   { value: 'grand', text: 'Orbit — grand tree' },
+  { value: 'orbit-360', text: 'Orbit — 360' },
   { value: 'walk', text: 'Walk' },
 ]
 

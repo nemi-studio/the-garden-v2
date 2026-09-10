@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { STOCKS, stockFor, contrastRatio, assertStockContrast, inkStill } from '../src/export/stocks.ts'
+import { STOCKS, STILL_STOCKS, stockFor, contrastRatio, assertStockContrast, inkStill } from '../src/export/stocks.ts'
 import { crc32, withPngMetadata } from '../src/export/pngMetadata.ts'
 
 test('the five named stocks have measurable 4.5:1 ink contrast; Cream is default', () => {
@@ -17,6 +17,12 @@ test('the build contrast command exits red for a deliberately illegible pair', (
   const run = spawnSync(process.execPath, ['--import', './tests/resolve-ts.mjs', 'tools/stock-contrast.mjs', '--negative-control'], { encoding: 'utf8' })
   assert.equal(run.status, 1)
   assert.match(run.stderr, /1.00:1 is below 4.5:1/)
+})
+test('None is last and Still-only, without inventing a paper pair or changing the default', () => {
+  assert.deepEqual(STILL_STOCKS.slice(0,-1),STOCKS)
+  assert.deepEqual(STILL_STOCKS.at(-1),{value:'none',text:'None'})
+  assert.equal(stockFor().value,'cream')
+  assert.throws(()=>stockFor('none' as never),/Unknown paper/)
 })
 test('Still uses only mixtures of its stock endpoints, including light-ink editions', () => {
   for (const stock of STOCKS) {
