@@ -4133,3 +4133,17 @@ maxΔ1 strict-identity exception. The release rebuild reproduces the tested asse
 `index-B1hae_vg.js` and `index-BBCJlQ1e.css`; types, stock contrast and key-leak pass again.
 Publish this candidate through the existing main → Vercel route, retaining its evidence
 and every prior limitation. Production verification will be recorded separately.
+
+### UI cleanup production verification — 10 September
+
+Source **3c9b971** is deployed at **garden.nemi.studio**, through production deployment
+`https://the-garden-v2-kykovepro-nemi2.vercel.app`. The served HTML names the tested
+`index-B1hae_vg.js` / `index-BBCJlQ1e.css`, and both downloaded assets match local bytes.
+The actual production viewer passes **48/48** checks: static/motion navigation, every
+static setting and paper stock, exact preview/download bytes, full-image drag and zoom,
+cleanup after close, responsive layout, the walk-only circular pause, and canvas focus
+without the blue edge. A real 10s Film records, plays and restores the live engine.
+
+Evidence: `shots/lanes/ui-cleanup/production-2026-09-10/fingerprint.json` and `viewer/`
+(including its report and screenshots). The previously reported strict-identity pixel and
+all earlier carried limitations remain recorded; no thresholds or reference frames moved.

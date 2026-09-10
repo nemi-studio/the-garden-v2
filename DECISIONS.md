@@ -3738,3 +3738,8 @@ Deployment is now explicitly authorised following the report of the tested local
 and its one-pixel strict-identity exception. Release the tested UI through the existing
 GitHub main → Vercel project. Keep the unchanged gate and the failure evidence; no retry,
 new identity epoch, renderer alteration or threshold relaxation accompanies publication.
+
+The UI release is complete: **3c9b971**, live at **garden.nemi.studio**, verified **48/48**
+through the deployed product. The domain serves the exact tested JavaScript and CSS. Live
+Film, preview/download consistency, navigation, zoom/drag, walk-only pause and removal of
+the native canvas border all pass. See BASELINE for production evidence and carried limits.
