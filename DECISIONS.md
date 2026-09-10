@@ -3841,3 +3841,10 @@ pass; corpus222/224 carries a single-pixel cold/link repeat at cottage-border wa
 (1718,500), maxΔ1. BASELINE and `film-real-time/strict-exceptions.json` record its full
 signature. This observation is unclassified; neither these passing sweeps nor a new epoch
 repair the historical maximal/far-out-east faults. No repeat-until-green run or wider gate.
+
+Production verification of **2727356**: served JS/CSS match the final build, viewer72/72,
+actual automatic Walk/Here-orbit/Grand-orbit downloads, and real entry/tend/share6/6.
+Both orbit movies retain the measured altitude and ambient cadence and decode within
+the existing budget. Retain the known strict-pixel exceptions. After verification remove
+977MB of duplicate lane captures under the requested retention policy; reports, fault
+pairs, representative movies, live proof and all canonical epochs remain.

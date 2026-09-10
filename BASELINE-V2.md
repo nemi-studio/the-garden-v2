@@ -4366,3 +4366,25 @@ panel's real dropdown failure and its corrected final test are also retained.
 Publication carries the strict single-pixel finding under the existing instruction to
 record these faults rather than widen gates. All recording fixes and functional acceptance
 checks pass. Live verification is recorded separately below.
+
+### Film production verification and evidence retention — 10 September
+
+**2727356** is live at **garden.nemi.studio**. Served `index-DeykxaD_.js` and
+`index-SxnyUCqO.css` match the final tested files byte-for-byte. The existing night Open
+Graph asset is unchanged and its served bytes also match. `film-real-time/live-fingerprint.json`
+records the hashes and verification time.
+
+Production viewer **72/72**, including an actual 10s Walk automatic download and restored
+engine state. Both live orbit types also pass functional and realtime gates: Here20s,
+600 frames/20.47s; Grand30s,900 frames/30.03s. All recorded poses keep one altitude,
+all ambient samples advance at 1/30s, and both files download automatically. **6/6** real
+entry/tend/share checks pass; a white-blossom edit preserves the seed and complete schema
+through `https://garden.nemi.studio/g/zjj4aqw1hs`. No page errors. This verifies functionality,
+not a closure of the carried corpus/identity findings above.
+
+Following the requested storage policy, remove **183 redundant generated media files /
+977,126,176 bytes** from this lane after verification. Keep all106 reports/logs and selected
+evidence files (257,421,198 bytes), including strict-fault source pairs, compact sheets,
+representative speed/shot recordings and live proof; retained hashes are unchanged.
+The new118MB canonical epoch and all previous epochs are untouched. The lane's
+`cleanup.json` and `cleanup-result.json` record the complete inventory and result.
