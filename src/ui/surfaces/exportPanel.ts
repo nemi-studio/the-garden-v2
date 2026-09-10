@@ -7,6 +7,7 @@ import { select } from '../components/select.ts'
 import { type IconName } from '../icons.ts'
 import { artwork, type Edition, type PrintKind } from '../components/artwork.ts'
 import { STOCKS, DEFAULT_STOCK } from '../../export/stocks.ts'
+import { formatPrint, RASTER_FORMATS, VECTOR_FORMATS, type PrintFormat } from '../../export/format.ts'
 import {
   CONTOURS, DURATIONS, PITCHES, RADII, SCALES, SHOTS, SUBJECTS, TEXTURES, VIEWS,
   type StillOptions, type PlateOptions, type FieldOptions, type FilmOptions,
@@ -34,6 +35,8 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   type Job = { ticket: number; kind: PrintKind; make: () => Promise<Edition> }
   let queued: Job | null = null
   let running = false
+  let visit = 0
+  let source: { key: string; edition: Edition } | null = null
 
   const landing = document.createElement('div')
   landing.className = 'gd-export__landing'
@@ -92,18 +95,29 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   const refresh = (): void => {
     if (!view?.isOpen || page !== 'static') return
     const shared = { stock: stock.value!, timestamp: stamp.control.checked }
+    const format = kind === 'still' ? rasterFormat.value! : vectorFormat.value!
+    const produce = <O,>(settings: O, make: Producer<O>, format: PrintFormat): void => {
+      const key = JSON.stringify([kind, settings]), owner = visit
+      request(kind, async () => {
+        const edition = source?.key === key ? source.edition : await make(settings)
+        if (owner === visit) source = { key, edition }
+        return { ...edition, print: await formatPrint(edition.print, format) }
+      })
+    }
     if (kind === 'still') {
       const settings = { ...shared, scale: Number(scale.value), grain: grain.control.checked }
-      request(kind, () => options.still(settings))
+      produce(settings, options.still, format)
     } else if (kind === 'plate') {
       const settings = { ...shared, subject: subject.value!, view: angle.value!, contour: contour.value! }
-      request(kind, () => options.plate(settings))
+      produce(settings, options.plate, format)
     } else {
       const settings = { ...shared, pitch: pitch.value!, texture: texture.value! }
-      request(kind, () => options.field(settings))
+      produce(settings, options.field, format)
     }
   }
   const stock = select({ label: 'Paper colour', options: STOCKS, value: DEFAULT_STOCK, onChange: refresh })
+  const rasterFormat = select({ label: 'File type', options: RASTER_FORMATS, value: 'png', onChange: refresh })
+  const vectorFormat = select({ label: 'File type', options: VECTOR_FORMATS, value: 'svg', onChange: refresh })
   const scale = select({ label: 'Resolution', options: SCALES, value: '2', onChange: refresh })
   const grain = checkbox({ label: 'Grain', checked: true, onChange: refresh })
   const stamp = checkbox({ label: 'Timestamp', checked: false, onChange: refresh })
@@ -138,13 +152,14 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
     return choose
   })
   const arrange = (): void => {
-    fields.replaceChildren(stock.el, ...(kind === 'still' ? [scale.el] : kind === 'plate'
+    fields.replaceChildren(stock.el, (kind === 'still' ? rasterFormat : vectorFormat).el, ...(kind === 'still' ? [scale.el] : kind === 'plate'
       ? [subject.el, angle.el, contour.el] : [pitch.el, texture.el]))
     grain.el.hidden = kind !== 'still'
     formatButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(formats[i].kind === kind)))
   }
   const navigate = (next: Page): void => {
     generation++
+    visit++; source = null
     queued = null
     art.clear()
     page = next
@@ -175,6 +190,7 @@ export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
   workspace.append(choices, fields, extras, motion, art.el)
   view = dialog({ title: 'Export', leading: back, register: 'instrument', body: [landing, workspace], footer: [art.footer], scrim: 'clear', onClose: () => {
     generation++
+    visit++; source = null
     queued = null
     art.clear()
     options.onClose?.()

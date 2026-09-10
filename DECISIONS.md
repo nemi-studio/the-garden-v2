@@ -3743,3 +3743,54 @@ The UI release is complete: **3c9b971**, live at **garden.nemi.studio**, verifie
 through the deployed product. The domain serves the exact tested JavaScript and CSS. Live
 Film, preview/download consistency, navigation, zoom/drag, walk-only pause and removal of
 the native canvas border all pass. See BASELINE for production evidence and carried limits.
+
+### Sky wash, overhang, sway and file encoding — 10 September, proposed
+
+The user's new direction permits subtle gradients around the sky sources only. Keep the
+drawn pole, palette and paper tooth. Add a small pole-coloured sky wash at the resolution
+seam, excluded from the drawn haze target and material lighting; do not restore bloom or
+the old atmospheric renderer. A development-only audition query isolates sky, foliage and
+baseline for eye review. Production ignores that query and has one candidate look.
+
+More overhang uses longer existing pendant sprays, preserving their six-leaf groups,
+random draws, tree anchors and fixed budgets. A slow spatial wind field moves crown skins
+and leaf marks together using the garden's absolute time, in both colour and shadow
+position nodes. It does not depend on camera, frame count, accumulated displacement or
+LOD fade. Trunks and branches stay rooted. Include the bounded motion and spray extension
+in the CPU query envelope; keep the entry predicate and its thresholds exactly as written.
+
+File encoding belongs after native production. Keep editable SVG as-is and rasterise its
+whole artboard for PNG/JPG; Still offers PNG/JPG only. Use maximum JPEG quality to preserve
+small coloured dots. Stock metadata accompanies both raster formats. Cache one native
+edition within the viewer visit so a file-type change does not recapture time or contend
+for the renderer. Invalidate that cache on navigation/close; keep the single-owner queue.
+
+This is an eye-review candidate, explicitly **not deployed**. BASELINE records the scoped
+checks and unchanged standards. User approval of the visual test precedes the remaining
+release sweep and intentional new picture epoch. No prior carried red is declared fixed,
+no gate is widened, and no production/share routing changes belong to this proposal.
+
+### Sky / overhang / formats publication — 10 September
+
+The user approved the visual review and requested publication. Declare
+**drawn-night-sky-sway-v3** at t=0/3600; preserve the old epoch. Publish the reviewed source
+through the existing GitHub main → Vercel route and update the Open Graph capture/cache key
+to this picture. No change to the drawn-night-1 standard, schema/share version, gardener,
+terrain, random streams, entry predicate or its thresholds accompanies the release.
+
+The full suite is deliberately not labelled green: corpus 223/224, determinism 333/336,
+new-epoch repeat 24/26, fresh-entry 198/200. All functional print/UI/integration checks and
+all seven offered-duration Film cases pass; the approved fixed entry cohort remains48/48.
+Both newly observed obstructed seeds also fail the live predecessor's width gate; the new
+envelope increases obstruction and one additionally crosses visibility. Record their
+before/after numbers as further entry-predicate limitations, without changing the world
+population to force the census green.
+
+The new repeat's authored far-out-east at t=0 is 21px/maxΔ11 in bounds
+(1332,457)–(1397,547), pose `[2400,-2.0213121420453413,0]` toward
+`[3400,-2.0213121420453413,0]`, fov55, seed `the-garden-v2`, 2560×1600. It is an open,
+unclassified fault; the derived sheet differs by 10px/maxΔ1. Three maximal repeat checks
+and one corpus repeat have 1–3px/maxΔ1 signatures. BASELINE and the retained release
+directory record all exact signatures. No repeat-until-green attempt or gate widening.
+The older maximal fault (t=3600,30px,maxΔ24; predecessor t=780,104px,maxΔ14 cleared only on
+isolated repeat) and t=3600 far-out-east one-pixel observation remain open historical facts.

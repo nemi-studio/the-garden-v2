@@ -119,7 +119,8 @@ import { LOOKDEV, type MarkStyle } from '../lookdev'
 import { PAINT, PAINTING, flowDir, hash13, paintKeyDir, temper, vnoise } from '../paint'
 import { SoftMarkLightingModel } from '../render/marklight'
 import { tendRamp } from './tend'
-import { paintMarkMaterial, paintedBreeze, paintedTime, type PaintedKind } from '../render/paintedGarden'
+import { paintMarkMaterial, paintedBreeze, paintedTime, canopyBreeze, type PaintedKind } from '../render/paintedGarden'
+import { CANOPY_SWAY } from '../render/skyTreeStudy'
 
 type TSL = any
 
@@ -783,6 +784,8 @@ export class MarkCloud {
           .mul(paintedBreeze).mul(fade).mul(presence)
         placed = placed.add(vec3(breeze, 0, breeze.mul(0.3)))
       }
+      const sways = CANOPY_SWAY > 0 && (opts.paintedKind === 'crown' || opts.paintedKind === 'mass')
+      if (sways) placed = placed.add(canopyBreeze(positionLocal).mul(presence))
       material.positionNode = placed
       /**
        * ── FORM II ADDENDUM · THE SHADOW SEES FROM THE LIGHT, NOT FROM THE EYE ──
@@ -818,6 +821,7 @@ export class MarkCloud {
             : axis.pow(GMARK_BOW_POW)
         shadowPlaced = shadowPlaced.add(vec3(bow.x, 0, bow.y).mul(shape))
       }
+      if (sways) shadowPlaced = shadowPlaced.add(canopyBreeze(positionLocal).mul(presence))
       material.castShadowPositionNode = shadowPlaced
       if (isSoft(this.style)) {
         // THE SPHERICAL NORMAL. Eight flat plates, shaded as the ball they stand in for.

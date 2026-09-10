@@ -48,16 +48,16 @@ try {
   check('standard entrance includes the small blossom tree', entranceTree?.height === 4.5)
   check('entry has several substantial trees', planting.filter(t => t.height >= 14 && t.height <= 21).length >= 3)
   check('tree table retains horizontal and hanging lobes', planting.every(t => t.branches === 7 && t.lobes === 12 && t.lobeH.some((h, i) => h > t.lobeR[i]) && t.lobeH.some((h, i) => t.lobeR[i] > h)))
-  // Isolate the grass shader's clock: no camera, light, dusk or particle state moves.
+  // Isolate the shared foliage clock: no camera, light, dusk or particle state moves.
   // Vite may version a live dependency URL after a source edit. Import that exact module
   // identity, otherwise this test changes an unused second uniform and proves nothing.
   const paintModule = await page.evaluate(() => performance.getEntriesByType('resource').find(e => /\/src\/render\/paintedGarden\.ts(?:\?|$)/.test(e.name))?.name)
   if (!paintModule) throw new Error('The live painted material module was not loaded')
   const stillGrass = await frame(page)
   await page.evaluate(async url => { (await import(url)).paintedTime.value = 3; window.__garden.__engine.render() }, paintModule)
-  check('grass alone visibly sways at a held garden time', !stillGrass.equals(await frame(page)))
+  check('foliage wind visibly sways at a held garden time', !stillGrass.equals(await frame(page)))
   await page.evaluate(async url => { (await import(url)).paintedTime.value = 0; window.__garden.__engine.render() }, paintModule)
-  check('grass clock rewind restores pixels', stillGrass.equals(await frame(page)))
+  check('foliage clock rewind restores pixels', stillGrass.equals(await frame(page)))
   const petalCentres = () => page.evaluate(() => Array.from(window.__garden.__engine.world.petals.cloud.mesh.geometry.getAttribute('aMarkCentre').array))
   const petalStart = await petalCentres()
   await applyTime(page, 3); await warmup(page)

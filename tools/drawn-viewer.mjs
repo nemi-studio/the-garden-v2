@@ -64,6 +64,21 @@ try {
     await page.getByRole('navigation', { name: 'Static formats' }).getByRole('button', { name, exact: true }).click()
     await ready()
   }
+  const checkFileTypes = async (kind, types) => {
+    const native = await shown()
+    for (const type of types) {
+      await choose('File type', type); await ready()
+      const preview = await shown(), expected = { PNG: 'image/png', JPG: 'image/jpeg', SVG: 'image/svg+xml' }[type]
+      check(`${kind}/${type}: preview uses the selected encoding`, preview.type.startsWith(expected))
+      const receiving = page.waitForEvent('download')
+      await exportDialog.getByRole('button', { name: 'Download', exact: true }).click()
+      const file = await receiving, path = guardWrite(join(out, `${kind}.${type.toLowerCase()}`), { tool })
+      await file.saveAs(path)
+      check(`${kind}/${type}: downloaded bytes match the preview`, createHash('sha256').update(await readFile(path)).digest('hex') === preview.hash && file.suggestedFilename().endsWith(`.${type.toLowerCase()}`))
+    }
+    await choose('File type', types[0]); await ready()
+    check(`${kind}: restoring native format restores the exact captured drawing`, (await shown()).hash === native.hash)
+  }
   check('idle bar has no walk transport', await page.locator('.gd-bar__playback').isHidden())
   await page.evaluate(() => { document.exitPointerLock(); window.__garden.__engine.canvas.focus() })
   check('canvas focus has no blue edge or shadow', await page.locator('body > canvas').evaluate(c => document.activeElement === c && getComputedStyle(c).outlineStyle === 'none' && getComputedStyle(c).boxShadow === 'none'))
@@ -89,6 +104,7 @@ try {
   check('desktop export is centred and capped at 832px', await exportDialog.evaluate(c => {const b=c.getBoundingClientRect();return b.width===832 && Math.abs(b.left-(innerWidth-b.width)/2)<1}))
   check('no duplicate actions or decorative copy', await exportDialog.getByRole('button', { name: 'Download', exact: true }).count() === 1 && !/One edition|Yours to look|A little of|Look closer/.test(await exportDialog.innerText()))
   await shot('still-viewer.png')
+  await checkFileTypes('still', ['PNG', 'JPG'])
   await choose('Resolution', '1×'); await ready()
   check('Still resolution redraws the image', (await shown()).width === 2560)
   const grain = await shown()
@@ -97,6 +113,7 @@ try {
   await format('Line drawing')
   const plate = await shown()
   check('Line drawing is the existing SVG Plate producer', plate.type.includes('svg') && plate.bytes > 1000)
+  await checkFileTypes('line-drawing', ['SVG', 'PNG', 'JPG'])
   const stockChoice = page.getByRole('combobox', { name: 'Paper colour', exact: true })
   check('one shared paper colour defaults to Cream', await stockChoice.count() === 1 && (await stockChoice.innerText()).includes('Cream'))
   for (const name of ['Sand', 'Terracotta', 'Deep blue', 'Ink', 'Cream']) {
@@ -133,6 +150,7 @@ try {
     check(`${label} automatically updates the preview`, (await shown()).hash !== before.hash)
   }
   await shot('dot-print-viewer.png')
+  await checkFileTypes('dot-print', ['SVG', 'PNG', 'JPG'])
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
@@ -155,8 +173,9 @@ try {
   await choose('View', 'Plan')
   await choose('Contour', 'Construction'); await ready()
   check('rapid choices settle on their latest metadata', await page.locator('.gd-artwork img').evaluate(async img => {const s=await (await fetch(img.src)).text();return /whole/i.test(s) && /plan/i.test(s) && /construction/i.test(s)}))
+  const downloadsBeforeMotion = downloads.length
   await back(); await motionPage()
-  check('motion is separate and never records on navigation', await page.getByRole('group', { name: 'Motion settings' }).isVisible() && await page.locator('.gd-artwork video').count() === 0 && !await page.getByRole('navigation', { name: 'Static formats' }).isVisible() && downloads.length === 1)
+  check('motion is separate and never records on navigation', await page.getByRole('group', { name: 'Motion settings' }).isVisible() && await page.locator('.gd-artwork video').count() === 0 && !await page.getByRole('navigation', { name: 'Static formats' }).isVisible() && downloads.length === downloadsBeforeMotion)
   await choose('Shot', 'Walk'); await choose('Length', '10 s')
   check('Walk hides the irrelevant radius', await page.getByRole('combobox', { name: 'Radius', exact: true }).count() === 0)
   await shot('motion-settings.png')
@@ -164,7 +183,7 @@ try {
   await page.getByRole('button', { name: 'Record', exact: true }).click()
   check('motion settings and Record cannot compete for the renderer', await page.getByRole('button', { name: 'Record', exact: true }).isDisabled() && await page.getByRole('combobox', { name: 'Shot', exact: true }).isDisabled())
   await page.waitForFunction(() => document.querySelector('.gd-artwork video')?.readyState >= 2, null, { timeout: 120_000 })
-  check('Record makes a playable object without downloading', downloads.length === 1 && await page.locator('.gd-artwork video').evaluate(v => v.controls && v.videoWidth > 0))
+  check('Record makes a playable object without downloading', downloads.length === downloadsBeforeMotion && await page.locator('.gd-artwork video').evaluate(v => v.controls && v.videoWidth > 0))
   check('recording restores the engine', await page.evaluate(before => {const after=window.__garden.info();return before.t===after.t && before.paused===after.paused && before.frozen===after.frozen && JSON.stringify(before.pose)===JSON.stringify(after.pose)}, beforeFilm))
   await page.locator('.gd-artwork video').evaluate(v => v.play())
   await page.waitForFunction(() => document.querySelector('.gd-artwork video').currentTime > 0.1)

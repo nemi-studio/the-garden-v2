@@ -1,6 +1,7 @@
 /** The study's tree grammar, expressed as CPU records for rendering, shade and drawing.
  * Capacities are engine constants. Each tree owns its stream; colour never moves wood. */
 import { rngFor } from '../engine/rng'
+import { HANG_DROP, HANG_REACH, CANOPY_SWAY } from '../render/skyTreeStudy'
 import type { Armature, Limb, Lobe } from './flora'
 
 export const PAINTED_LOBE_SLOTS = 12
@@ -66,9 +67,9 @@ export function paintedTree(spec: PaintedTreeSpec, ground: (x: number, z: number
   const cx = x + leanX, cz = z + leanZ
   let lo = Infinity, hi = -Infinity, cr = 0
   for (const l of lobes) {
-    lo = Math.min(lo, l.y - l.h * 1.30 - (blossom ? 0.5 : 1.7))
-    hi = Math.max(hi, l.y + l.h * 1.30)
-    cr = Math.max(cr, Math.hypot(l.x - cx, l.z - cz) + Math.max(l.r, l.d!) * 1.30 + 0.5)
+    lo = Math.min(lo, l.y - l.h * 1.30 - (blossom ? 0.5 : 1.7) * HANG_DROP - CANOPY_SWAY * 0.2)
+    hi = Math.max(hi, l.y + l.h * 1.30 + CANOPY_SWAY * 0.2)
+    cr = Math.max(cr, Math.hypot(l.x - cx, l.z - cz) + Math.max(l.r, l.d!) * 1.30 + 0.5 * HANG_REACH + CANOPY_SWAY * 1.1)
   }
   return { limbs, lobes, cx, cy: (lo + hi) / 2, cz, cr, ch: (hi - lo) / 2, branches: 7 }
 }

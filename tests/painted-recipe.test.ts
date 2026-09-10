@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { paintedTree, paintedEnvelope, PAINTED_LIMB_SLOTS, PAINTED_LOBE_SLOTS } from '../src/world/paintedRecipe.ts'
+import { HANG_DROP, HANG_REACH, CANOPY_SWAY } from '../src/render/skyTreeStudy.ts'
 
 const spec = { x: -11, z: 23, height: 18, width: 16, seed: 'painted-recipe-test' }
 const ground = (x: number, z: number) => Math.sin(x * 0.08) + Math.cos(z * 0.1)
@@ -60,9 +61,9 @@ test('the canonical query envelope contains the deformed lobes and hanging fring
     for (const l of a.lobes) for (let j = 0; j < 100; j++) {
       const y = j / 50 - 1, theta = j * 2.39996, radial = Math.sqrt(1 - y * y)
       const x = Math.cos(theta) * radial, z = Math.sin(theta) * radial, e = paintedEnvelope(x, y, z)
-      assert.ok(l.y + y * l.h * e <= a.cy + a.ch)
-      assert.ok(l.y + y * l.h * e - (blossom ? 0.5 : 1.7) >= a.cy - a.ch - 1e-12)
-      assert.ok(Math.hypot(l.x - a.cx, l.z - a.cz) + Math.max(l.r, l.d!) * e + 0.5 <= a.cr)
+      assert.ok(l.y + y * l.h * e + CANOPY_SWAY * 0.2 <= a.cy + a.ch)
+      assert.ok(l.y + y * l.h * e - (blossom ? 0.5 : 1.7) * HANG_DROP - CANOPY_SWAY * 0.2 >= a.cy - a.ch - 1e-12)
+      assert.ok(Math.hypot(l.x - a.cx, l.z - a.cz) + Math.max(l.r, l.d!) * e + 0.5 * HANG_REACH + CANOPY_SWAY * 1.1 <= a.cr)
     }
   }
 })

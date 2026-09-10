@@ -9,12 +9,23 @@ import { SoftMarkLightingModel } from './marklight'
 import { paintedEnvelope } from '../world/paintedRecipe'
 import type { Atmosphere } from '../world/atmosphere'
 import { DRAWN_GARDEN } from './drawnGarden'
+import { CANOPY_SWAY } from './skyTreeStudy'
 export { paintedEnvelope } from '../world/paintedRecipe'
 
 type Node = any
 export type PaintedKind = 'crown' | 'mass' | 'understory' | 'grass'
 export const paintedTime = uniform(0)
 export const paintedBreeze = uniform(1)
+/** One smooth wind field for both the crown skin and its leaf marks. Evaluated at each
+ * world-space vertex so texture and silhouette flex together, independent of LOD,
+ * camera, tile order or frame history. The slow 20s motion stays below grass speed.
+ * Wood remains rooted. The envelope includes the maximum excursion for CPU queries. */
+export function canopyBreeze(p: Node): Node {
+  const phase = p.x.mul(0.055).add(p.z.mul(0.04))
+  const sway = paintedTime.mul(0.32).add(phase).sin().mul(CANOPY_SWAY).mul(paintedBreeze)
+  const lift = paintedTime.mul(0.43).add(phase).sin().mul(CANOPY_SWAY * 0.2).mul(paintedBreeze)
+  return vec3(sway, lift, sway.mul(0.35))
+}
 let pigment: CanvasTexture | undefined
 
 /** Calibrate green pigment after illumination, before the common display grade. The

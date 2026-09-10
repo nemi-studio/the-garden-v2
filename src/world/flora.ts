@@ -47,6 +47,7 @@ import { LOOKDEV, hasArmature, hasFormII, hasNearField } from '../lookdev'
 import { PAINTED_GARDEN } from '../vision'
 import { paintedDabGeometry, paintedEnvelope, paintedGrassGeometry, paintedMassGeometry, paintedLeafGeometry } from '../render/paintedGarden'
 import { paintedTree, PAINTED_LOBE_SLOTS } from './paintedRecipe'
+import { HANG_DROP, HANG_REACH } from '../render/skyTreeStudy'
 import { paintedEntrance, paintedCandidate, paintedExists } from './paintedPlanting'
 import {
   CROWN_COVER_FLOOR,
@@ -525,7 +526,7 @@ function paintedTouch(l: Lobe, k: number, u: number, v: number, w: number, sizeU
   if (fringe) {
     const r = rngFor(`${world().seed}:painted:v2:fringe:${l.x}:${l.y}:${l.z}:${Math.floor(k / 20)}`)
     y = -0.08 - r() * 0.88; theta = r() * Math.PI * 2
-    drop = (0.45 + r() * 1.25) * (l.blossom ? 0.28 : 1)
+    drop = (0.45 + r() * 1.25) * (l.blossom ? 0.28 : 1) * HANG_DROP
     f = (k % 20 - 13) / 6; side = k % 2 ? 1 : -1
   }
   const radial = Math.sqrt(1 - y * y), dx = Math.cos(theta) * radial, dz = Math.sin(theta) * radial
@@ -534,9 +535,9 @@ function paintedTouch(l: Lobe, k: number, u: number, v: number, w: number, sizeU
   paintNormal.set(dx / l.r, y / l.h, dz / d).normalize()
   if (fringe) {
     const direction = theta + Math.sin(phase) * 0.45
-    paintPosition.x += Math.cos(direction) * (f * 0.32 + side * 0.12)
+    paintPosition.x += Math.cos(direction) * (f * 0.32 + side * 0.12) * HANG_REACH
     paintPosition.y -= drop * f
-    paintPosition.z += Math.sin(direction) * (f * 0.32 + side * 0.12)
+    paintPosition.z += Math.sin(direction) * (f * 0.32 + side * 0.12) * HANG_REACH
     paintRotation.setFromEuler(paintEuler.set(0.85 + f * 0.3, direction + side * 0.5, side * 0.25))
   } else {
     paintPosition.addScaledVector(paintNormal, 0.015 + w * 0.11)

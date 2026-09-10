@@ -18,6 +18,7 @@
 import { type PerspectiveCamera } from 'three/webgpu'
 import { cameraPosition, color, exp, float, luminance, mix, oneMinus, smoothstep, vec3 } from 'three/tsl'
 import { DRAWN_GARDEN, DRAWN_PAPER } from '../render/drawnGarden'
+import { SKY_TREE_STUDY } from '../render/skyTreeStudy'
 import { HAZE_SCALE_HEIGHT } from './config'
 import { PAINT, vnoise } from '../paint'
 import { world } from './garden'
@@ -52,7 +53,11 @@ export class Atmosphere {
     if (DRAWN_GARDEN) {
       const substrate: TSL = luminance(t.skyHorizon).mul(10).clamp(0.22, 1)
       const wash: TSL = mix(t.skyUpper, t.skyHorizon, 0.20).mul(1.7).add(color(DRAWN_PAPER).mul(0.18).mul(substrate))
-      return includePole ? wash.add(this.poles.glow(dir, t.poleScale)) : wash
+      // Drawn haze calls with includePole=false: the proposed sky wash cannot relight
+      // the paper ground or foliage, even where those materials dissolve at distance.
+      if (!includePole) return wash
+      const sky: TSL = wash.add(this.poles.glow(dir, t.poleScale))
+      return SKY_TREE_STUDY.sky ? sky.add(this.poles.skyWash(dir, t.poleScale)) : sky
     }
     const y = dir.y
     const toUpper = smoothstep(0.0, 0.34, y)

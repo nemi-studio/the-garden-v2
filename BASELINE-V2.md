@@ -4144,6 +4144,134 @@ static setting and paper stock, exact preview/download bytes, full-image drag an
 cleanup after close, responsive layout, the walk-only circular pause, and canvas focus
 without the blue edge. A real 10s Film records, plays and restores the live engine.
 
+### Sky wash, hanging foliage and file types — 10 September, local eye review
+
+Candidate based on **96557db**. **Not deployed, not a declared identity epoch.** The user
+requested a sky test before publication, then added more overhang and tree sway. Review:
+`shots/lanes/sky-overhang-formats/review-final/index.html`, with independent sky and foliage
+sliders and a twelve-second fixed-camera canopy clip. Source hashes are retained alongside
+the evidence. Existing production and the approved `drawn-night-paper-v3` epoch remain.
+
+The sky adds a restrained stain from each existing pole's colour, direction and presence.
+The drawn haze branch excludes it, so it does not become terrain/foliage illumination or
+bloom. In the isolated entry A/B the lower ground crop (rows 1001–1599) has **zero changed
+pixels**. The existing six-leaf sprays extend 1.4× down and 1.75× out, using the same marks,
+streams and tree anchors. Crown skins and leaves share a slow, absolute-time wind field;
+wood stays rooted. The query envelope includes the longer sprays and maximum sway, without
+altering the entry predicate or thresholds. The grass shader is unchanged.
+
+Baseline census ran before visual edits: **48/48**, minimum landmark visibility
+0.8275862068965517, maximum foreground crown width 0.2682893043329676. The same 48 distinct
+seeds pass against the final compiled candidate: **48/48**, identical minimum visibility,
+maximum width **0.2928102411691712**, under the unchanged **0.33** limit. Records:
+`census-baseline.json`, `census-compiled-final.json`. This scoped cohort does not erase the
+previously accepted `7o5h5f2g6q` terrain limitation or replace a launch fresh-visit census.
+
+Before and after, four authored poses at t=0/3600 pass all **11 drawn-night-1 checks**.
+No exposure, saturation or black ceiling was widened; no new grade is needed for this
+proposal. `grades-before/` and `grades-final/` retain numbers and measured crops.
+Strict repeatability on authored pole-wide, under-canopy and grove-walk passes **12/12**:
+cold repeat, path return, pinned step count, and the t=3600 endpoint; evidence retained in
+`determinism/` and `determinism.log`. The fixed-camera motion preview also rewinds to t=0
+with **zero differing pixels**. Its measured headless render p95 is 22.8ms; this is preview
+evidence, not a new cross-device performance claim. The prior maximal-canopy and one-pixel
+far-out identity faults remain open; this lane neither investigates nor retries them.
+
+File types are **PNG/JPG for Still**, **SVG/PNG/JPG for Line drawing and Dot print**.
+Native SVG and PNG return untouched; raster copies use the complete native artboard,
+including requested timestamp and drawing furniture. The chosen stock remains in filenames
+and PNG tEXt/JPEG COM metadata. Field SVG remains one circle per dot. Changing file type
+reuses the native captured edition; preview and download own the same converted bytes.
+The native producers, schema, codec, gardener and terrain have no source changes.
+
+Validation: **254/254 unit**, build/types, five-stock contrast including its deliberate bad
+pair, and key-leak pass. All **40 stock/print/file combinations** pass **130/130 checks**
+(`formats-full-quality/`). The compiled viewer passes **67/67**, including actual downloads
+in every offered file type, native-byte restoration, mobile layout, zoom, Film record/play
+and engine restoration (`viewer-final/`). Controlled queue/failure coverage passes **16/16**
+(`queue/`). These are pre-review scoped checks, not a claim that the full release suite or
+new epoch declaration has occurred.
+
+The existing garden integration assertions also pass **64/64** (`integration/`): tending
+keeps the seed, recolouring preserves geometry, trees depart/return through the same
+transition, a shared garden reopens the same schema, and native exports restore camera
+and time. Its historical "grass alone" clock-probe name now covers both canopy and grass
+because they share `paintedTime`; the test is renamed accordingly without changing its
+assertions. Review-page checks confirm images, sliders, video playback and mobile width.
+
+Retained intermediate findings: JPEG quality 0.95 lost fine coloured dots on Sand,
+Terracotta and Deep blue; maximum quality fixes this without relaxing the 30dB diagnostic
+floor (final JPEG PSNR range 49.37–54.62dB). The first extended viewer test still expected
+one download after adding eight explicit format downloads; it now measures the count
+before motion and asserts no increase. The first motion recording was interrupted by a
+development navigation; the completed clips use the compiled build. All original reports
+remain under this lane; none was overwritten or relabelled green.
+
 Evidence: `shots/lanes/ui-cleanup/production-2026-09-10/fingerprint.json` and `viewer/`
 (including its report and screenshots). The previously reported strict-identity pixel and
 all earlier carried limitations remain recorded; no thresholds or reference frames moved.
+
+### Approved sky / overhang / formats release — 10 September
+
+Calvin approved the visual preview and explicitly requested publication. The source hashes
+match the reviewed candidate. Declare **drawn-night-sky-sway-v3**, t=0/3600, beside the
+untouched `drawn-night-paper-v3` epoch. This is an intentional picture change, not a new
+schema/share version or a repair of the previously carried determinism faults.
+The Open Graph image now comes from the approved entry capture at 1200×630; both HTML
+image tags carry the new epoch cache key. The social image is an actual renderer capture.
+
+Full release evidence: `shots/lanes/sky-overhang-formats/release/`:
+
+- Build/types, stock contrast and key-leak pass. The approved-source unit result remains
+  **254/254**; viewer **67/67**, queue **16/16**, integration **64/64**, and print encoding
+  matrix **130/130** remain applicable. Native producer paths and schema/codec are unchanged.
+- `gardens.mjs`: **223/224**, over **32** recorded gardens. All link-image comparisons and
+  black ceilings pass; one cold-repeat pixel does not. Grades are reported, not silently
+  substituted for the existing **drawn-night-1**, which remains **11/11** before/after.
+- Six-fixture determinism at t=0/3600: **333/336**. Authored, sparse-meadow, dense-wooded,
+  bloom-heavy and minimal each pass 56/56; maximal is 53/56. No tolerance changed.
+- Film: **7/7 functional and realtime gates**, covering offered 10/20/30s durations, Walk,
+  both orbit types, maximal worlds and an in-progress tend. All 300/600/900 expected frames
+  decode; every case restores engine state. Some captures report 1–13 long frames, retained
+  in the status rather than hidden; decoded effective rates are 29.4–30.0fps.
+- The same approved fixed cohort remains **48/48**. A separate **200 distinct fresh-browser
+  visits** yields **198/200**, not green. Each exception also fails in the live predecessor
+  at the same seed. Neither entry thresholds nor seed redraw were changed to remove it.
+
+New fresh-cohort observations (visibility minimum .66; foreground-width maximum .33):
+
+| Seed | Predecessor visibility → candidate | Predecessor width → candidate | Blocker |
+| --- | --- | --- | --- |
+| `6g5d1u6s2d` | .9655172413793104 → .7586206896551724 | .8012585044342395 → 1.119084836487888 | crowns; ground 0 |
+| `2e50392t6e` | .7241379310344828 → .6551724137931034 | .7079222609549592 → .7344239699988913 | crowns; ground 0 |
+
+These extend the known entry-predicate limitations; they are not the terrain-only
+`7o5h5f2g6q` case. The longer sprays and conservative motion envelope increase measured
+obstruction and the second seed also crosses visibility. Both were already rejected by
+the foreground-width census in production. `census-fresh.json` and
+`census-exceptions-live-predecessor.json` retain both measurements. No green rerun is claimed.
+
+Strict pixel exceptions, seed `the-garden-v2`, 2560×1600, tolerance0:
+
+| Fixture / phase / pose / time | Pixels / maxΔ | Inclusive bounds |
+| --- | --- | --- |
+| maximal / A / horizon-grazing / 0 | 3 / 1 | (394,106)–(395,303) |
+| maximal / A / orbit-high / 0 | 1 / 1 | (995,1109) |
+| maximal / D / east-rumour-wide / 3600 | 1 / 1 | (1973,679) |
+| purple(tend) / A / kneel / 0 | 1 / 1 | (1798,57) |
+| authored / new-epoch repeat / far-out-east / 0 | 21 / 11 | (1332,457)–(1397,547) |
+
+The new-epoch repeat is **24/26**, not green: 23/24 frames and the night sheet match; the
+dusk sheet inherits 10px at maxΔ1, bounds (869,893)–(884,913). Far-out-east is **unclassified**,
+not asserted to be GPU contention. Pose `[2400,-2.0213121420453413,0]` toward
+`[3400,-2.0213121420453413,0]`, fov55. Maximal poses are the unchanged named manifest poses;
+their full camera values and every changed pixel's RGBA are in `strict-exceptions.json`.
+The corpus kneel uses its unchanged world-derived pose in `gardens.mjs`.
+Full corpus/maximal captures and both epoch sweeps are retained. No isolated repeat,
+speculative shader fix, replacement reference or gate widening follows these failures.
+The previous maximal under-canopy t=3600 30px/maxΔ24 fault and its t=780 104px/maxΔ14
+predecessor remain historically open, even though that pose passed this sweep. The earlier
+one-pixel far-out-east at t=3600 is likewise not declared repaired.
+
+Release proceeds under the user's explicit publication request and direction to retain
+carried reds rather than widen gates. Production verification follows separately.

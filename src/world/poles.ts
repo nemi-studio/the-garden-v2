@@ -228,6 +228,16 @@ class Pole {
    *
    * `scale` is the timeline's `poleScale` — the poles' gain over the long dusk.
    */
+  /** A small sky stain around the existing source. This never enters material light,
+   * haze or bloom; temperature, bearing and presence still belong to the tended pole. */
+  skyWash(dir: TSL, scale: TSL): TSL {
+    const f = dir.dot(this.dir)
+    const angle = clamp(f, -1, 1).acos()
+    const radius = angle.div(this.haloAngle.mul(1.1))
+    const falloff = exp(radius.mul(radius).mul(-2)).mul(smoothstep(0, 0.18, f))
+    return (color(this.kHalo) as TSL).add(this.dHalo).mul(falloff).mul(0.032).mul(scale).mul(this.gain)
+  }
+
   glow(dir: TSL, scale: TSL): TSL {
     const s = this.spec
     const h = dir.dot(this.right)
@@ -324,6 +334,12 @@ export class Poles {
   }
 
   /** The sum of every pole's contribution along `dir`. */
+  skyWash(dir: TSL, scale: TSL): TSL {
+    let acc: TSL = this.poles[0].skyWash(dir, scale)
+    for (let i = 1; i < this.poles.length; i++) acc = acc.add(this.poles[i].skyWash(dir, scale))
+    return acc
+  }
+
   glow(dir: TSL, scale: TSL): TSL {
     let acc: TSL = this.poles[0].glow(dir, scale)
     for (let i = 1; i < this.poles.length; i++) acc = acc.add(this.poles[i].glow(dir, scale))
