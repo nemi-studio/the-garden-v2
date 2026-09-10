@@ -101,7 +101,8 @@
    end and a bare glyph on the other is lopsided whatever the glyph is doing. So both ends
    carry the same well, and what changes on hover is the well, not whether there is one. */
 .gd-bar__leaf,
-.gd-bar__send {
+.gd-bar__send,
+.gd-bar__playback {
   background: var(--gd-glass);
   border: var(--gd-hairline) solid var(--gd-glass-border);
   color: var(--gd-text-on-glass);
@@ -220,3 +221,6 @@
   opacity: var(--gd-opacity-disabled);
   pointer-events: none;
 }
+
+.gd-bar__playback[hidden] { display: none; }
+.gd-bar__playback[aria-pressed="true"] { background: var(--gd-surface-hover); }

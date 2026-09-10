@@ -25,6 +25,8 @@ import './panel.css'
 
 export interface PanelOptions {
   readonly title?: string
+  /** Optional navigation before the title, e.g. Back in a multi-page surface. */
+  readonly leading?: HTMLElement
   /**
    * WHICH VOICE THE TITLE IS IN, and it is a real distinction rather than a style.
    *
@@ -86,7 +88,11 @@ function shell(options: PanelOptions, extra?: HTMLElement): HTMLElement[] {
       title.classList.add(`gd-panel__title--${options.register}`)
     }
     title.textContent = options.title
-    heading.appendChild(title)
+    const titleRow = document.createElement('div')
+    titleRow.className = 'gd-panel__title-row'
+    if (options.leading) titleRow.append(options.leading)
+    titleRow.append(title)
+    heading.append(titleRow)
     if (options.subtitle) {
       const sub = document.createElement('p')
       sub.className = 'gd-panel__subtitle'

@@ -1,104 +1,22 @@
-/*
- * EXPORT PANEL — layout only.
- *
- * A SURFACE: no colour, no size, no shadow, no radius, no face that is not already a token.
- * Everything you can see here is `dialog()`, `select()`, `checkbox()` and `button()`. What is
- * left is the rhythm — a legend and its action on one line, the choices under them, and a
- * rule between one print and the next — and rhythm is layout.
- *
- * The one thing worth stating is the row: `1fr` columns with a shared gap, so a section with
- * three choices and a section with two both fill the panel and their labels line up across
- * the rule between them. A row of `auto` columns would leave every section a different width
- * and the panel would read as three unrelated forms.
- */
-
-.gd-export {
-  width: min(calc(var(--gd-space-8) * 25), calc(100vw - var(--gd-space-6)));
+.gd-export.gd-dialog {
+  width: min(var(--gd-export-width), calc(100vw - var(--gd-space-6)));
+  max-width: var(--gd-export-width);
+  margin: auto;
+  transform: none;
+  transition-duration: var(--gd-dur-reveal);
 }
-
-/* Sections carry their own separation rather than the body's default gap: the rule IS the
-   separation, and a gap as well would double it. */
-.gd-export .gd-panel__body {
-  gap: 0;
-}
-
-.gd-export__choices { display: flex; gap: var(--gd-space-2); padding-bottom: var(--gd-space-4); }
-.gd-export__choices .gd-button { flex: 1; }
-.gd-export__choices [aria-pressed='true'] { background: var(--gd-glass-hover); }
-
-.gd-export__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gd-space-4);
-  padding: var(--gd-space-5) 0;
-  border-bottom: var(--gd-hairline) solid var(--gd-glass-border);
-}
-
-.gd-export__section:first-child {
-  padding-top: var(--gd-space-1);
-}
-
-.gd-export__section:last-child {
-  padding-bottom: var(--gd-space-1);
-  border-bottom: 0;
-}
-
-/* The legend and the way to pull it, on one line, at opposite ends. */
-.gd-export__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gd-space-4);
-}
-
-/* The instrument register — the same voice the panel's own title is in. */
-.gd-export__legend {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--gd-space-3);
-  margin: 0;
-  font-family: var(--gd-font-mono);
-  font-size: var(--gd-text-sm);
-  font-weight: var(--gd-weight-regular);
-  line-height: var(--gd-leading-tight);
-  letter-spacing: var(--gd-tracking-wide);
-  text-transform: uppercase;
-  color: var(--gd-text-on-glass);
-}
-
-.gd-export__row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--gd-space-4);
-}
-
-/* A checkbox has no label above it, so it would sit at the top of a band the labelled
-   controls start below. Pushed down to the controls' own line instead. */
-.gd-export__aside {
-  display: flex;
-  align-items: center;
-  height: var(--gd-control-md);
-}
-
-/* What happened, said where it was asked for. Hidden until there is something to say, so
-   the section does not carry an empty line waiting. */
-.gd-export__status {
-  margin: 0;
-  font-family: var(--gd-font-mono);
-  font-size: var(--gd-text-xs);
-  line-height: var(--gd-leading-base);
-  color: var(--gd-text-on-glass-quiet);
-}
-
-.gd-export__status[data-tone='negative'] {
-  color: var(--gd-text-negative);
-}
-
-/* A paper reveal against night, with no scale or depth motion. */
-.gd-export.gd-dialog { transform: none; transition-duration: var(--gd-dur-reveal); }
+.gd-export.gd-dialog[data-page='choose'] { width: min(var(--gd-bar-width), calc(100vw - var(--gd-space-6))); }
 .gd-export.gd-dialog::backdrop { transition-duration: var(--gd-dur-reveal); }
-@starting-style { .gd-export.gd-dialog[open] { opacity: 0; transform: none; } }
+.gd-export .gd-panel__body { gap: 0; }
+.gd-export__landing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gd-space-4); }
+.gd-export__landing .gd-button { flex-direction: column; gap: var(--gd-space-3); height: auto; padding: var(--gd-space-6) var(--gd-space-3); }
+.gd-export__workspace { display: flex; flex-direction: column; gap: var(--gd-space-4); }
+.gd-export__choices { display: flex; gap: var(--gd-space-1); }
+.gd-export__choices .gd-button { flex: 1; white-space: normal; height: auto; min-height: var(--gd-control-lg); }
+.gd-export__choices [aria-pressed='true'] { background: var(--gd-surface-hover); color: var(--gd-text-primary); }
+.gd-export__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gd-export-field-width)), 1fr)); gap: var(--gd-space-3); }
+.gd-export__extras { display: flex; gap: var(--gd-space-5); }
+.gd-export [hidden] { display: none; }
 
-.gd-export__stock { padding-bottom: var(--gd-space-5); }
+.gd-export[data-page='choose'] .gd-panel__footer { display: none; }
+.gd-export .gd-panel__body { min-height: 0; }

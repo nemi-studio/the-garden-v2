@@ -216,3 +216,5 @@
 .gd-dialog .gd-panel__body {
   max-height: calc(100vh - var(--gd-space-8) * 3);
 }
+
+.gd-panel__title-row { display: flex; align-items: center; gap: var(--gd-space-3); }

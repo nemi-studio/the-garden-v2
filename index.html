@@ -78,6 +78,8 @@
       :root { color-scheme: dark; }
       html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0a0d14; }
       canvas { display: block; width: 100vw; height: 100vh; }
+      /* The canvas receives movement keys; native focus paints a blue viewport border. */
+      .garden-world:focus { outline: none; }
 
       #gate {
         position: fixed; inset: 0; display: none; place-items: center;

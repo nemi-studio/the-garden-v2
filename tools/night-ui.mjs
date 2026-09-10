@@ -48,6 +48,7 @@ try {
   const duration = await page.locator('.gd-export').evaluate(el => getComputedStyle(el).transitionDuration)
   check('export uses the slower paper reveal', duration === '0.72s')
   await shot('reveal-arriving')
+  await page.getByRole('button', { name: 'Export static', exact: true }).click()
   await page.waitForFunction(() => document.querySelector('.gd-artwork img')?.complete && document.querySelector('.gd-artwork')?.getAttribute('aria-busy') !== 'true')
   await page.waitForTimeout(800)
   await shot('reveal-settled')

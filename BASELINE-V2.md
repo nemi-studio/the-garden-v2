@@ -4068,3 +4068,68 @@ that account billing or other service risks were audited. No plan upgrade was ma
 Release retains the explicitly accepted census limitation and unclassified repeatability
 fault, including the additional tiny print-capture observations. Exact tolerances and all
 historical thresholds remain unchanged; the full suite is not represented as all green.
+
+## 2026-09-09 — export and walk UI cleanup (local candidate)
+
+Requested scope: a narrower export viewer with a static/motion entry page, working live
+option previews, clear names/icons, zoom and drag, a walk-only pause control, and removal
+of the blue viewport edge. No world or print producer changes. The blue edge was measured
+on the focused canvas as `rgb(0, 95, 204) auto 1px`, with no box shadow: the native browser
+focus rectangle. The canvas now suppresses that rectangle; controls keep the ink focus ring.
+
+The working export pages cap at 832px and centre; the choice page caps at 512px. Still,
+Line drawing (Plate), and Dot print (Field) sit above their controls and the actual output.
+The shared paper choice persists across formats. Download is one action in a fixed footer
+and saves the exact displayed bytes. Motion records explicitly; choosing settings does not
+start a recording. A single renderer owner coalesces pending static requests and discards
+stale results on navigation/close. Zoom reaches 1–4× with all edges reachable by drag or
+native keyboard scrolling; Fit resets the full image. Decorative captions are removed.
+
+Validation (Apple / Metal-3, headless; evidence under `shots/lanes/ui-cleanup/`):
+
+- Build, types, key-leak and all 252 unit checks pass. Build still enforces the five-stock
+  4.5:1 contrast floor; existing measured ratios remain unchanged.
+- `viewer-compiled-01/report.json`: **48/48** actual product UI checks, including every
+  static dropdown, grain/timestamp, all stocks, exact preview/download bytes and filename,
+  full-image drag bounds, rapid choices, closed/in-flight cleanup, responsive layout,
+  walk-only pause, camera focus, and a playable Film with restored engine state.
+- `state-03/report.json`: **12/12** controlled-producer queue/failure checks. No overlapping
+  engine owners, only the latest pending options run, failures hide stale downloads,
+  close/reopen waits for restoration, and every object URL is released.
+- `product-02/checks.json`: **64/64** existing integration checks, including chat changes,
+  share round-trip, all producers, held/live walk restoration and fresh entry planting.
+- `paper-surfaces/report.json`: **9/9** paper surfaces, ink contrast, normal reveal and
+  reduced-motion checks. The familiar paper UI remains one token system.
+- `film-compiled-01/report.json`: real **10s Walk**, 11,661,972 bytes, **300 decoded frames**,
+  about **10.02s / 29.9fps**, functional and realtime gates pass, engine restored. One of
+  300 frames ran long; the viewer reports it rather than hiding it. Producers and offered
+  durations are unchanged; the earlier full duration matrix remains the broader evidence.
+
+The strict epoch comparison is **25/26**, not green: all 12 t=0 frames, 11/12 t=3600 frames,
+and both contact sheets match. In `identity/rimsweep-night/08-far-out-east.png`, authored
+seed `the-garden-v2`, t=3600, pose `[2400,-2.0213121420453413,0]` toward
+`[3400,-2.0213121420453413,0]`, fov55, 2560×1600: **one pixel at (2513,334)** changes from
+RGBA `[100,132,81,255]` to `[100,132,82,255]`, **maxΔ1**, tolerance0. The tool labels this a
+contention signature; the cause is not established. There was no isolated rerun, tolerance
+change, renderer adjustment or replacement reference. Full frames, comparison and pose are
+retained under `identity/`. No new visual epoch is declared for an interface-only change.
+
+Earlier census and maximal-canopy faults remain recorded and untouched. This lane does
+not claim a new census, charter rebaseline or resolution of those faults. Schema, codec,
+share links, gardener, terrain, random streams, draw ordering and export producers have no
+source diff. This is a local candidate, not a new production deployment.
+
+Partial tests are retained: `viewer-dev-01` used the hidden checkbox input rather than its
+clickable label; `viewer-dev-02` caught the Fit-image transition under reduced motion;
+`state-01/02` isolate that sizing issue (fixed by immediate geometry transitions). The first
+`product` probe looked for the now-hidden Record control without including hidden roles.
+These test corrections did not alter any world thresholds. The strict epoch mismatch above
+was not rerun or relabelled as a pass.
+
+### UI cleanup release approval — 10 September
+
+The user approved deployment after the local report explicitly disclosed the one-pixel
+maxΔ1 strict-identity exception. The release rebuild reproduces the tested assets
+`index-B1hae_vg.js` and `index-BBCJlQ1e.css`; types, stock contrast and key-leak pass again.
+Publish this candidate through the existing main → Vercel route, retaining its evidence
+and every prior limitation. Production verification will be recorded separately.

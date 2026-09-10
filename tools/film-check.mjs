@@ -46,7 +46,8 @@ try {
     await page.getByRole('button', { name: 'Pause walk', exact: true }).click()
     await page.locator('.gd-bar__leaf').click()
     await page.getByRole('menuitem', { name: 'Export', exact: true }).click()
-    const section = page.locator('.gd-export__section').last()
+    await page.getByRole('button', { name: 'Export motion', exact: true }).click()
+    const section = page.getByRole('dialog', { name: 'Export', exact: true })
     for (const [label, value] of [['Shot', { walk: 'Walk', orbit: 'Orbit — here', grand: 'Orbit — grand tree' }[c.shot]], ['Length', `${c.seconds} s`]]) {
       await section.getByRole('combobox', { name: label, exact: true }).click()
       await page.getByRole('option', { name: value, exact: true }).click()
@@ -61,14 +62,17 @@ try {
       }
       return { info: a.info(), tending: a.tending() }
     }, Boolean(c.tending))
-    const start = Date.now(), downloading = page.waitForEvent('download', { timeout: 240_000 })
+    const start = Date.now()
     await section.getByRole('button', { name: 'Record', exact: true }).click()
+    await page.waitForFunction(() => document.querySelector('.gd-artwork video')?.readyState >= 2, null, { timeout: 240_000 })
+    const downloading = page.waitForEvent('download')
+    await section.getByRole('button', { name: 'Download', exact: true }).click()
     const download = await downloading
     await download.saveAs(guardWrite(join(out, `${c.id}.webm`), { tool }))
     await section.getByRole('button', { name: 'Record', exact: true }).waitFor({ state: 'visible' })
-    await page.waitForFunction(() => !document.querySelector('.gd-export__section:last-child .gd-export__head > button').disabled)
+    await page.waitForFunction(() => document.querySelector('.gd-export').dataset.producing === 'false')
     const after = await page.evaluate(() => ({ info: window.__garden.info(), tending: window.__garden.tending() }))
-    const status = await section.locator('p').last().innerText()
+    const status = await section.locator('.gd-artwork__note').innerText()
     const a = before.info, b = after.info
     const restored = a.paused === b.paused && a.walkPaused === b.walkPaused && a.walking === b.walking
       && a.t === b.t && a.frozen === b.frozen && a.dpr === b.dpr && JSON.stringify(a.pose) === JSON.stringify(b.pose)

@@ -1,23 +1,36 @@
-.gd-artwork { margin: 0; }
+.gd-artwork { margin: 0; min-width: 0; }
 .gd-artwork__well {
-  display: grid;
-  place-items: center;
-  height: min(48vh, calc(var(--gd-space-8) * 14));
-  padding: var(--gd-space-5);
-  overflow: auto;
+  position: relative;
+  height: min(40vh, var(--gd-artwork-height));
+  border: var(--gd-hairline) solid var(--gd-border);
   background: var(--gd-surface-paper);
-  border: var(--gd-hairline) solid var(--gd-glass-border);
 }
-.gd-artwork__well:focus-visible { outline: none; box-shadow: var(--gd-shadow-focus); }
-.gd-artwork__image { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.gd-artwork__well[data-zoom='true'] { display: block; }
-.gd-artwork__well[data-zoom='true'] .gd-artwork__image { width: 200%; height: auto; max-width: none; }
-.gd-artwork__caption { display: flex; justify-content: space-between; align-items: center; gap: var(--gd-space-4); padding: var(--gd-space-4) 0; flex-wrap: wrap; }
-.gd-artwork__title { margin: 0; font-size: var(--gd-text-md); color: var(--gd-text-on-glass); }
-.gd-artwork__note { margin: var(--gd-space-1) 0 0; font-size: var(--gd-text-sm); color: var(--gd-text-on-glass-quiet); }
-.gd-artwork__actions { display: flex; gap: var(--gd-space-2); }
-.gd-artwork__actions[hidden] { display: none; }
-
-/* The stock arrives with the dialog; decoded marks settle onto it afterwards. */
-.gd-artwork__image { animation: gd-print-reveal var(--gd-dur-reveal) var(--gd-ease) both; }
-@keyframes gd-print-reveal { from { opacity: 0; } to { opacity: 1; } }
+.gd-artwork__viewport {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gd-artwork__viewport:focus-visible { outline: none; box-shadow: inset var(--gd-shadow-focus); }
+.gd-artwork__viewport[data-pannable='true'] { cursor: grab; touch-action: none; }
+.gd-artwork__viewport[data-dragging='true'] { cursor: grabbing; }
+.gd-artwork__stage { display: grid; place-items: center; width: 100%; height: 100%; }
+.gd-artwork__image { display: block; min-width: 0; max-width: none; object-fit: contain; user-select: none; }
+.gd-artwork__image:is(video) { width: 100%; height: 100%; }
+.gd-artwork__zoom {
+  position: absolute;
+  top: var(--gd-space-3);
+  right: var(--gd-space-3);
+  display: flex;
+  gap: var(--gd-space-2);
+}
+.gd-artwork__zoom .gd-button { border-radius: var(--gd-radius-pill); background: var(--gd-surface-paper); }
+.gd-artwork__caption { display: flex; align-items: center; gap: var(--gd-space-4); width: 100%; }
+.gd-artwork__note { margin: 0; font-size: var(--gd-text-sm); color: var(--gd-text-secondary); }
+.gd-artwork__note:empty { display: none; }
+.gd-artwork__actions { display: flex; flex: none; justify-content: flex-end; gap: var(--gd-space-2); margin-left: auto; min-height: var(--gd-control-md); }
+.gd-artwork [hidden], .gd-artwork__caption [hidden] { display: none; }
+.gd-artwork__image { animation: gd-artwork-reveal var(--gd-dur-reveal) var(--gd-ease); }
+@keyframes gd-artwork-reveal { from { opacity: 0; } to { opacity: 1; } }
+/* Pan/zoom geometry is immediate, including under the global reduced-motion rule. */
+.gd-artwork__stage, .gd-artwork__image { transition-property: none; }

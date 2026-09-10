@@ -173,6 +173,10 @@
   /* How wide the bar is allowed to get. A token because it is a thing to be looked at on a
      real monitor and called, not derived: a sentence about a garden is short, and a line
      that spans a wide display reads as a search field. */
+  --gd-export-width: calc(var(--gd-space-8) * 13);
+  --gd-export-field-width: calc(var(--gd-space-8) * 2);
+  --gd-artwork-height: calc(var(--gd-space-8) * 6);
+
   --gd-bar-width: calc(var(--gd-space-8) * 8);
   /* THE BAR IS FULLY ROUNDED AND THE PANELS ARE NOT, and that is a distinction rather than
      an inconsistency: the bar has a circular control at each end and its corner has to WRAP

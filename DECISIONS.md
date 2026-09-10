@@ -3706,3 +3706,35 @@ print downloads and a decoded 300-frame/9.970333s Film. BASELINE records the exa
 partial probe timing corrections and the still-carried reds. Redis accepted a real write
 and read on 9 September; its published 30-day free-tier inactivity interval extends beyond
 the 17 September launch. No billing or runtime architecture change was needed.
+
+## 2026-09-09 — export becomes two small pages
+
+The desktop export surface is capped and centred. An initial static/motion choice replaces
+four simultaneous makers; the static formats are labelled Still, Line drawing and Dot print
+with their existing icons. Producer IDs, data paths and edition metadata keep their existing
+names. Controls precede the preview and changing a static option requests a new real output.
+A single renderer owner coalesces pending options, preventing both dropped changes and
+concurrent camera captures. Download saves that object's bytes from the fixed footer.
+Record is explicit on the separate motion page. Back returns to the choice page and retains
+settings. Decorative copy and duplicate actions are removed; errors and measured device
+limitations remain. Zoom/drag belongs to the preview and never changes the exported file.
+
+The circular bar transport is visible only while a guided walk exists. Pause is a pressed
+state of that control, with Resume available on the same circle; manual movement removes
+it. Take a walk remains in onboarding and the garden menu. The blue edge was the browser's
+native canvas focus rectangle, measured before fixing it. Suppress it only on the garden
+canvas, leaving the paper controls' focus treatment intact.
+
+No renderer, producer, schema, codec, garden/terrain or entry-predicate edit belongs to this
+lane. No identity epoch or wider tolerance is introduced. Final UI gates pass, but the
+strict 24-frame/two-sheet comparison records one maxΔ1 pixel in authored far-out-east at
+t=3600; BASELINE gives its exact signature and retained evidence. The tool's contention
+label is not a proven cause. Carry that observation alongside the previously documented
+faults, with no repeat-until-green attempt. The changes remain a local candidate.
+
+### UI cleanup release — 10 September
+
+Deployment is now explicitly authorised following the report of the tested local candidate
+and its one-pixel strict-identity exception. Release the tested UI through the existing
+GitHub main → Vercel project. Keep the unchanged gate and the failure evidence; no retry,
+new identity epoch, renderer alteration or threshold relaxation accompanies publication.

@@ -191,6 +191,7 @@ async function grow(sel: Selection): Promise<{ engine: Engine; api: GardenDebugA
   const canvas = document.createElement('canvas')
   // Dialogs hand focus back here without adding another stop to the Tab sequence.
   canvas.tabIndex = -1
+  canvas.classList.add('garden-world')
   document.body.insertBefore(canvas, document.getElementById('gate'))
 
   let engine: Engine

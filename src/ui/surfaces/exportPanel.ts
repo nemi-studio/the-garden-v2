@@ -1,356 +1,190 @@
-/**
- * THE DRAWING MACHINE — a viewer with the existing four makers underneath.
- *
- * Opening the surface pulls a real Plate. View makes an object to inspect; Download
- * keeps that object's exact bytes. A choice change makes a new edition. Record retains
- * the existing make-and-download Film action; View offers the same film in the viewer.
- *
- * Every maker shares one renderer lock, including previews. Native dialog modality
- * keeps controls from taking the canvas pointer. Closing drops cached blobs and viewer
- * URLs; a producer already in flight still restores the engine, then discards its result.
- */
-
-// The foundation first, so this surface is self-sufficient: a surface that imported only
-// the components it composes would render unstyled in the build where nothing else had
-// pulled the barrel in.
+/** The drawing machine: choose static or motion, then see exactly what will be kept. */
 import '../foundation.ts'
 import { button, setBusy } from '../components/button.ts'
 import { checkbox } from '../components/checkbox.ts'
 import { dialog, type DialogHandle } from '../components/panel.ts'
 import { select } from '../components/select.ts'
-import { icon, type IconName } from '../icons.ts'
+import { type IconName } from '../icons.ts'
 import { artwork, type Edition, type PrintKind } from '../components/artwork.ts'
-import { download } from '../../export/print.ts'
-import { STOCKS, DEFAULT_STOCK, type StockId } from '../../export/stocks.ts'
-import './exportPanel.css'
+import { STOCKS, DEFAULT_STOCK } from '../../export/stocks.ts'
 import {
-  CONTOURS,
-  DURATIONS,
-  PITCHES,
-  RADII,
-  SCALES,
-  SHOTS,
-  SUBJECTS,
-  TEXTURES,
-  VIEWS,
-  type Contour,
-  type FieldOptions,
-  type FilmOptions,
-  type Pitch,
-  type PlateOptions,
-  type Radius,
-  type Shot,
-  type StillOptions,
-  type Subject,
-  type Texture,
-  type View,
+  CONTOURS, DURATIONS, PITCHES, RADII, SCALES, SHOTS, SUBJECTS, TEXTURES, VIEWS,
+  type StillOptions, type PlateOptions, type FieldOptions, type FilmOptions,
 } from '../../export/options.ts'
+import './exportPanel.css'
 
-/** Actual producer bytes and any device limitation, reported beside the artwork. */
 export type Producer<O> = (options: O) => Promise<Edition>
-
 export interface ExportPanelOptions {
   readonly still: Producer<StillOptions>
   readonly plate: Producer<PlateOptions>
   readonly field: Producer<FieldOptions>
   readonly film: Producer<FilmOptions>
   readonly onDownload?: (kind: PrintKind) => void
-  /** Fired after it closes, however it closed. Where the caller takes the pointer back. */
   readonly onClose?: () => void
 }
-
-export interface ExportPanelHandle {
-  open(): void
-  close(): void
-  readonly isOpen: boolean
-}
-
-interface DrawingSession {
-  run(task: () => Promise<void>): Promise<void>
-  ticket(): number
-  active(ticket: number): boolean
-  readonly art: ReturnType<typeof artwork>
-  readonly onDownload?: (kind: PrintKind) => void
-}
-interface DrawingSection {
-  readonly el: HTMLElement
-  view(): Promise<void>
-  clear(): void
-}
-
-/** View first; keep the exact bytes that were viewed. Changing a choice makes a new print. */
-function section<O>(
-  legend: string,
-  glyph: IconName,
-  action: { readonly text: string; readonly icon: IconName },
-  fields: readonly HTMLElement[],
-  values: () => O,
-  produce: Producer<O>,
-  session: DrawingSession,
-): DrawingSection {
-  const kind = legend.toLowerCase() as PrintKind
-  let cached: { key: string; edition: Edition } | null = null
-  const el = document.createElement('section')
-  el.className = 'gd-export__section'
-  el.setAttribute('aria-label', `${legend} maker`)
-
-  const head = document.createElement('div')
-  head.className = 'gd-export__head'
-
-  const name = document.createElement('h3')
-  name.className = 'gd-export__legend'
-  name.appendChild(icon(glyph, { size: 'var(--gd-icon-lg)' }))
-  const words = document.createElement('span')
-  words.textContent = legend
-  name.appendChild(words)
-  head.appendChild(name)
-
-  const status = document.createElement('p')
-  status.className = 'gd-export__status'
-  status.setAttribute('role', 'status')
-  status.hidden = true
-
-  const preview = button({ text: 'View', size: 'sm' })
-  const pull = button({ text: action.text, icon: action.icon, variant: 'ghost', size: 'sm' })
-  preview.dataset.exportAction = 'view'
-  pull.dataset.exportAction = 'keep'
-  if (kind === 'film') pull.title = 'Record and download a new film'
-  const make = (keep: boolean, pressed: HTMLButtonElement): Promise<void> => session.run(async () => {
-    const ticket = session.ticket()
-    setBusy(pressed, true)
-    status.hidden = true
-    status.dataset.tone = 'quiet'
-    session.art.pending(kind)
-    try {
-      const options = values(), key = JSON.stringify(options)
-      const edition = cached?.key === key && !(kind === 'film' && keep) ? cached.edition : await produce(options)
-      if (!session.active(ticket)) return
-      cached = { key, edition }
-      await session.art.show(edition, kind)
-      if (!session.active(ticket)) return
-      for (const choice of el.closest('dialog')?.querySelectorAll<HTMLElement>('[data-art-kind]') ?? [])
-        choice.setAttribute('aria-pressed', String(choice.dataset.artKind === kind))
-      if (!keep) session.art.el.closest('.gd-panel__body')?.scrollTo(0, 0)
-      if (keep) { download(edition.print); session.onDownload?.(kind) }
-      if (edition.note) { status.textContent = edition.note; status.hidden = false }
-    } catch (e: unknown) {
-      if (session.active(ticket)) {
-        status.dataset.tone = 'negative'
-        status.textContent = e instanceof Error ? e.message : 'That print could not be made.'
-        status.hidden = false
-        session.art.failed(status.textContent)
-      }
-    } finally { setBusy(pressed, false) }
-  })
-  preview.addEventListener('click', () => { void make(false, preview) })
-  pull.addEventListener('click', () => { void make(true, pull) })
-  head.appendChild(preview)
-  head.appendChild(pull)
-  el.appendChild(head)
-
-  const row = document.createElement('div')
-  row.className = 'gd-export__row'
-  row.append(...fields)
-  el.appendChild(row)
-  el.appendChild(status)
-  return { el, view: () => make(false, preview), clear: () => { cached = null; status.hidden = true } }
-}
+export interface ExportPanelHandle { open(): void; close(): void; readonly isOpen: boolean }
+type Page = 'choose' | 'static' | 'motion'
+type StaticKind = Exclude<PrintKind, 'film'>
 
 export function exportPanel(options: ExportPanelOptions): ExportPanelHandle {
-  const art = artwork(options.onDownload)
+  let page: Page = 'choose'
+  let kind: StaticKind = 'still'
   let generation = 0
-  let inflight: Promise<void> | null = null
   let view: DialogHandle
-  const session: DrawingSession = {
-    art,
-    onDownload: options.onDownload,
-    ticket: () => generation,
-    active: ticket => ticket === generation && view.isOpen,
-    run(task) {
-      if (inflight) return Promise.resolve()
-      // All four makers borrow one renderer. Preview and download share this ownership.
-      const actions = Array.from(view.el.querySelectorAll<HTMLButtonElement>('[data-export-action]'))
-      for (const action of actions) action.disabled = true
-      inflight = Promise.resolve().then(task).finally(() => {
-        for (const action of actions) action.disabled = false
-        inflight = null
-      })
-      return inflight
-    },
-  }
-  const stock = select<StockId>({
-    label: 'Paper stock', options: STOCKS, value: DEFAULT_STOCK,
-    caption: 'One edition, across Still, Plate and Field.',
-    onChange: () => {
-      const kind = art.el.querySelector<HTMLElement>('.gd-artwork__well')?.dataset.kind ?? 'plate'
-      const current = kind === 'still' ? still : kind === 'field' ? field : plate
-      for (const section of [still, plate, field]) section.clear()
-      if (kind === 'film') return
-      const ticket = ++generation
-      art.clear()
-      void (inflight ?? Promise.resolve()).then(() => {
-        if (session.active(ticket)) void current.view()
-      })
-    },
-  })
-  stock.el.classList.add('gd-export__stock')
-  // Same renderer lock as the makers: no stock can change underneath an active print.
-  stock.el.querySelector<HTMLButtonElement>('[role="combobox"]')!.dataset.exportAction = 'stock'
-  /* ── STILL ─────────────────────────────────────────────────────────────── */
+  type Job = { ticket: number; kind: PrintKind; make: () => Promise<Edition> }
+  let queued: Job | null = null
+  let running = false
 
-  const stillScale = select({ label: 'Resolution', options: SCALES, value: '2' })
-  const stillGrain = checkbox({ label: 'Grain', checked: true })
-  // OFF, on all three. An export is the image; the bar is the exception somebody asks for.
-  const stillStamp = checkbox({ label: 'Timestamp', checked: false })
-
-  const still = section(
-    'Still',
-    'camera',
-    { text: 'Download', icon: 'download' },
-    [stillScale.el, wrap(stillGrain.el), wrap(stillStamp.el)],
-    () => ({
-        stock: stock.value ?? DEFAULT_STOCK,
-        scale: Number(stillScale.value ?? '2'),
-        grain: stillGrain.control.checked,
-        timestamp: stillStamp.control.checked,
-      }), options.still, session,
-  )
-
-  /* ── PLATE ─────────────────────────────────────────────────────────────── */
-
-  const plateSubject = select<Subject>({ label: 'Plate name', options: SUBJECTS, value: 'grand' })
-  const plateView = select<View>({ label: 'View', options: VIEWS, value: 'three-quarter' })
-  const plateContour = select<Contour>({ label: 'Contour', options: CONTOURS, value: 'outline' })
-  const plateStamp = checkbox({ label: 'Timestamp', checked: false })
-
-  const plate = section(
-    'Plate',
-    'pen-tool',
-    { text: 'Download', icon: 'zap' },
-    [plateSubject.el, plateView.el, plateContour.el, wrap(plateStamp.el)],
-    () => ({
-        stock: stock.value ?? DEFAULT_STOCK,
-        subject: plateSubject.value ?? 'grand',
-        view: plateView.value ?? 'three-quarter',
-        contour: plateContour.value ?? 'outline',
-        timestamp: plateStamp.control.checked,
-      }), options.plate, session,
-  )
-
-  /* ── FIELD ─────────────────────────────────────────────────────────────── */
-
-  const fieldPitch = select<Pitch>({ label: 'Pitch', options: PITCHES, value: 'fine' })
-  const fieldTexture = select<Texture>({ label: 'Texture', options: TEXTURES, value: 'weave' })
-  const fieldStamp = checkbox({ label: 'Timestamp', checked: false })
-
-  const field = section(
-    'Field',
-    'grid-dots',
-    { text: 'Download', icon: 'zap' },
-    [fieldPitch.el, fieldTexture.el, wrap(fieldStamp.el)],
-    () => ({
-        pitch: fieldPitch.value ?? 'fine',
-        stock: stock.value ?? DEFAULT_STOCK,
-        texture: fieldTexture.value ?? 'weave',
-        timestamp: fieldStamp.control.checked,
-      }), options.field, session,
-  )
-
-  /* ── FILM ──────────────────────────────────────────────────────────────── */
-
-  const filmRadius = select<Radius>({ label: 'Radius', options: RADII, value: 'medium' })
-  const filmSeconds = select({ label: 'Length', options: DURATIONS, value: '20' })
-
-  /**
-   * A WALK HAS NO RADIUS, so the control is not there for a walk.
-   *
-   * Hidden rather than disabled, and that is the design system's answer rather than a
-   * shortcut: `select()` has no disabled state to set, and inventing one here would be a
-   * component's worth of behaviour living in a surface. A control that does not apply is
-   * better absent than present and inert — nobody has to work out why it will not take.
-   */
-  const filmShot = select<Shot>({
-    label: 'Shot',
-    options: SHOTS,
-    value: 'grand',
-    onChange: (v) => {
-      filmRadius.el.hidden = v === 'walk'
-    },
-  })
-
-  const film = section(
-    'Film',
-    'video',
-    { text: 'Record', icon: 'video' },
-    [filmShot.el, filmRadius.el, filmSeconds.el],
-    () => ({
-        shot: filmShot.value ?? 'grand',
-        radius: filmRadius.value ?? 'medium',
-        seconds: Number(filmSeconds.value ?? '20'),
-      }), options.film, session,
-  )
-
-  const sections = [still, plate, field, film]
+  const landing = document.createElement('div')
+  landing.className = 'gd-export__landing'
+  const workspace = document.createElement('div')
+  workspace.className = 'gd-export__workspace'
   const choices = document.createElement('nav')
   choices.className = 'gd-export__choices'
-  choices.setAttribute('aria-label', 'Drawings from this garden')
-  for (const [i, kind] of ['Still', 'Plate', 'Field', 'Film'].entries()) {
-    const choose = button({ text: kind, variant: 'ghost', size: 'sm', onClick: () => {
-      if (kind === 'Film') {
-        // Choosing Film reveals its shot and duration before any recording starts.
-        const body = view.el.querySelector('.gd-panel__body')!
-        body.scrollTop += film.el.getBoundingClientRect().top - body.getBoundingClientRect().top
-      } else void sections[i].view()
+  choices.setAttribute('aria-label', 'Static formats')
+  const fields = document.createElement('div')
+  fields.className = 'gd-export__fields'
+  const extras = document.createElement('div')
+  extras.className = 'gd-export__extras'
+  const motion = document.createElement('div')
+  motion.className = 'gd-export__fields'
+  motion.setAttribute('role', 'group')
+  motion.setAttribute('aria-label', 'Motion settings')
+  const record = button({ text: 'Record', icon: 'video', onClick: () => {
+    if (running || page !== 'motion') return
+    const settings: FilmOptions = { shot: shot.value!, seconds: Number(length.value), radius: radius.value! }
+    request('film', () => options.film(settings))
+  } })
+  const art = artwork(options.onDownload, [record])
+
+  const active = (ticket: number): boolean => generation === ticket && view.isOpen
+  const busy = (): void => {
+    record.disabled = running
+    setBusy(record, running && page === 'motion')
+    for (const control of motion.querySelectorAll<HTMLButtonElement>('button[role="combobox"]')) control.disabled = running
+    view.el.dataset.producing = String(running)
+  }
+  // One renderer owner, with one replaceable pending request. Choices made during an
+  // expensive capture are coalesced, not dropped. The producer always finishes restoring
+  // its engine before another starts, even when the dialog was closed and reopened.
+  const drain = async (): Promise<void> => {
+    if (running) return
+    running = true
+    busy()
+    try {
+      while (queued) {
+        const job: Job = queued
+        queued = null
+        try {
+          const edition = await job.make()
+          if (active(job.ticket)) await art.show(edition, job.kind)
+        } catch (error) {
+          if (active(job.ticket)) art.failed(error instanceof Error ? error.message : String(error))
+        }
+      }
+    } finally { running = false; busy() }
+  }
+  const request = (next: PrintKind, make: () => Promise<Edition>): void => {
+    queued = { ticket: ++generation, kind: next, make }
+    art.pending(next)
+    void drain()
+  }
+  const refresh = (): void => {
+    if (!view?.isOpen || page !== 'static') return
+    const shared = { stock: stock.value!, timestamp: stamp.control.checked }
+    if (kind === 'still') {
+      const settings = { ...shared, scale: Number(scale.value), grain: grain.control.checked }
+      request(kind, () => options.still(settings))
+    } else if (kind === 'plate') {
+      const settings = { ...shared, subject: subject.value!, view: angle.value!, contour: contour.value! }
+      request(kind, () => options.plate(settings))
+    } else {
+      const settings = { ...shared, pitch: pitch.value!, texture: texture.value! }
+      request(kind, () => options.field(settings))
+    }
+  }
+  const stock = select({ label: 'Paper colour', options: STOCKS, value: DEFAULT_STOCK, onChange: refresh })
+  const scale = select({ label: 'Resolution', options: SCALES, value: '2', onChange: refresh })
+  const grain = checkbox({ label: 'Grain', checked: true, onChange: refresh })
+  const stamp = checkbox({ label: 'Timestamp', checked: false, onChange: refresh })
+  const subject = select({ label: 'Subject', options: SUBJECTS, value: 'grand', onChange: refresh })
+  const angle = select({ label: 'View', options: VIEWS, value: 'three-quarter', onChange: refresh })
+  const contour = select({ label: 'Contour', options: CONTOURS, value: 'outline', onChange: refresh })
+  const pitch = select({ label: 'Pitch', options: PITCHES, value: 'fine', onChange: refresh })
+  const texture = select({ label: 'Texture', options: TEXTURES, value: 'weave', onChange: refresh })
+  const motionChanged = (): void => {
+    if (page === 'motion') { generation++; art.clear() }
+    radius.el.hidden = shot.value === 'walk'
+  }
+  const shot = select({ label: 'Shot', options: SHOTS, value: 'grand', onChange: motionChanged })
+  const radius = select({ label: 'Radius', options: RADII, value: 'medium', onChange: motionChanged })
+  const length = select({ label: 'Length', options: DURATIONS, value: '20', onChange: motionChanged })
+  motion.append(shot.el, radius.el, length.el)
+  extras.append(grain.el, stamp.el)
+
+  const formats: readonly { kind: StaticKind; text: string; icon: IconName }[] = [
+    { kind: 'still', text: 'Still', icon: 'camera' },
+    { kind: 'plate', text: 'Line drawing', icon: 'pen-tool' },
+    { kind: 'field', text: 'Dot print', icon: 'grid-dots' },
+  ]
+  const formatButtons = formats.map(format => {
+    const choose = button({ text: format.text, icon: format.icon, variant: 'ghost', onClick: () => {
+      if (kind === format.kind) return
+      kind = format.kind
+      arrange()
+      refresh()
     } })
-    choose.dataset.artKind = kind.toLowerCase()
-    choose.dataset.exportAction = 'view'
-    choose.setAttribute('aria-pressed', 'false')
     choices.append(choose)
-  }
-  view = dialog({
-    title: 'Export',
-    subtitle: 'A little of this garden, to keep.',
-    register: 'instrument',
-    body: [choices, stock.el, art.el, ...sections.map(section => section.el)],
-    // The world stays visible and keeps moving. Same decision the welcome makes, for the
-    // same reason: the thing you are exporting is behind this panel, and covering it up to
-    // ask about it would be asking about something you cannot see.
-    scrim: 'clear',
-    onClose: () => {
-      generation++
-      art.clear()
-      for (const section of sections) section.clear()
-      options.onClose?.()
-    },
+    return choose
   })
-  view.el.classList.add('gd-export')
-  document.body.appendChild(view.el)
-
-  return {
-    open: () => {
-      if (view.isOpen) return
-      const ticket = ++generation
-      view.open()
-      view.el.scrollTo(0, 0)
-      view.el.querySelector('.gd-panel__body')?.scrollTo(0, 0)
-      // The first thing here is the actual drawing, not a list of file formats.
-      // Reopening waits for any previous producer to return its borrowed camera.
-      void (inflight ?? Promise.resolve()).then(() => {
-        if (session.active(ticket)) void plate.view()
-      })
-    },
-    close: view.close,
-    get isOpen() {
-      return view.isOpen
-    },
+  const arrange = (): void => {
+    fields.replaceChildren(stock.el, ...(kind === 'still' ? [scale.el] : kind === 'plate'
+      ? [subject.el, angle.el, contour.el] : [pitch.el, texture.el]))
+    grain.el.hidden = kind !== 'still'
+    formatButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(formats[i].kind === kind)))
   }
-}
-
-/** A checkbox in a row of fields needs the same top edge as the labelled controls beside it,
- *  and it has no label of its own to occupy that band. One wrapper, no new component. */
-function wrap(el: HTMLElement): HTMLElement {
-  const box = document.createElement('div')
-  box.className = 'gd-export__aside'
-  box.appendChild(el)
-  return box
+  const navigate = (next: Page): void => {
+    generation++
+    queued = null
+    art.clear()
+    page = next
+    landing.hidden = next !== 'choose'
+    workspace.hidden = next === 'choose'
+    back.hidden = next === 'choose'
+    choices.hidden = fields.hidden = extras.hidden = next !== 'static'
+    motion.hidden = record.hidden = next !== 'motion'
+    view.el.dataset.page = next
+    view.el.querySelector('.gd-panel__title')!.textContent = next === 'choose' ? 'Export' : `Export ${next}`
+    view.el.querySelector('.gd-panel__body')!.scrollTop = 0
+    arrange()
+    busy()
+    if (next === 'static') refresh()
+  }
+  const staticEntry = button({ text: 'Export static', icon: 'camera', onClick: () => {
+    navigate('static'); formatButtons[formats.findIndex(f => f.kind === kind)].focus()
+  } })
+  const motionEntry = button({ text: 'Export motion', icon: 'video', onClick: () => {
+    navigate('motion'); motion.querySelector<HTMLButtonElement>('button')?.focus()
+  } })
+  landing.append(staticEntry, motionEntry)
+  const back = button({ icon: 'arrow-left', label: 'Back', variant: 'ghost', onClick: () => {
+    const previous = page
+    navigate('choose')
+    ;(previous === 'motion' ? motionEntry : staticEntry).focus()
+  } })
+  workspace.append(choices, fields, extras, motion, art.el)
+  view = dialog({ title: 'Export', leading: back, register: 'instrument', body: [landing, workspace], footer: [art.footer], scrim: 'clear', onClose: () => {
+    generation++
+    queued = null
+    art.clear()
+    options.onClose?.()
+  } })
+  view.el.classList.add('gd-export')
+  document.body.append(view.el)
+  navigate('choose')
+  return {
+    open: () => { if (view.isOpen) return; navigate('choose'); view.open(); staticEntry.focus() },
+    close: () => view.close(),
+    get isOpen() { return view.isOpen },
+  }
 }

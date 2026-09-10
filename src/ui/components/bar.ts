@@ -30,7 +30,6 @@
 import { button } from './button.ts'
 import { menu, type MenuEntry, type MenuHandle } from './menu.ts'
 import './bar.css'
-import { icon } from '../icons.ts'
 
 /** How long each suggestion sits before the next, and how long the crossfade takes. */
 const ROTATE_MS = 7000
@@ -157,8 +156,8 @@ export function bar(options: BarOptions): BarHandle {
   const playback = options.onTogglePause ? button({ icon: 'pause', variant: 'ghost', label: 'Pause walk' }) : null
   const setPaused = (paused: boolean, active = true): void => {
     if (!playback) return
-    playback.replaceChildren(icon(paused ? 'play' : 'pause'))
-    const label = !active ? 'Take a walk' : paused ? 'Resume walk' : 'Pause walk'
+    playback.hidden = !active
+    const label = paused ? 'Resume walk' : 'Pause walk'
     playback.setAttribute('aria-label', label)
     playback.setAttribute('aria-pressed', String(paused))
     playback.title = label
@@ -167,7 +166,7 @@ export function bar(options: BarOptions): BarHandle {
     playback.classList.add('gd-bar__playback')
     pill.insertBefore(playback, send)
     playback.addEventListener('click', () => setPaused(options.onTogglePause!()))
-    setPaused(false)
+    setPaused(false, false)
   }
 
   /* ── state ─────────────────────────────────────────────────────────────── */

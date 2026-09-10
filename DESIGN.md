@@ -533,3 +533,23 @@ ink hue. Existing chrome aliases remain shared by bar, menu, panel, welcome and 
 no surface chooses its own colour. Blur, luminous edges and cast shadows are removed.
 Focus remains a crisp ink ring. Export uses a 720ms paper/mark reveal, with reduced-motion
 preferences honoured. See `NIGHT-PAPER.md` for the night world's separate exposure standard.
+
+## 2026-09-09 — compact drawing machine
+
+Export opens on **Export static / Export motion**, with Back on each working page. Static
+formats read **Still / Line drawing / Dot print** (internal still/plate/field IDs stay intact),
+with the existing camera, pen-tool and grid-dots icons. Controls sit before the artwork and
+all static options update it automatically. One renderer owner coalesces pending changes;
+Download always keeps the displayed bytes. Motion records only on an explicit Record.
+
+`exportPanel` uses the central `--gd-export-width` (832px), field minimum (128px) and artwork
+height cap (384px) tokens. Download sits in the panel footer, visible while the body scrolls.
+The shared panel accepts a leading navigation control. The artwork component supplies
+1–4× zoom, Fit image, and bounded pointer/keyboard panning; controls are circular, in the
+existing ink and paper. Lucide **plus** joins the vendored set as minus's zoom companion.
+No introductory/caption copy remains; progress, errors and recorder/device limitations do.
+
+The bar's circular pause control exists visually only during a guided walk; its pressed
+state holds the camera and allows resuming. Leaving the walk hides it. The world canvas
+receives movement keys without the browser's native blue focus rectangle; UI controls keep
+the system's ink focus ring. No renderer or print producer changes.
