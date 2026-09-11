@@ -71,7 +71,7 @@ export interface Frame {
 }
 
 /** The largest texture this adapter will allocate, or the standard floor if it will not say. */
-function maxDimension(engine: Engine): number {
+export function maxDimension(engine: Engine): number {
   const device = (engine.renderer as unknown as {
     backend?: { device?: { limits?: { maxTextureDimension2D?: number } } }
   }).backend?.device

@@ -19,9 +19,9 @@ try{
   const a=window.__garden,e=a.__engine,Native=window.MediaRecorder,capture=e.canvas.captureStream.bind(e.canvas),settle=e.settle.bind(e)
   const provenance={title:'Recording recovery',sentence:null,seed:a.info().garden.seed}
   const options={shot:'walk',seconds:.2,radius:'medium',speed:'slow'}
-  const snapshot=()=>JSON.stringify({pose:e.rig.getPose(),mode:e.rig.mode,paused:e.paused,t:a.time(),walk:e.walk,input:e.rig.input,clock:e.clock,tending:a.tending(),hold:e.world.captureRevisionTime})
+  const snapshot=()=>JSON.stringify({pose:e.rig.getPose(),mode:e.rig.mode,paused:e.paused,t:a.time(),walk:e.walk,input:e.rig.input,clock:e.clock,tending:a.tending(),hold:e.world.captureRevisionTime,dpr:e.renderer.getPixelRatio(),size:[e.canvas.width,e.canvas.height]})
   const cases=[]
-  for(const kind of ['cancel','constructor','asynchronous-error','stopped-early','gpu-readback','hidden-tab','empty-output','loop-cancel']){
+  for(const kind of ['cancel','constructor','asynchronous-error','stopped-early','gpu-readback','hidden-tab','empty-output','loop-cancel','resized-window']){
    e.canvas.captureStream=capture;window.MediaRecorder=Native;e.settle=settle
    a.pause();a.setTime(73.25);a.step(12)
    const before=snapshot(),streams=[],recorders=[],controller=new AbortController(),uniforms=[]
@@ -35,7 +35,7 @@ try{
    if(kind==='hidden-tab')Object.defineProperty(document,'hidden',{configurable:true,value:true})
    if(kind==='empty-output')window.MediaRecorder=class{static isTypeSupported(){return true}state='inactive';start(){this.state='recording'}stop(){this.state='inactive';queueMicrotask(()=>this.onstop?.())}}
    let error=''
-   try{await film(e,provenance,kind==='loop-cancel'?{...options,shot:'orbit-360'}:options,(done)=>{uniforms.push({world:a.time().t,leaves:paintedTime.value});if((kind==='cancel'||kind==='loop-cancel')&&done===3)controller.abort()},controller.signal)}catch(err){error=err.name+': '+err.message}
+   try{await film(e,provenance,kind==='loop-cancel'?{...options,shot:'orbit-360'}:options,(done)=>{uniforms.push({world:a.time().t,leaves:paintedTime.value});if((kind==='cancel'||kind==='loop-cancel')&&done===3)controller.abort();if(kind==='resized-window'&&done===3)e.renderer.setSize(640,400,false)},controller.signal)}catch(err){error=err.name+': '+err.message}
    finally{if(kind==='hidden-tab')delete document.hidden;window.MediaRecorder=Native;e.canvas.captureStream=capture;e.settle=settle}
    cases.push({kind,error,restored:snapshot()===before,tracksStopped:streams.every(s=>s.getTracks().every(t=>t.readyState==='ended')),recordersStopped:recorders.every(r=>r.state==='inactive'),uniforms})
   }

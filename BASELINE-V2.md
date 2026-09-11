@@ -4483,3 +4483,157 @@ initial cleanup plan is retained too; its revision adds the timestamp diagnostic
 The successful authored sweep's84 temporary images (465,449,122 bytes) are also removed,
 with their inventory recorded separately. All previous fault evidence and epochs remain
 untouched.
+
+
+### Film quality audition — 11 September
+
+Calvin approved a **40 Mbps test** after reporting grainy WebM exports. This is an
+encoder-only audition against the current 12 Mbps production recorder, not a deployed
+quality change. `film-check.mjs --bitrate-mbps 40` overrides only MediaRecorder's
+requested bitrate inside the isolated test browser. It records the product request,
+test request, browser-reported encoder setting and measured file bitrate. Without the
+flag it preserves the product request. No runtime source or grain setting changes.
+
+Evidence: `shots/lanes/film-quality-40mbps/orbit-40/` and `comparison/`. Compare the
+retained production movie at `still-none-orbit360/live-loop/` with this local compiled
+build of the same runtime. Fixture authored, seed `the-garden-v2`, start t=113.25,
+Orbit — 360, medium radius, fov 46, 2560×1600, VP9, Apple / Metal-3. All **600 sampled
+camera poses and virtual times are exactly equal** between the two movies.
+
+| Requested bitrate | File bytes | Measured average | Decoded frames / duration |
+|---|---:|---:|---|
+| Production 12 Mbps | 24,125,339 | 9.63 Mbps | 600 /20.038s |
+| Test 40 Mbps | 71,978,033 | 28.72 Mbps | 600 /20.053s |
+
+The browser reports the test encoder setting as 40,000,000 bits/s; actual file bitrate
+is lower. The new clip passes the unchanged functional and real-time checks: complete
+decode without errors, automatic download, exact loop endpoints, fixed orbit altitude,
+ambient timing and full visitor-state restoration. Eleven of 600 requested frames ran
+long; all 600 decode and the duration remains within the unchanged budget. This single
+headless run does not establish performance on every visitor's machine or every shot.
+
+`comparison/quality-comparison.png` presents matched first-frame crops at 100% against
+the retained raw source in `still-none-orbit360/loop-source/`. Leaf stippling and fine
+ground-wash boundaries are substantially better preserved at 40 Mbps. Whole first-frame
+RGB PSNR rises 29.74→34.37dB; this includes codec colour conversion and is not a whole-film
+fidelity score. The second crop in the exploratory JSON is mislabelled “Sky and paper
+tooth”; its recorded coordinates select **ground wash**, as the actual sheet shows.
+Paper grain remains unchanged. Matching frame 300 images from both movies are also kept.
+
+No render epoch, schema, codec/share contract, gate, threshold or production asset changes.
+This scoped audition does not claim a new full-suite acceptance or close any carried
+entry/determinism/timestamp fault. The existing 12 Mbps movie is reused, avoiding a
+duplicate full recording and further world sweeps.
+
+
+### Film size and frame-rate auditions — 11 September
+
+Calvin approved comparing **3840×2400 /30 fps /90 Mbps** and **2560×1600 /60 fps
+/80 Mbps** with the retained **2560×1600 /30 fps /40 Mbps** test. Run each new case
+once, locally, with the same authored seed `the-garden-v2`, start t=113.25, medium-radius
+Orbit — 360 and fov 46. Evidence is `shots/lanes/film-size-fps/`: `large-30fps/`,
+`native-60fps/`, and `review/`. Both use the Apple / Metal-3 adapter.
+
+The larger recording uses DPR 3 at the same 1280×800 CSS viewport, preserving composition
+and the authored grain scale. Its **600 requested camera/time samples exactly match**
+the retained 40 Mbps test. It is rendered at 3840×2400, not upscaled.
+
+The 60 fps experiment uses the local Vite development server. The harness substitutes
+only the served `filmPath.ts` declaration `FILM_FPS=30` with 60, and records original/
+substituted module hashes. No runtime source file is edited. It requests 1200 samples,
+with the existing two render/settle steps per output frame. This override is limited
+to local 360 shots; Walk's terrain integration is explicitly outside its scope.
+The denser orbit survey changes its fixed altitude by -0.00003592584 world units;
+this is recorded rather than claiming all poses equal across unlike frame counts.
+The unmodified product status still names 30 fps; the packet measurements below
+describe the 60 fps audition. Its starting/ending pose and virtual time match exactly.
+
+| Test | Frames decoded / requested | Duration | Average fps | File size | Actual average bitrate |
+|---|---:|---:|---:|---:|---:|
+| Retained 2560 /30 /40 Mbps | 600/600 | 20.053s | 29.92 | 71,978,033 bytes | 28.72 Mbps |
+| Larger 3840 /30 /90 Mbps | 598/600 | 20.134s | 29.70 | 149,223,451 bytes | 59.29 Mbps |
+| Native 2560 /60 /80 Mbps | 1199/1200 | 21.470s | 55.85 | 156,828,577 bytes | 58.44 Mbps |
+
+Both files decode without errors and pass resolution, encoder-setting, requested-time,
+loop-pose, fixed-altitude, automatic-download and state-restoration checks. Both also
+fall inside the **unchanged** Film budget (≤110% duration; ≥97% frames). This does
+**not** establish sustained 60 fps: that attempt runs 7.35% long and 1100 of 1200 requested
+frames exceed the 16.67ms pacing deadline. Carry it as an unsuccessful sustained 60 fps
+experiment. There is no retry, retiming, frame interpolation or widened tolerance.
+The larger 30 fps recording drops two frames and runs 0.67% long; that limitation is
+reported alongside its passing existing budget.
+
+`review/larger-frame-detail.png` compares matching first-frame foliage and ground crops
+at the larger display scale (the old 2560 image is enlarged only for this comparison).
+The 3840 export preserves clearer thin leaf edges and distant wash boundaries. Prefer
+the larger 30 fps option for portfolio detail, with native 30 fps /40 Mbps as the smaller
+option. Do not offer sustained 60 fps based on this recorder experiment.
+
+This is a local audition, with no production deployment, new picture epoch or runtime
+source change. No schema, codec/share contract, grade standard, entry predicate or
+strict gate changes. No full-suite acceptance is claimed; prior carried faults remain.
+The previous 40 Mbps movie is reused, and only two new movies plus scoped comparison
+frames are generated. No full world sweep or numbered frame archive is added.
+
+
+### Larger Film release — 11 September
+
+The approved recording profile now runs through the actual product producer: **30 fps,
+90 Mbps requested bitrate, up to 3840×2400**, preserving the current aspect ratio and
+swapping the envelope for portrait. The output is rendered at that size, without
+upscaling, and the completion message states its actual dimensions. Device texture
+limits still apply. The ordinary garden returns to its prior pixel ratio after every
+recording, cancellation and failure; window resizing stops capture with a clear message.
+The 60 fps test does not become a product setting.
+
+Initial acceptance evidence: `shots/lanes/film-large-release/`. Build, types, key-leak,
+five paper-stock contrast checks and **263/263 unit tests** pass. All **11/11 Film cases**
+pass the existing functional and real-time budgets, without a bitrate or size override
+in the harness: Walk at slow/medium/fast, Here/Grand orbits, all offered durations,
+maximal density, active tending and three 360 loops. Encoded size is 3840×2400 throughout;
+encoder requests 90,000,000 bits/s. Automatic download, ambient sampling, fixed orbit
+height, closed loop poses/times and restored display resolution all pass.
+
+Across these 11 files, **7,188 of 7,200 frames** decode without errors; frame loss is
+reported, not claimed absent. Effective rates range 29.11–29.97 fps, with the longest
+relative overrun 20.576s for a 20s Here orbit (2.88%). These remain inside the unchanged
+97% frame /110% duration acceptance budget. Files are lossy WebM; requested bitrate
+is not a guarantee of the browser's measured average.
+
+Recovery passes **18/18 checks**, including cancellation, recorder construction and
+asynchronous failure, early recorder stop, GPU readback failure, hidden tab, empty
+output, cancelling the 360 loop, and a resized window. Checks now include the original
+pixel ratio and canvas dimensions as well as camera, clocks, walk/tend state and
+stopped tracks/recorders. The frame-size unit covers landscape, portrait, square,
+large displays, a lower device ceiling, and invalid inputs.
+
+The renderer's picture, schema, codec/share contract, population, terrain, entry
+predicate and night-grade targets are unchanged. Retain drawn-night-film-realtime-v3
+and carry the previously documented entry, strict-pixel and timestamp limitations.
+Final visual/determinism acceptance and production verification follow below.
+
+
+Final larger-Film acceptance: viewer **72/72**, queue **19/19**, six-fixture determinism
+**336/336** at t=0/3600, byte identity **26/26** against drawn-night-film-realtime-v3,
+and drawn-night-1 grades **11/11** pass. No full fresh-seed census or 224-check prose
+corpus is rerun for this export-only change; their standing results and limitations
+remain. Passing temporary determinism frames are deleted, with counts/sizes retained
+in `acceptance.json`.
+
+**Still remains 15/16, explicitly not fully green.** The initial original-colour PNG
+comparison differs at one pixel, (1931,34), maxΔ1: RGBA(93,131,89,255)→(93,130,89,255).
+Fixture authored, seed `the-garden-v2`, t=73.25, 2560×1600, first-person pose position
+[-200,-0.4362434844738283,148], target[-199.29255710359132,-0.4362434844738283,
+138.0250551606377], fov 46. The later timestamped capture is exact (0 changed pixels,
+maxΔ0). Retain `still/screen.png`, `still/still-none.png`, `still/timestamped.png`,
+`still/report.json` and `still/pixel-signature.json` with both file hashes.
+
+One control against the current production build (index-DiNWaHcF.js, before release)
+passes 16/16. `baseline-still-control/` and `baseline-fingerprint.json` retain that
+result. This single control does not classify the candidate's intermittent observation
+or prove this exact new signature pre-existed. The Still producer has no behavioural
+change in this lane; the common device-limit helper is only made public for Film.
+Carry this observation alongside the already-open strict-redraw/Still faults under
+Calvin's prior carried-red direction. There is no candidate repeat, shader tuning,
+retiming or tolerance change, and the passing full determinism suite is not a claimed
+fix for this red. This release's exception is stated before deployment.

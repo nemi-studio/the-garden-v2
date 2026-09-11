@@ -639,7 +639,7 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
      */
     film: async (options, signal, progress) => {
       const made = await film(engine, provenance(), options, progress, signal)
-      const size = `${(made.blob.size / 1024 / 1024).toFixed(1)} MB`
+      const size = `${made.width} × ${made.height}, ${(made.blob.size / 1024 / 1024).toFixed(1)} MB`
       return { print: made, note: made.late > 0
         ? `Downloaded ${made.seconds}s (${size}). This display could not hold 30 fps — ${made.late} of ${made.frames} frames ran long.`
         : `Downloaded ${made.seconds}s at 30 fps (${size}).` }

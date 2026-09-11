@@ -3886,3 +3886,76 @@ One evidence-instrumented diagnostic passes16/16 at maxΔ0. Carry the first obse
 unclassified; the repeat is not a fix. Keep both reports, the diagnostic source/stamp pair,
 and explicit future pixel/view recording; do not alter rendering or widen a gate.
 BASELINE records this limitation and the removal of852MB of redundant lane media.
+
+
+### 2026-09-11 — Test encoder headroom before changing the drawing's texture
+
+The grainy WebM report has two distinct sources: deliberate paper tooth in the garden
+and detail loss from the fixed 12 Mbps recording budget at Retina canvas sizes. Calvin
+approved comparing a 40 Mbps recording while holding resolution, frame rate, camera,
+animation and grain fixed. Add a test-only bitrate override to `film-check.mjs`, with
+explicit requested/effective/measured reporting; no user-facing quality switch or
+runtime change is introduced by this audition.
+
+The 2560×1600, twenty-second 360 comparison preserves all 600 camera/time samples exactly,
+passes existing Film functional/timing checks, and visibly retains more stippling and
+ground detail. The file grows 24.1→72.0 MB; measured bitrate grows 9.63→28.72 Mbps.
+Recommend 40 Mbps on this evidence, and retain the drawing's existing paper grain.
+Leave production at 12 Mbps for review of the delivered test movie. BASELINE records
+the limited scope and first-frame quality measurement; no broad-device performance,
+lossless encoding, new epoch or full gate-suite claim follows from this single test.
+
+
+### 2026-09-11 — Prefer resolution before promising 60 fps
+
+The approved larger-frame and faster-frame-rate comparisons are local auditions.
+Extend `film-check.mjs` with explicit DPR 2/3 and 30/60 fps test flags. Preserve defaults
+and all existing tolerances. The 60 fps override is a hashed local Vite response
+substitution, restricted to 360 shots; it does not change source files or reach the UI.
+
+The larger 3840×2400 recording gives visibly clearer fine drawing detail and meets
+the existing 30 fps recorder budget (598/600 frames, 20.134s). The native-size 60 fps
+attempt averages 55.85 fps and takes 21.470s, despite requesting 1200 frames over 20s.
+The old 10% duration allowance admits this file, but that allowance cannot be used
+to advertise sustained 60 fps. Record the missed target, without retiming the movie
+or repeating until it agrees. It is evidence about the current recorder, not a
+fundamental browser/GPU limit; the path still renders/settles twice per output frame.
+
+Recommend larger 30 fps for portfolio detail and native 30 fps /40 Mbps for smaller
+downloads. Keep both test videos for Calvin's review; production remains unchanged.
+A future 60 fps implementation needs rate-aware recording and Walk integration, a
+truthful frame-rate status, and its own timing acceptance before becoming an option.
+No visual standard or world identity changes in this experiment.
+
+
+### 2026-09-11 — Ship the approved larger 30 fps Film
+
+Calvin selected the larger-frame recommendation and authorised deployment. Every Film
+shot now requests a 90 Mbps WebM at 30 fps, fitting the current view into a 3840×2400
+landscape envelope (swapped for portrait), without cropping or stretching. The tested
+16:10 view is 3840×2400; 16:9 is 3840×2160. Respect the existing adapter texture limit
+and report the actual output dimensions after download. There is one recording quality,
+with no additional UI controls. The 60 fps experiment remains test-only and is not shipped.
+
+Resize the existing renderer only while Film owns it, preserving the CSS-authored paper
+grain scale. Restore the exact prior pixel ratio and the current display size on every
+exit, alongside the existing pose, clock, walk and tending state. Await a browser-frame
+boundary after resize so the first frame uses the new render-target dimensions; release
+that wait on hiding or cancellation. If the window changes size during capture, stop
+with an explicit message and restore instead of encoding a movie with changing dimensions.
+Reuse the Still producer's device-limit query; its behaviour and data path are unchanged.
+
+Keep the existing Film camera and ambient sampling at 30 fps, including the closed 360
+ambient breath. No schema, share codec, world population, seed stream, terrain, palette,
+UI design token or entry predicate changes. Retain epoch drawn-night-film-realtime-v3
+and all existing thresholds. BASELINE records acceptance and live verification separately.
+
+
+The final larger-Film suite carries one additional unclassified Still comparison:
+authored t=73.25, pixel (1931,34), green 131→130, maxΔ1. The later timestamped frame
+is exact; one pre-deploy production control passes 16/16. Neither result classifies
+the initial observation or proves this exact signature pre-existing. Preserve the
+source/download pair and full signature. Apply Calvin's earlier carried-red direction
+to this strict-redraw observation, state the exception before deployment, and retain
+all thresholds. Film 11/11, recovery 18/18, units 263/263, viewer 72/72, queue 19/19,
+determinism 336/336, identity 26/26 and night grades 11/11 pass. BASELINE has the evidence.

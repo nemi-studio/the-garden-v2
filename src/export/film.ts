@@ -10,6 +10,8 @@ import type { FilmOptions, Radius, Shot } from './options.ts'
 import { ORBIT_360_SECONDS } from './options.ts'
 import type { Print } from './print.ts'
 import { FILM_FPS, FILM_SPEED, filmTime, loopTime, orbitFrames, walkFrames } from './filmPath.ts'
+import { maxDimension } from './frame.ts'
+import { FILM_BITRATE, filmPixelRatio } from './filmQuality.ts'
 
 const RADIUS: Readonly<Record<Radius, number>> = { close: 0.9, medium: 1.5, wide: 2.6 }
 const CODECS = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
@@ -17,8 +19,26 @@ export interface FilmResult extends Print {
   readonly seconds: number
   readonly frames: number
   readonly late: number
+  readonly width: number
+  readonly height: number
 }
 const wait = (ms: number): Promise<void> => new Promise(r => setTimeout(r, Math.max(0, ms)))
+/** PassNode needs a browser-frame boundary after resize. Visibility/abort also
+ * release the wait, so a hidden or cancelled export can still restore promptly. */
+const frameBoundary = (signal?: AbortSignal): Promise<void> => {
+  if (document.hidden || signal?.aborted) return Promise.resolve()
+  return new Promise(resolve => {
+    const done = (): void => {
+      cancelAnimationFrame(id)
+      document.removeEventListener('visibilitychange', done)
+      signal?.removeEventListener('abort', done)
+      resolve()
+    }
+    const id = requestAnimationFrame(done)
+    document.addEventListener('visibilitychange', done, { once: true })
+    signal?.addEventListener('abort', done, { once: true })
+  })
+}
 
 function centreFor(engine: Engine, shot: Shot): { x: number; z: number; y: number; size: number } {
   const pose = engine.rig.getPose()
@@ -54,6 +74,8 @@ export async function film(
   const wasT = engine.world.timeline.t, wasFrozen = engine.world.timeline.frozen
   const wasInput = { ...engine.rig.input }, wasClock = { ...engine.clock }
   const wasRevisionTime = engine.world.captureRevisionTime
+  const wasRatio = engine.renderer.getPixelRatio()
+  const ratio = filmPixelRatio(engine.canvas.clientWidth, engine.canvas.clientHeight, maxDimension(engine))
   const poses = options.shot === 'walk'
     ? walkFrames(wasPose, frames, speed, heightFor)
     : orbitFrames(centre, radius, frames, heightFor, wasPose.fov, closed)
@@ -62,15 +84,27 @@ export async function film(
   const finished = new Promise<void>(resolve => { resolveFinished = resolve })
   const chunks: Blob[] = []
   let late = 0
+  let width = 0, height = 0
   const checkRecording = (): void => {
     signal?.throwIfAborted()
     if (document.hidden) throw new Error('Recording stopped because this tab was hidden. Keep it visible while recording.')
+    if (width && (engine.canvas.width !== width || engine.canvas.height !== height)) {
+      throw new Error('Recording stopped because the window was resized. Please record again.')
+    }
     if (recorderError) throw recorderError
   }
   try {
     engine.paused = true
     engine.walk = null
     engine.world.captureRevisionTime = wasT
+    checkRecording()
+    if (ratio !== wasRatio) {
+      engine.renderer.setPixelRatio(ratio)
+      engine.resize()
+    }
+    width = engine.canvas.width; height = engine.canvas.height
+    await frameBoundary(signal)
+    checkRecording()
     engine.rig.setPose(poses[0])
     engine.world.timeline.setTime(wasT)
     engine.world.resettle(engine.rig.camera)
@@ -80,7 +114,7 @@ export async function film(
     stream = engine.canvas.captureStream(0)
     const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack | undefined
     if (!track || typeof track.requestFrame !== 'function') throw new Error('This browser cannot capture individual video frames.')
-    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 })
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: FILM_BITRATE })
     recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data) }
     recorder.onstop = resolveFinished
     recorder.onerror = () => { recorderError = new Error('The browser stopped recording. Please try again.'); resolveFinished() }
@@ -116,8 +150,11 @@ export async function film(
         engine.world.timeline.setTime(wasT)
         engine.rig.setPose(wasPose)
         if (wasMode !== 'posed') engine.rig.setMode(wasMode)
+        engine.renderer.setPixelRatio(wasRatio)
+        engine.resize()
         engine.world.resettle(engine.rig.camera)
         engine.walk = wasWalk
+        await frameBoundary()
         engine.render()
         await engine.settle()
       } finally {
@@ -131,5 +168,5 @@ export async function film(
   }
   const blob = new Blob(chunks, { type: mime })
   if (blob.size === 0) throw new Error('The recorder produced nothing. This browser may not allow canvas capture.')
-  return { blob, filename: filenameFor(provenance, `film-${options.shot}${options.shot === 'walk' ? `-${speed}` : ''}`, 'webm'), scale: 1, seconds, frames, late }
+  return { blob, filename: filenameFor(provenance, `film-${options.shot}${options.shot === 'walk' ? `-${speed}` : ''}`, 'webm'), scale: ratio / wasRatio, seconds, frames, late, width, height }
 }
