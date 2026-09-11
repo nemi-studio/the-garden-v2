@@ -3959,3 +3959,11 @@ source/download pair and full signature. Apply Calvin's earlier carried-red dire
 to this strict-redraw observation, state the exception before deployment, and retain
 all thresholds. Film 11/11, recovery 18/18, units 263/263, viewer 72/72, queue 19/19,
 determinism 336/336, identity 26/26 and night grades 11/11 pass. BASELINE has the evidence.
+
+
+Production **b347240** verified with matching assets, actual 3840×2400 Walk/360
+downloads at the 90 Mbps encoder setting, live viewer 72/72 and real entry/tend/share 6/6.
+Preserve the carried one-pixel Still observation. After verification, remove 2.55 GB
+of redundant release media and 2.42 GB of passing temporary sweep frames under the
+requested storage policy; retain both live recordings, compact visual evidence, all
+reports, and every failure/control pair. BASELINE names the complete retention manifests.

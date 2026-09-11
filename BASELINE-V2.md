@@ -4637,3 +4637,33 @@ Carry this observation alongside the already-open strict-redraw/Still faults und
 Calvin's prior carried-red direction. There is no candidate repeat, shader tuning,
 retiming or tolerance change, and the passing full determinism suite is not a claimed
 fix for this red. This release's exception is stated before deployment.
+
+
+### Larger Film production verification — 11 September
+
+**b347240** is live at **garden.nemi.studio**. Served `index-C3TCmk4u.js`,
+`index-SxnyUCqO.css` and `og.jpg` match the tested build byte-for-byte; the HTML retains
+the night Open Graph image. `film-large-release/live-fingerprint.json` records hashes.
+
+Production **Walk** downloads a 3840×2400 VP9 movie at the 90 Mbps requested encoder
+setting: 299 frames in 9.973s, 78,941,460 bytes. **Orbit — 360** downloads 599 frames
+in 20.118s at 3840×2400, 149,324,779 bytes. Both pass the existing functional/timing
+budgets, ambient/camera checks and full view/display restoration. These are measured
+frame counts, not a claim of zero dropped frames. Both actual production movies remain
+in `live-film/` alongside their sample traces and reports.
+
+Live viewer **72/72** and fresh-night/tend/share **6/6** pass. `Make the blossom white`
+succeeds through the real gardener; the original seed and complete schema survive
+Share and a fresh-context round trip through `https://garden.nemi.studio/g/tcx5x4yfdp`.
+The earlier local one-pixel Still observation remains carried and unclassified; live
+viewer success does not close it, and no stricter comparison is silently relabelled green.
+
+Remove **93 redundant passing media files /2,551,217,458 bytes** from this release lane
+after live verification. Keep 20 representative media files /260,212,528 bytes in the
+reviewed scopes, including both live movies and compact sheets, with hashes unchanged.
+All local Still failure images/signatures and pre-deploy control images are retained
+outside the pruning scope, as are every report/log and all previous lanes/epochs.
+`media-retention.json` and `media-retention-result.json` record the exact manifest.
+The full sweep separately removed 2,418,662,434 bytes of successful temporary frames;
+its per-fixture inventory remains in `acceptance.json`. No passing frame archive
+accumulates for this export change.
