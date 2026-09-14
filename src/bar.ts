@@ -15,6 +15,8 @@
 import './ui/foundation.ts'
 import { bar, type BarHandle } from './ui/components/bar.ts'
 import type { MenuEntry } from './ui/components/menu.ts'
+import { gardenSuggestions } from './gardenSuggestions'
+import { world } from './world/garden'
 
 /** The resting line. What the garden asks of you before it has asked anything else. */
 const PLACEHOLDER = 'Plant something…'
@@ -23,25 +25,14 @@ const PLACEHOLDER = 'Plant something…'
  * The suggestions, in the imperative of a gardener.
  *
  * Not a feature list and not a syntax. Every one of them is a sentence someone might say out
- * loud standing in a garden at dusk, and between them they cover the four kinds of thing a
+ * loud standing in a night garden, and between them they cover the four kinds of thing a
  * revision can be: how much grows, what colour it is, how thick the air is, and where the
  * light is.
  *
  * Set in sentence case — capital first, no full stop. All-lower-case reads as a command
  * line, and the one thing this bar must never look like is a command line.
  */
-const SUGGESTIONS: readonly string[] = [
-  'Let it grow wilder',
-  'Colder',
-  'Put the light behind me',
-  'More flowers',
-  'Take the trees away',
-  'Mistier',
-  'One light, further off',
-  'There should be one great tree',
-  'Quieter',
-  'Let it go to seed',
-]
+// gardenSuggestions owns the words and omits requests this garden already fulfils.
 
 export interface BarHandlers {
   /** Something was said. Resolve when the world has answered — the bar stays in its
@@ -50,6 +41,7 @@ export interface BarHandlers {
   /** The bar was dismissed, or its menu closed. Hand the pointer back to the walk. */
   readonly onDismiss?: () => void
   readonly onTogglePause?: () => boolean
+  readonly facing?: () => number | undefined
   /** The garden's own name, and what its menu offers. Re-supplied through `setMenu` when
    *  the garden is renamed by being tended. */
   readonly menu: { readonly label: string; readonly entries: readonly MenuEntry[] }
@@ -64,7 +56,7 @@ export interface BarHandlers {
 export function installBar(handlers: BarHandlers): Pick<BarHandle, 'setMenu' | 'setPaused'> {
   const handle = bar({
     placeholder: PLACEHOLDER,
-    suggestions: SUGGESTIONS,
+    suggestions: () => gardenSuggestions(world().schema, handlers.facing?.()),
     menu: handlers.menu,
     // Matched to `MAX_PROSE_CHARS` in `api/garden.ts`: the field should refuse what the
     // endpoint would refuse, at the moment it is typed rather than after a round trip.

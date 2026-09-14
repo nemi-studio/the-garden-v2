@@ -4667,3 +4667,44 @@ outside the pruning scope, as are every report/log and all previous lanes/epochs
 The full sweep separately removed 2,418,662,434 bytes of successful temporary frames;
 its per-fixture inventory remains in `acceptance.json`. No passing frame archive
 accumulates for this export change.
+
+
+### 2026-09-14 — Restore prose reach in the drawn night (local, not deployed)
+
+Candidate based on **94e70e6**, branch `codex/v3-drawn-world`. See [PROMPT-REACH.md](PROMPT-REACH.md) for the diagnosis, final suggestion vocabulary and reproducible audit. Evidence lane: `shots/lanes/prompt-reach/`.
+
+Repair sky target retuning, signed light-colour deltas and schema-derived pole/ground-light settlement. Resolve existing sky and air registers visibly in the drawn wash. No schema, codec, gardener, terrain/population, entry predicate, draw-order, export producer or gate threshold changes. Ten rotating suggestions have real recorded responses and visible product-UI outcomes; fulfilled requests leave the rotation. The final blossom suggestion is purple, replacing a white audition that revealed the pre-existing yellow-green appearance of the white hue anchors.
+
+Build/types/contrast/key-leak pass; units **272/272**, rotation **6/6**, night grades **11/11**. Final six-fixture strict determinism is **328/336**, not fully green. Final corpus is **222/224**, not fully green. An earlier candidate passed 336/336 and 224/224; those earlier logs are retained without substituting them for the final run. No repeat was used to clear the final failures.
+
+All failures below are exactly **1 pixel, maxΔ1**, 2560×1600, seed `the-garden-v2`, Apple/Metal. Exact poses, RGBA values and pair hashes are retained in `final-gates/failures/signatures.json` alongside the copied full-resolution pairs:
+
+| Fixture/gate | Pose | t | Pixel (x,y) |
+|---|---|---:|---|
+| authored C | horizon-grazing | 0 | 1460,456 |
+| authored D | south-rumour-wide | 3600 | 496,541 |
+| sparse-meadow B | dusk-band | 0 | 1814,556 |
+| bloom-heavy C | horizon-grazing | 0 | 363,255 |
+| bloom-heavy D | east-rumour-wide | 3600 | 2089,574 |
+| maximal A, B, C | east-rumour-wide | 0 | 2002,744 |
+| bluer(tend) corpus A, B/link | kneel | 0 | 1997,778 |
+
+No classification is claimed; the tool's generic “shared GPU” wording is not proof of cause. The corpus link preserves the schema/seed but its pixel equality check is red. These signatures are not asserted to predate this lane. Carry them alongside the earlier open redraw observations; do not widen or relabel the gates.
+
+The prior-epoch identity comparison remains **22/26** against **drawn-night-film-realtime-v3**. Three source frames each differ by one pixel/maxΔ1: dusk/05 at (1020,848), dusk/08 at (194,408), night/03 at (2404,1449); the fourth failure is the derived night sheet. This comparison preceded the final CPU endpoint and wording changes; the shader code is the same as the final candidate. It is not a claimed exact final-build identity pass. The new requested-register picture is recorded for visual judgement as proposed epoch **drawn-night-prompt-reach-v3**, not declared or re-recorded yet.
+
+Latest tending diagnostics retain **3px/maxΔ1** for Mistier, Quieter and Let it go to seed versus a cold target, at t30/DPR1, bounds (482,187)–(1271,305). Each exact pair/signature remains. Cold targets match for the repaired warming/cooling and moved-light cases. The added purple-blossom UI check follows the final build and does not rerun or replace any strict red.
+
+Film **2/2** downloads and decodes at 3840×2400, requested VP9/90 Mbps, with camera/clock/tend/display restoration and no preview: tending Walk 299 frames/9.988s, maximal Orbit—360 599 frames/20.211s. Both pass the existing timing budgets; the UI reports 6/300 and 46/600 late frames. No claim of zero frame loss. All final movies, traces and compact frame sheets remain in `final-gates/film/`.
+
+No new fresh-seed census is claimed. The entry population/predicate are untouched and seed **7o5h5f2g6q** remains the standing limitation. Static producer gates and the full Film duration/recovery matrix were not rerun. No production deployment occurred. Source/schema fingerprints and scoped media-retention manifests accompany the lane; prior evidence and every final failure pair remain.
+
+
+Media retention for this lane: remove **1,281 redundant files /6,686,356,667 bytes** after copying and hash-verifying every final failed pair. The sweep runners separately removed **3,115,554,634 bytes** of passing temporary frames after composing contact sheets. Keep the two final Film recordings, compact six-fixture/corpus/suggestion sheets, recorded replies, source/build fingerprints, all logs/reports, selected original diagnostic pairs and all final failed pairs. `media-retention.json` and `media-retention-result.json` are the exact inventory. Prior lanes and epochs are untouched.
+
+
+### 2026-09-14 — Prompt-reach release authorised
+
+Calvin requested deployment after the local comparison and explicit carried-red report. Source and build hashes match the tested candidate exactly. Declare **drawn-night-prompt-reach-v3** from a single new 24-frame recording at t=0/3600, under `shots/lanes/prompt-reach-release/`. Three predecessor frames retain one-pixel/maxΔ1 differences (dusk05, dusk08, night03); inspect their 1:1 judgement sheets and preserve them. This new recording does not supersede any failed determinism/corpus check or classify its cause. The exact epoch summary and consent are in `shots/epochs/drawn-night-prompt-reach-v3/EPOCH.md`.
+
+Publish with the stated exceptions: strict determinism **328/336**, corpus **222/224**, prior identity **22/26**, three tiny mist-target diagnostics and the standing entry/Still limitations. No thresholds were changed. Build/types/stock-contrast/key-leak, **272 units**, **10/10 suggestions**, **6/6 rotation**, **11/11 night grades** and two measured Film cases pass. Production verification is recorded separately after deployment.

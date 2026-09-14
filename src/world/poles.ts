@@ -27,7 +27,7 @@ import {
 import { LOOKDEV } from '../lookdev'
 import { clamp, color, exp, float, fwidth, smoothstep, uniform } from 'three/tsl'
 import { PALETTE, colorOf } from './palette'
-import { world, type ResolvedPole } from './garden'
+import { world, fromWorld, type ResolvedPole } from './garden'
 import { POLE_COLOURS, POLE_PLACEMENT } from './schema'
 import { tendGlobal } from './tend'
 import type { Timeline } from './time'
@@ -132,12 +132,6 @@ class Pole {
     this.gain.value = live ? 1 : 0
   }
 
-  /** This rank's colour right now — the literal plus the delta, kept on the CPU so
-   *  `retune` can start the next crossfade from wherever this one got to. */
-  private get coreNow(): Color {
-    return this.scratch.copy(this.kCore).add(this.dCore.value)
-  }
-
   /**
    * PHASE 4 · a revision landed. Install the other end of this rank.
    *
@@ -146,17 +140,19 @@ class Pole {
    * pole that disappears are one mechanism seen from two sides, which is what stops the
    * arrival from being an animation and the departure from being a deletion.
    */
-  retune(to: PoleSpec | null): void {
-    this.fromPos.copy(this.world)
-    this.fCore = this.coreNow.clone()
-    this.fHalo = new Color().copy(this.kHalo).add(this.dHalo.value)
-    this.fromLive = this.toLive
+  retune(from: PoleSpec | null, to: PoleSpec | null): void {
+    // Read the two resolved gardens, never the last rendered frame. At the settle
+    // sweep this is (B, B), even if no frame sampled the end of the transition yet.
+    const a = from ?? to ?? this.spec
+    const b = to ?? from ?? this.spec
+    this.fromPos.set(...a.position)
+    this.toPos.set(...b.position)
+    this.fCore = colorOf(a.coreHex)
+    this.fHalo = colorOf(a.haloHex)
+    this.tCore = colorOf(b.coreHex)
+    this.tHalo = colorOf(b.haloHex)
+    this.fromLive = from !== null
     this.toLive = to !== null
-    if (to) {
-      this.toPos.set(...to.position)
-      this.tCore = colorOf(to.coreHex)
-      this.tHalo = colorOf(to.haloHex)
-    }
   }
 
   /**
@@ -187,12 +183,20 @@ class Pole {
         this.gain.value = this.toLive ? g : 1 - g
       }
     } else {
+      this.world.copy(this.toPos)
       this.gain.value = this.toLive ? 1 : 0
     }
     // The DELTA, not the colour: what this rank's hue has moved by since the graph was
     // built. Exactly (0, 0, 0) while nothing is being tended.
-    this.dCore.value.copy(this.fCore).lerp(this.scratch.copy(this.tCore), g).sub(this.kCore)
-    this.dHalo.value.copy(this.fHalo).lerp(this.scratch.copy(this.tHalo), g).sub(this.kHalo)
+    this.writeDelta(this.dCore.value, this.fCore, this.tCore, this.kCore, g)
+    this.writeDelta(this.dHalo.value, this.fHalo, this.tHalo, this.kHalo, g)
+  }
+
+  private writeDelta(out: Color, from: Color, to: Color, base: Color, g: number): void {
+    const c = g >= 1 ? this.scratch.copy(to) : this.scratch.copy(from).lerp(to, g)
+    // Color.sub clamps at zero. A colour CHANGE must be signed: cooling a gold
+    // light removes red as well as adding blue. One transfer, still in linear RGB.
+    out.setRGB(c.r - base.r, c.g - base.g, c.b - base.b)
   }
 
   update(eye: Vector3): void {
@@ -321,8 +325,9 @@ export class Poles {
   /** PHASE 4 · a revision landed. Every rank learns its other end; `tendTo` runs the
    *  schedule from `t`. */
   retune(): void {
+    const from = fromWorld().poles
     const to = world().poles
-    for (let i = 0; i < RANK_SLOTS; i++) this.poles[i].retune(to[i] ?? null)
+    for (let i = 0; i < RANK_SLOTS; i++) this.poles[i].retune(from[i] ?? null, to[i] ?? null)
   }
 
   update(camera: PerspectiveCamera): void {
@@ -466,11 +471,12 @@ export class PoleLights {
    */
   retune(): void {
     const w = world()
-    this.keyFrom.copy(this.keyWorld)
-    this.secondaryFrom.copy(this.secondary.position)
+    const from = fromWorld()
+    this.keyFrom.set(...from.poles[0].position)
+    this.secondaryFrom.set(...from.crossLight.position)
     this.keyTo.set(...w.poles[0].position)
     this.secondaryTo.set(...w.crossLight.position)
-    this.secondaryFromColor.copy(this.secondary.color)
+    this.secondaryFromColor.copy(colorOf(from.crossLight.hex))
     this.secondaryToColor.copy(colorOf(w.crossLight.hex))
   }
 

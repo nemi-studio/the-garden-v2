@@ -23,6 +23,7 @@ import {
   NIGHT_SKY_END_GAIN,
 } from './config'
 import { LOOKDEV } from '../lookdev'
+import { DRAWN_AIR_COVERAGE, drawnSkyOffset } from '../render/drawnMood'
 
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x)
 
@@ -129,7 +130,14 @@ class Drift {
     this.fa = colorOf(duskHex)
     this.fb = colorOf(nightHex)
   }
+  /** The arrival register changes with every tend, not just at construction. */
+  setTo(duskHex: string, nightHex: string): void {
+    this.a.copy(colorOf(duskHex))
+    this.b.copy(colorOf(nightHex))
+  }
   at(phase: number, mix: number): Color {
+    // Resolve the endpoint by the same arithmetic as a cold boot of the target.
+    if (mix >= 1) return this.value.copy(this.a).lerp(this.b, phase)
     this.value.copy(this.fa).lerp(this.fb, phase)
     if (mix <= 0) return this.value
     this.scratch.copy(this.a).lerp(this.b, phase)
@@ -218,6 +226,14 @@ export class Timeline {
    * bit — and a revision still moves it.
    */
   readonly hazeDelta = uniform(0)
+  /** Drawn paper response, paired on the same global revision ramp as the sky. */
+  readonly skyWashDelta = uniform(new Color(0, 0, 0))
+  readonly drawnAirDelta = uniform(0)
+  private skyWashFrom = drawnSkyOffset(world().schema.mood.sky)
+  private skyWashTo = this.skyWashFrom.clone()
+  private readonly drawnAirConst = DRAWN_AIR_COVERAGE[world().schema.mood.air]
+  private drawnAirFrom = this.drawnAirConst
+  private drawnAirTo = this.drawnAirConst
   private hazeConst = 1
   private hazeFrom = 1
   private hazeTo = 1
@@ -256,8 +272,16 @@ export class Timeline {
     this.dUpper.setFrom(from.sky.dusk.upper, from.sky.night.upper)
     this.dHorizon.setFrom(from.sky.dusk.horizon, from.sky.night.horizon)
     this.dNadir.setFrom(from.sky.dusk.nadir, from.sky.night.nadir)
+    this.dZenith.setTo(to.sky.dusk.zenith, to.sky.night.zenith)
+    this.dUpper.setTo(to.sky.dusk.upper, to.sky.night.upper)
+    this.dHorizon.setTo(to.sky.dusk.horizon, to.sky.night.horizon)
+    this.dNadir.setTo(to.sky.dusk.nadir, to.sky.night.nadir)
     this.hazeFrom = from.air.hazeDensity
     this.hazeTo = to.air.hazeDensity
+    this.skyWashFrom = drawnSkyOffset(from.schema.mood.sky)
+    this.skyWashTo = drawnSkyOffset(to.schema.mood.sky)
+    this.drawnAirFrom = DRAWN_AIR_COVERAGE[from.schema.mood.air]
+    this.drawnAirTo = DRAWN_AIR_COVERAGE[to.schema.mood.air]
     this.recompute()
   }
 
@@ -296,6 +320,9 @@ export class Timeline {
     this.skyHorizon.value.copy(this.dHorizon.at(p, g)).multiplyScalar(skyGain)
     this.skyNadir.value.copy(this.dNadir.at(p, g)).multiplyScalar(skyGain)
     this.hazeDelta.value = lerp(this.hazeFrom, this.hazeTo, g) - this.hazeConst
+    if (g >= 1) this.skyWashDelta.value.copy(this.skyWashTo)
+    else this.skyWashDelta.value.copy(this.skyWashFrom).lerp(this.skyWashTo, g)
+    this.drawnAirDelta.value = lerp(this.drawnAirFrom, this.drawnAirTo, g) - this.drawnAirConst
 
     this.hazeScale.value = lerp(1, NIGHT.hazeScale, p)
     // The poles gain a little in absolute terms and a great deal in relative terms,

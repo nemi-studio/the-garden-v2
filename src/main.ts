@@ -673,6 +673,10 @@ function handOver(grown: { engine: Engine; api: GardenDebugApi }): void {
 
   bar = installBar({
     onSay: tending(grown.api, rename),
+    facing: () => {
+      const pose = grown.api.getPose()
+      return facingOfPose(pose.position, pose.target)
+    },
     onTogglePause: () => engine.toggleWalkPause(),
     onDismiss: () => engine.canvas.focus(),
     menu: { label: world().schema.title, entries: menuFor() },

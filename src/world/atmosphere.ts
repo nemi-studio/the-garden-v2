@@ -18,6 +18,7 @@
 import { type PerspectiveCamera } from 'three/webgpu'
 import { cameraPosition, color, exp, float, luminance, mix, oneMinus, smoothstep, vec3 } from 'three/tsl'
 import { DRAWN_GARDEN, DRAWN_PAPER } from '../render/drawnGarden'
+import { DRAWN_AIR_COVERAGE } from '../render/drawnMood'
 import { SKY_TREE_STUDY } from '../render/skyTreeStudy'
 import { HAZE_SCALE_HEIGHT } from './config'
 import { PAINT, vnoise } from '../paint'
@@ -52,7 +53,7 @@ export class Atmosphere {
     const t = this.timeline
     if (DRAWN_GARDEN) {
       const substrate: TSL = luminance(t.skyHorizon).mul(10).clamp(0.22, 1)
-      const wash: TSL = mix(t.skyUpper, t.skyHorizon, 0.20).mul(1.7).add(color(DRAWN_PAPER).mul(0.18).mul(substrate))
+      const wash: TSL = mix(t.skyUpper, t.skyHorizon, 0.20).mul(1.7).add(color(DRAWN_PAPER).mul(0.18).mul(substrate)).add(t.skyWashDelta)
       // Drawn haze calls with includePole=false: the proposed sky wash cannot relight
       // the paper ground or foliage, even where those materials dissolve at distance.
       if (!includePole) return wash
@@ -150,7 +151,9 @@ export class Atmosphere {
   /** 0 = untouched, 1 = fully dissolved. The fog mix factor. */
   hazeFactor(worldPos: TSL): TSL {
     const continuous: TSL = oneMinus(exp(this.opticalDepth(worldPos).negate()))
-    if (DRAWN_GARDEN) return continuous.mul(0.045)
+    if (DRAWN_GARDEN) return continuous.mul(
+      float(DRAWN_AIR_COVERAGE[world().schema.mood.air]).add(this.timeline.drawnAirDelta),
+    )
     if (!PAINT.air.on || PAINT.air.v.planes <= 0) return continuous
 
     /**

@@ -44,7 +44,7 @@ export interface BarOptions {
   /** The resting placeholder. Also the first thing the rotation shows. */
   readonly placeholder: string
   /** Further placeholders, cycled after the first. Omit for a bar that does not rotate. */
-  readonly suggestions?: readonly string[]
+  readonly suggestions?: readonly string[] | (() => readonly string[])
   /** The mark on the left, and what its menu contains. Omit for a bar with no menu. */
   readonly menu?: { readonly label: string; readonly entries: readonly MenuEntry[] }
   readonly maxLength?: number
@@ -211,6 +211,8 @@ export function bar(options: BarOptions): BarHandle {
     const result = await options.onSay(text)
     if (result.ok) {
       setState('waiting')
+      which = 0
+      ghost.textContent = options.placeholder
       ghost.classList.remove('gd-bar__ghost--hidden')
     } else {
       reason.textContent = result.reason ?? 'That could not be answered.'
@@ -226,13 +228,16 @@ export function bar(options: BarOptions): BarHandle {
   /* ── the rotation · this module's own timer, and nothing else's ─────────── */
 
   let typed = false
-  const rota = [options.placeholder, ...(options.suggestions ?? [])]
+  const rotation = () => [options.placeholder, ...(typeof options.suggestions === 'function' ? options.suggestions() : options.suggestions ?? [])]
   let which = 0
-  if (rota.length > 1) {
+  if (typeof options.suggestions === 'function' || rotation().length > 1) {
     const rotate = window.setInterval(() => {
       if (typed || state !== 'waiting') return
       ghost.classList.add('gd-bar__ghost--fading')
       window.setTimeout(() => {
+        // Re-check after the fade: a request or camera turn may have landed meanwhile.
+        if (typed || state !== 'waiting') { ghost.classList.remove('gd-bar__ghost--fading'); return }
+        const rota = rotation()
         which = (which + 1) % rota.length
         ghost.textContent = rota[which]
         ghost.classList.remove('gd-bar__ghost--fading')

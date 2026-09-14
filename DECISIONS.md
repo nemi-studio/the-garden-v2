@@ -3967,3 +3967,23 @@ Preserve the carried one-pixel Still observation. After verification, remove 2.5
 of redundant release media and 2.42 GB of passing temporary sweep frames under the
 requested storage policy; retain both live recordings, compact visual evidence, all
 reports, and every failure/control pair. BASELINE names the complete retention manifests.
+
+
+### 2026-09-14 — Prose must reach the drawn world
+
+The warm/cold requests reach the real gardener and return valid schema changes, but sky retuning kept its old target and signed pole-colour changes used a clamping subtraction. Repair those existing revision channels rather than changing the prompt, schema or palette. Derive pole and ground-light endpoints from `fromWorld`/`world`, not a sampled animation frame, so settlement and time jumps cannot restore an old light position.
+
+The drawn paper wash also needs to expose the existing sky and air registers. Derive a bounded, zero-luminance chromatic offset from the existing night-sky anchors relative to dusk-teal; leave the default offset zero. Resolve clear/settled/hazy/misted as 1.5/4.5/24/42% maximum wash coverage. This intentionally distinguishes requested mood without changing the default settled 4.5% coverage, time progression, foliage clamps, terrain, population or drawing vocabulary. It is a shader change and expects a judged epoch, proposed `drawn-night-prompt-reach-v3`; do not overwrite the standing epoch to clear a comparison.
+
+Suggestions are promises about available changes. Replace the already-satisfied “one great tree” and unsupported “further off” cue with a blossom-colour request and “Just one light”. Read current schema/facing on each rotation and skip fulfilled/capped suggestions. The generic bar receives a callback and retains no world dependency; the gardener remains the interpreter of the prose. The final blossom wording is “Make the blossom purple”. White's existing hue anchors read yellow-green in the drawn foliage clamp; preserve that diagnostic and do not advertise white while leaving its appearance unchanged.
+
+Ten final suggestions have visible effects with real recorded gardener responses replayed through the product input, plus repeated warming/cooling and the resting prompt. This is evidence for these responses and states, not a guarantee that a language model can never answer differently or that an off-screen edit will appear in the current view. The one-light check deliberately turns around.
+
+Carry the final strict reds plainly: determinism **328/336**, recorded corpus **222/224**, predecessor identity **22/26**. Every failed determinism/corpus comparison is one pixel/maxΔ1; three tending-versus-cold comparisons retain 3px/maxΔ1. Earlier candidate greens are not substitutes. No retries for agreement, tolerance/grade widening, speculative shader fixes or unsupported causal classification. BASELINE names the full signatures and retained pairs. Unit/build/rotation/night grades and two measured Film recordings pass. This is a local candidate, not a deployment or an all-green claim.
+
+
+### 2026-09-14 — Prompt-reach release authorised
+
+Calvin requested deployment after the local comparison and explicit carried-red report. Source and build hashes match the tested candidate exactly. Declare **drawn-night-prompt-reach-v3** from a single new 24-frame recording at t=0/3600, under `shots/lanes/prompt-reach-release/`. Three predecessor frames retain one-pixel/maxΔ1 differences (dusk05, dusk08, night03); inspect their 1:1 judgement sheets and preserve them. This new recording does not supersede any failed determinism/corpus check or classify its cause. The exact epoch summary and consent are in `shots/epochs/drawn-night-prompt-reach-v3/EPOCH.md`.
+
+Publish with the stated exceptions: strict determinism **328/336**, corpus **222/224**, prior identity **22/26**, three tiny mist-target diagnostics and the standing entry/Still limitations. No thresholds were changed. Build/types/stock-contrast/key-leak, **272 units**, **10/10 suggestions**, **6/6 rotation**, **11/11 night grades** and two measured Film cases pass. Production verification is recorded separately after deployment.
