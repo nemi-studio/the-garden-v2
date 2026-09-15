@@ -1,6 +1,6 @@
 # Prompt reach in the drawn night — 14 September 2026
 
-Candidate on `codex/v3-drawn-world`, based on `94e70e6`. Approved for deployment on 14 September; production verification is recorded below when complete.
+**Live at garden.nemi.studio — code release b468000.** Approved on 14 September; production verification completed 15 September. The pre-release findings and carried exceptions below remain the record.
 
 [Warm/cool comparison](shots/lanes/prompt-reach/warm-cool-comparison.png) ·
 [Suggestion contact sheet](shots/lanes/prompt-reach/suggestions-reviewed.png) ·
@@ -67,7 +67,7 @@ Three misted-tend diagnostic comparisons against a cold target retain three pixe
 
 No fresh-seed census, full static print/viewer suite, complete Film duration/recovery matrix or production verification was rerun. Those producers and the entry predicate were not changed; their standing limitations remain. Six-fixture contact sheets at both night endpoints, the recorded-corpus overview, and Walk/Orbit samples were reviewed for the drawn look.
 
-This shader lane expects a new identity for the intentionally different requested sky/air registers. Proposed name: `drawn-night-prompt-reach-v3`. The standing `drawn-night-film-realtime-v3` evidence is preserved and remains the comparison reference; no epoch is re-recorded or declared without the visual judgement required by LAWS §17. The candidate is local and explicitly not an all-green release.
+This shader lane expects a new identity for the intentionally different requested sky/air registers. Proposed name: `drawn-night-prompt-reach-v3`. The standing `drawn-night-film-realtime-v3` evidence is preserved and remains the comparison reference; no epoch is re-recorded or declared without the visual judgement required by LAWS §17. At pre-release review this was a local candidate, explicitly not an all-green release. See the production verification below.
 
 
 Media retention for this lane: remove **1,281 redundant files /6,686,356,667 bytes** after copying and hash-verifying every final failed pair. The sweep runners separately removed **3,115,554,634 bytes** of passing temporary frames after composing contact sheets. Keep the two final Film recordings, compact six-fixture/corpus/suggestion sheets, recorded replies, source/build fingerprints, all logs/reports, selected original diagnostic pairs and all final failed pairs. `media-retention.json` and `media-retention-result.json` are the exact inventory. Prior lanes and epochs are untouched.
@@ -76,3 +76,16 @@ Media retention for this lane: remove **1,281 redundant files /6,686,356,667 byt
 ## Release authorisation
 
 Calvin approved deployment after this report. Epoch **drawn-night-prompt-reach-v3** is now declared, preserving its predecessor and all carried reds. The single release recording retains the same three one-pixel/maxΔ1 predecessor frame differences; its 1:1 judgement sheets are in `shots/lanes/prompt-reach-release/epoch-judgement/`. This approval does not reclassify any failed check as green.
+
+
+### 2026-09-15 — Prompt-reach production verification
+
+**b468000** is live at **garden.nemi.studio**. Served **index-T3FO71Bn.js** and **index-SxnyUCqO.css** match the tested build byte-for-byte. The night Open Graph image is still referenced by the HTML and its served bytes match the local asset. Evidence: `shots/lanes/prompt-reach-release/live-complete/report.json`.
+
+Production checks pass **20/20**: fresh night entry, a normal welcome-button click, real **Make it warmer** and **Make it colder** requests, visible fixed-time colour changes, original seed retention, all three static previews, and Share through **https://garden.nemi.studio/g/3etkxa0dcm** into a fresh context with identical complete schema and seed **2a476t446g**. Warm/cool each change 759,699 pixels of the 1280×800 fixed-pose/time view (74.19%, maxΔ38). This is a real-model production interaction, not replayed replies.
+
+The first live attempt timed out while waiting for the welcome button to become stable, before any tend. Its original report is retained in `live/`. The complete run pauses the engine before the welcome screenshot/click, following the existing deterministic UI test procedure; the button is visible and enabled and is clicked normally. No production code changed to make the check pass. This does not classify why the first automation attempt timed out.
+
+A real production **Walk** Film downloads **74,989,846 bytes**, VP9 at 3840×2400, **299 frames /10.063 seconds** (29.71 fps). It passes the existing functional/timing budget and restores camera, clocks, walking and display state. The UI reports **38/300 frames ran long**, so there is no claim of sustained perfect 30 fps. Movie, sample traces and compact frame sheet remain in `live-film/`.
+
+The release preserves all carried strict-redraw/corpus/entry/Still findings. No gate was widened or relabelled green. Epoch **drawn-night-prompt-reach-v3** records the approved picture and does not close those faults. Remove **27 duplicate release images /140,584,120 bytes** only after verifying the immutable epoch copies; retain both welcome-attempt reports, the live colour frames, export viewer, Film and the three epoch judgement sheets. The exact retention manifest is in the release lane.
