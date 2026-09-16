@@ -4046,3 +4046,32 @@ to the tested candidate. Keep the corpus single-pixel failure and historical fau
 record; identity approval does not make those checks green. No implementation changes were
 made in the deployment turn. Verify the served build, fresh night entry, real tend, share
 round-trip, export viewer and Film on garden.nemi.studio.
+
+
+### 2026-09-16 — Woodland production verification
+
+**98dd506** is live at **garden.nemi.studio**. Served **index-BRaNPx6P.js** and
+**index-SxnyUCqO.css** match the tested candidate byte-for-byte. The night Open Graph
+image remains referenced in HTML and its served bytes match the existing night asset.
+Evidence: `shots/lanes/woodland-release-20260916/`.
+
+Production checks pass **22/22**: fresh night entry, normal welcome-button click, woodland
+entrance profiles, real **Make it warmer** and **Make it colder** requests, visible
+fixed-time colour changes, stable seed and tree-profile assignments, all three static
+previews, and Share reopening through **https://garden.nemi.studio/g/tehh86vh9g**
+with the same complete schema and seed **7o3t632s4l**. All four new
+woodland kinds occur in the live entry's tree window. No page errors were recorded.
+Warm/cool change 624,968 / 655,072 pixels at maxDelta33/123 respectively in the
+1280x800 fixed-pose/time view.
+
+A production **Walk** Film downloads **73,921,960 bytes**, VP9 at **3840x2400**,
+**299 frames / 9.988 seconds** (29.94 fps). It passes the existing functional
+and timing budgets, with camera, clocks, walking, display and tending state restored.
+The UI reports **4/300 frames ran long**; this is not a claim of perfect 30 fps.
+The real movie, sample trace, compact sheet and report remain in `live-film/`.
+
+Epoch **drawn-night-woodland-v3** records the approved new picture. The **223/224 corpus**
+result and its one-pixel/maxDelta1 exception remain unchanged, alongside prior open
+faults. No gate was widened or relabelled green. Remove **27 redundant release
+images / 140,092,536 bytes** after checking the immutable epoch copies; retain all
+live records, the movie, compact sheets and every earlier failed pair.

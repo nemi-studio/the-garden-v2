@@ -1,6 +1,6 @@
 # Woodland styles — 15 September 2026
 
-Approved for deployment on 16 September 2026, based on `2e97e7e`. Live verification is recorded below when complete.
+**Live at garden.nemi.studio — code release 98dd506, verified 16 September 2026.** Based on `2e97e7e`.
 
 Four woodland profiles join the original trees and pink blossom. The picture stays in the
 drawn-night register: flat pigment, printed leaf marks, ink edges and paper tooth.
@@ -103,16 +103,46 @@ sheets, 24 rim frames and recording sample sheets are in `final-gates/`. These h
 inspected; the willow's pendant shape, birch bark and copper beech remain legible in the
 drawn world. Existing high-overhead ground-wash patterning is outside this tree lane.
 
-Proposed identity name: **drawn-night-woodland-v3**. Against the approved
+Identity approved on 16 September: **drawn-night-woodland-v3**. Against the approved
 `drawn-night-prompt-reach-v3`, 20/24 rim frames remain byte-identical. Two far-east frames
 intentionally change heavily (1,803,583 / 1,817,498 pixels, maxΔ228); the two cardinal-plus-X
 frames differ by two pixels at maxΔ8/9. `epoch-comparison.json` records every comparison.
-The approved epoch and index remain untouched until Calvin has reviewed this picture,
-following `LAWS.md` §17 / `tools/epoch.mjs`.
+At local review the approved epoch and index were left untouched. Calvin subsequently
+approved deployment; the new epoch was declared following `LAWS.md` §17 / `tools/epoch.mjs`.
 
-No production push or deployment occurred. The review page also states the carried red.
+At the initial review no production push or deployment had occurred. The review page
+explicitly stated the carried red; the production completion is recorded below.
 
 Media retention follows the user's earlier cleanup request: exact inventories and hashes
 are in `media-retention.json` and `final-gates/acceptance.json`. Keep all failures, final
 rim frames, compact sheets and two representative movies; remove redundant intermediate
 captures and passing export duplicates. The review's linked images/video remain available.
+
+
+### 2026-09-16 — Woodland production verification
+
+**98dd506** is live at **garden.nemi.studio**. Served **index-BRaNPx6P.js** and
+**index-SxnyUCqO.css** match the tested candidate byte-for-byte. The night Open Graph
+image remains referenced in HTML and its served bytes match the existing night asset.
+Evidence: `shots/lanes/woodland-release-20260916/`.
+
+Production checks pass **22/22**: fresh night entry, normal welcome-button click, woodland
+entrance profiles, real **Make it warmer** and **Make it colder** requests, visible
+fixed-time colour changes, stable seed and tree-profile assignments, all three static
+previews, and Share reopening through **https://garden.nemi.studio/g/tehh86vh9g**
+with the same complete schema and seed **7o3t632s4l**. All four new
+woodland kinds occur in the live entry's tree window. No page errors were recorded.
+Warm/cool change 624,968 / 655,072 pixels at maxDelta33/123 respectively in the
+1280x800 fixed-pose/time view.
+
+A production **Walk** Film downloads **73,921,960 bytes**, VP9 at **3840x2400**,
+**299 frames / 9.988 seconds** (29.94 fps). It passes the existing functional
+and timing budgets, with camera, clocks, walking, display and tending state restored.
+The UI reports **4/300 frames ran long**; this is not a claim of perfect 30 fps.
+The real movie, sample trace, compact sheet and report remain in `live-film/`.
+
+Epoch **drawn-night-woodland-v3** records the approved new picture. The **223/224 corpus**
+result and its one-pixel/maxDelta1 exception remain unchanged, alongside prior open
+faults. No gate was widened or relabelled green. Remove **27 redundant release
+images / 140,092,536 bytes** after checking the immutable epoch copies; retain all
+live records, the movie, compact sheets and every earlier failed pair.

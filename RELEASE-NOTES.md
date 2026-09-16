@@ -83,3 +83,18 @@ the ten-second file decodes 299 frames over 10.28 seconds (29.1 fps), with a lat
 warning on this run. This is not a universal 30 fps guarantee.
 
 Complete measurements and release evidence: [PAINTED-REFINEMENT.md](PAINTED-REFINEMENT.md).
+
+
+## Woodland release · 16 September 2026
+
+**98dd506** is live at garden.nemi.studio. Silver birch, weeping willow, English oak and
+copper beech join the existing trees and pink blossom, with distinct silhouettes,
+bark, printed foliage and sway. The stable mix retains existing colour/density controls;
+named-species chat commands are not part of this release.
+
+The tested source/build matches production. All 22 live checks and a decoded ten-second
+3840x2400 Film pass. Schema/share links, gardener, terrain, entry predicate, UI and export
+producer contracts are unchanged. The corpus remains 223/224 with the documented
+one-pixel mismatch; no gate was widened. Epoch: drawn-night-woodland-v3.
+
+Details and retained evidence: [WOODLAND-STYLES.md](WOODLAND-STYLES.md).
