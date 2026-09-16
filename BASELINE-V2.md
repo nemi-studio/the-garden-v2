@@ -4721,3 +4721,70 @@ The first live attempt timed out while waiting for the welcome button to become 
 A real production **Walk** Film downloads **74,989,846 bytes**, VP9 at 3840×2400, **299 frames /10.063 seconds** (29.71 fps). It passes the existing functional/timing budget and restores camera, clocks, walking and display state. The UI reports **38/300 frames ran long**, so there is no claim of sustained perfect 30 fps. Movie, sample traces and compact frame sheet remain in `live-film/`.
 
 The release preserves all carried strict-redraw/corpus/entry/Still findings. No gate was widened or relabelled green. Epoch **drawn-night-prompt-reach-v3** records the approved picture and does not close those faults. Remove **27 duplicate release images /140,584,120 bytes** only after verifying the immutable epoch copies; retain both welcome-attempt reports, the live colour frames, export viewer, Film and the three epoch judgement sheets. The exact retention manifest is in the release lane.
+
+### 2026-09-15 — Four woodland profiles (local candidate)
+
+Based on **2e97e7e**, branch `codex/v3-drawn-world`. [WOODLAND-STYLES.md](WOODLAND-STYLES.md)
+records implementation, scope, reproduction and evidence. Silver birch, weeping willow,
+English oak and copper beech join the original/blossom trees. Entrance positions, historical
+placement draws, schema, codec, gardener, terrain, predicate, UI and export producers stay
+unchanged. Tree shape, bark, printed footprint and breeze traits intentionally change.
+
+Evidence: `shots/lanes/woodland-styles/`. **Before any source change**, live census 30/30
+and drawn-night grades 11/11. **After visual changes**, the same 30 seeds pass; minimum
+landmark visibility stays **79.31%**, maximum foreground width **28.14% → 27.35%**.
+A separate fresh-browser census is **30 visits / 30 distinct seeds / 0 breaks**, minimum
+visibility **86.21%**, maximum foreground width **27.93%**. No predicate or threshold
+change. This does not retire the standing terrain limitation **7o5h5f2g6q**.
+
+Build/types/stock-contrast/key-leak pass. Units **276/276**, night grades **11/11** under
+unchanged `drawn-night-1`, all six strict fixture runs **336/336** on the first final sweep.
+The corpus is **223/224**, not fully green: `A/overgrown-ruin/kneel`, seed `the-garden-v2`,
+**t=0**, 2560×1600, **1 pixel at (1385,766), maxΔ1**, A RGBA(69,91,66,255),
+B RGBA(69,91,65,255). The share-link image is byte-identical to A. Full images and hashes,
+exact pose and pixel bounds remain in `final-gates/failures/`. No repeat to clear and no
+cause claimed. The historic maximal-canopy fault is not closed by this passing fixture run.
+
+All **45** stock print cases pass (five stocks, Still/Plate/Field, stamped and whole-garden
+variants). All **11** Film cases pass functional, restoration and real-time checks at
+3840×2400 VP9: Walk, Orbit, Grand and Orbit360, including maximal/tending worlds and all
+10/20/30-second durations. Decoded effective frame rates are **28.93–29.98 fps**; late-frame
+warnings remain visible. No claim of perfect 30 fps. A browser-only buffer check passes
+**14/14** assertions for centre/style, paired colours, bow and slot reuse.
+
+The eye review is `review.html`: four clearly labelled controlled profile auditions,
+ordinary entry comparison, actual ten-second walk, and the red check. Four authored poses
+at t=0/3600 plus full fixture sheets and 24 rim frames were inspected. The controlled
+profile tool substitutes only the first entrance tree's style in a served development
+module; source/response hashes are recorded and no such flag ships.
+
+**Candidate epoch: drawn-night-woodland-v3**, pending eye approval. Approved epoch
+`drawn-night-prompt-reach-v3` and its index remain untouched. The existing 24 rim frames were
+compared without a second render: **20/24 byte-identical**; far-east changes
+**1,803,583 / 1,817,498 pixels at maxΔ228**; cardinal-plus-X changes **2 pixels at maxΔ8/9**.
+`epoch-comparison.json` retains the distribution. No tolerance changed and no production
+push/deployment was made.
+
+Woodland media retention: retain the failed A/B/link trio after checking its hashes, all
+24 candidate rim frames, final authored views, the four-profile audition, compact gate
+sheets, reports and two representative original recordings. Remove **467 redundant
+files / 4,372,240,269 bytes** listed in `media-retention.json`; the sweep runner had already
+removed **504 passing temporary frames / 2,393,654,242 bytes** after composing its sheets.
+The lane now occupies approximately **497 MiB**. Earlier lanes and approved epochs are
+untouched. Desktop/mobile review layout, both images and video metadata were checked.
+
+### 2026-09-16 — Woodland release authorised
+
+Calvin requested deployment after the woodland comparison and carried-red report. The
+production build and source hashes match the tested candidate exactly. Declare epoch
+**drawn-night-woodland-v3** from the existing 24 approved t=0/3600 candidate frames, copied
+by hash into `shots/lanes/woodland-release-20260916/`; no second render or gate retry was
+used. Three predecessor triptychs were composed and inspected. The approved epoch retains
+the full distribution: 20/24 unchanged; two intentionally changed woodland views and two
+two-pixel cardinal differences. Previous epochs remain untouched.
+
+Publish the tested result: build/types/contrast/key-leak pass; 276 units, 336 strict fixture
+checks, 11 night grades, paired and fresh entry censuses, 45 stock print cases and 11 Film
+cases pass. **Corpus 223/224 remains red**, with the full signature retained in the
+woodland lane. No tolerance change, no diagnosis of the prior open faults, and no claim
+of perfect sustained 30 fps. Live verification follows separately.

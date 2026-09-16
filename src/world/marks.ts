@@ -181,6 +181,9 @@ export interface MarkCloudOptions {
   geometry?: BufferGeometry
   /** Optional painted vocabulary; all placement, upload and tending remain this cloud's. */
   paintedKind?: PaintedKind
+  /** Tree identity shares the centre buffer's fourth component, avoiding a ninth
+   * vertex buffer. XYZ stays the measured mark centre for rendering and export. */
+  woodland?: boolean
   /**
    * Marks stop at a finite radius, and a finite field has an EDGE — which is a rim, just
    * a small one (LOOK.md §4). Marks shrink to nothing over the outer `fadeBand` fraction
@@ -306,6 +309,7 @@ export class MarkCloud {
   private readonly colorAttr: InstancedBufferAttribute
   private readonly emberAttr: InstancedBufferAttribute
   private readonly centreAttr: InstancedBufferAttribute
+  private readonly centreStride: number
   private readonly sizeAttr: InstancedBufferAttribute
   private readonly colorBAttr: InstancedBufferAttribute | null
   /** True when this cloud bends, so `setBow` knows its two floats have a home. */
@@ -356,7 +360,8 @@ export class MarkCloud {
 
     this.colors = new Float32Array(opts.capacity * 4)
     this.embers = new Float32Array(opts.capacity * 4)
-    this.centres = new Float32Array(opts.capacity * 3)
+    this.centreStride = opts.woodland ? 4 : 3
+    this.centres = new Float32Array(opts.capacity * this.centreStride)
     this.sizes = new Float32Array(opts.capacity * 4)
     this.colorsB = this.paired ? new Float32Array(opts.capacity * 3) : null
     // `grow` starts at 0 — in NEITHER garden — because a slot that has never been written
@@ -364,7 +369,7 @@ export class MarkCloud {
     // told about a second garden behave as though there is only one.
     this.colorAttr = new InstancedBufferAttribute(this.colors, 4)
     this.emberAttr = new InstancedBufferAttribute(this.embers, 4)
-    this.centreAttr = new InstancedBufferAttribute(this.centres, 3)
+    this.centreAttr = new InstancedBufferAttribute(this.centres, this.centreStride)
     this.sizeAttr = new InstancedBufferAttribute(this.sizes, 4)
     this.colorBAttr = this.colorsB ? new InstancedBufferAttribute(this.colorsB, 3) : null
     geometry.setAttribute('aMarkColor', this.colorAttr)
@@ -421,7 +426,9 @@ export class MarkCloud {
      *  ordinary lit minority being able to. The last two are packing. */
     const emberPacked: TSL = attribute('aMarkEmber', 'vec4')
     const ember: TSL = emberPacked.xy
-    const centre: TSL = attribute('aMarkCentre', 'vec3')
+    const centrePacked: TSL = attribute('aMarkCentre', opts.woodland ? 'vec4' : 'vec3')
+    const centre: TSL = centrePacked.xyz
+    const woodland: TSL = opts.woodland ? centrePacked.w : float(0)
     const sizePacked: TSL = attribute('aMarkSize', 'vec4')
     const size: TSL = sizePacked.xy
     const feather: TSL = emberPacked.z
@@ -785,7 +792,7 @@ export class MarkCloud {
         placed = placed.add(vec3(breeze, 0, breeze.mul(0.3)))
       }
       const sways = CANOPY_SWAY > 0 && (opts.paintedKind === 'crown' || opts.paintedKind === 'mass')
-      if (sways) placed = placed.add(canopyBreeze(positionLocal).mul(presence))
+      if (sways) placed = placed.add(canopyBreeze(positionLocal, woodland).mul(presence))
       material.positionNode = placed
       /**
        * ── FORM II ADDENDUM · THE SHADOW SEES FROM THE LIGHT, NOT FROM THE EYE ──
@@ -821,7 +828,7 @@ export class MarkCloud {
             : axis.pow(GMARK_BOW_POW)
         shadowPlaced = shadowPlaced.add(vec3(bow.x, 0, bow.y).mul(shape))
       }
-      if (sways) shadowPlaced = shadowPlaced.add(canopyBreeze(positionLocal).mul(presence))
+      if (sways) shadowPlaced = shadowPlaced.add(canopyBreeze(positionLocal, woodland).mul(presence))
       material.castShadowPositionNode = shadowPlaced
       if (isSoft(this.style)) {
         // THE SPHERICAL NORMAL. Eight flat plates, shaded as the ball they stand in for.
@@ -907,6 +914,7 @@ export class MarkCloud {
       material.side = DoubleSide
       paintMarkMaterial(material, opts.paintedKind)
     }
+    material.userData.woodland = !!opts.woodland
     this.mesh = new InstancedMesh(geometry, material, opts.capacity)
     this.mesh.name = opts.name
     this.mesh.frustumCulled = false
@@ -1028,9 +1036,11 @@ export class MarkCloud {
     this.colors[c + 1] = albedo[1]
     this.colors[c + 2] = albedo[2]
     this.colors[c + 3] = 0
-    this.centres[o] = x
-    this.centres[o + 1] = y
-    this.centres[o + 2] = z
+    const centreOffset = slot * this.centreStride
+    this.centres[centreOffset] = x
+    this.centres[centreOffset + 1] = y
+    this.centres[centreOffset + 2] = z
+    if (this.centreStride === 4) this.centres[centreOffset + 3] = 0
     this.sizes[c] = sx
     this.sizes[c + 1] = sy
     this.embers[c] = ember
@@ -1060,6 +1070,12 @@ export class MarkCloud {
     this.touch(slot)
     this.sizes[slot * 4 + 2] = bx
     this.sizes[slot * 4 + 3] = bz
+  }
+
+  setWoodland(slot: number, style: number): void {
+    if (this.centreStride !== 4 || slot >= this.capacity) return
+    this.touch(slot)
+    this.centres[slot * 4 + 3] = style
   }
 
   /**

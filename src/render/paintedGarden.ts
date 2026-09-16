@@ -3,13 +3,14 @@
 import {
   BufferGeometry, CanvasTexture, CircleGeometry, Float32BufferAttribute, FrontSide, NoColorSpace, RepeatWrapping, OctahedronGeometry,
 } from 'three/webgpu'
-import { cameraPosition, diffuseColor, mix, normalView, oneMinus, positionGeometry, positionWorld, positionViewDirection, smoothstep, texture, uniform, vec3, vec4 } from 'three/tsl'
+import { cameraPosition, diffuseColor, float, mix, normalView, oneMinus, positionGeometry, positionWorld, positionViewDirection, smoothstep, texture, uniform, vec3, vec4 } from 'three/tsl'
 import { rngFor } from '../engine/rng'
 import { SoftMarkLightingModel } from './marklight'
 import { paintedEnvelope } from '../world/paintedRecipe'
 import type { Atmosphere } from '../world/atmosphere'
 import { DRAWN_GARDEN } from './drawnGarden'
 import { CANOPY_SWAY } from './skyTreeStudy'
+import { WOODLAND } from '../world/woodland'
 export { paintedEnvelope } from '../world/paintedRecipe'
 
 type Node = any
@@ -20,10 +21,15 @@ export const paintedBreeze = uniform(1)
  * world-space vertex so texture and silhouette flex together, independent of LOD,
  * camera, tile order or frame history. The slow 20s motion stays below grass speed.
  * Wood remains rooted. The envelope includes the maximum excursion for CPU queries. */
-export function canopyBreeze(p: Node): Node {
+export function canopyBreeze(p: Node, style: Node = float(0)): Node {
+  let gain: Node = float(1), pace: Node = float(1)
+  for (let i = 1; i < WOODLAND.length; i++) {
+    gain = style.equal(i).select(float(WOODLAND[i].sway), gain)
+    pace = style.equal(i).select(float(WOODLAND[i].pace), pace)
+  }
   const phase = p.x.mul(0.055).add(p.z.mul(0.04))
-  const sway = paintedTime.mul(0.32).add(phase).sin().mul(CANOPY_SWAY).mul(paintedBreeze)
-  const lift = paintedTime.mul(0.43).add(phase).sin().mul(CANOPY_SWAY * 0.2).mul(paintedBreeze)
+  const sway: Node = paintedTime.mul(pace).mul(0.32).add(phase).sin().mul(CANOPY_SWAY).mul(gain).mul(paintedBreeze)
+  const lift: Node = paintedTime.mul(pace).mul(0.43).add(phase).sin().mul(CANOPY_SWAY * 0.2).mul(gain).mul(paintedBreeze)
   return vec3(sway, lift, sway.mul(0.35))
 }
 let pigment: CanvasTexture | undefined

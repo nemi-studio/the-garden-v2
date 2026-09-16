@@ -20,7 +20,7 @@ type Kind = 'leaf' | 'mass' | 'wood' | 'ground' | 'grass' | 'flower'
  * areas. Foliage has one flat value per seeded mark, with no surface lighting gradient. */
 export function drawMaterial(material: any, kind: Kind, timeline: Timeline): void {
   const originalKey = material.customProgramCacheKey.bind(material)
-  material.customProgramCacheKey = () => `${originalKey()}:drawn-v3:${kind}`
+  material.customProgramCacheKey = () => `${originalKey()}:drawn-v3:${kind}:${!!material.userData.woodland}`
   const light = material.setupLighting.bind(material)
   const paper: Node = color(DRAWN_PAPER), ink: Node = color(INK)
   const day: Node = luminance(timeline.skyHorizon).mul(8).clamp(0.48, 1)
@@ -28,15 +28,23 @@ export function drawMaterial(material: any, kind: Kind, timeline: Timeline): voi
   const edge: Node = float(1).sub(smoothstep(0.15, float(0.15).add(fwidth(facing).mul(1.25)), facing))
   material.aoNode = null
   const p = positionGeometry
+  const treeCentre: Node = material.userData.woodland ? attribute('aMarkCentre', 'vec4') : null
+  const style: Node = treeCentre ? treeCentre.w : float(0)
+  const birchMask: Node = float(1).sub(style.sub(1).abs().min(1))
+  const willowMask: Node = float(1).sub(style.sub(2).abs().min(1))
+  const oakMask: Node = float(1).sub(style.sub(3).abs().min(1))
   // A printed stipple inside the existing crown envelope. Every cell is keyed to the
   // immutable mark centre and local surface coordinates; neither camera nor time seeds it.
-  const centre: Node = kind === 'mass' ? attribute('aMarkCentre', 'vec3') : vec3(0)
+  const centre: Node = kind === 'mass' ? (treeCentre ? treeCentre.xyz : attribute('aMarkCentre', 'vec3')) : vec3(0)
   const dots = (plane: Node): Node => {
-    const uv: Node = plane.mul(vec2(57, 51))
+    const frequency: Node = vec2(57, 51).add(vec2(12, 9).mul(birchMask)).sub(vec2(9, 9).mul(oakMask))
+    const uv: Node = plane.mul(frequency)
     const cell: Node = uv.floor()
     const hash: Node = cell.dot(vec2(127.1, 311.7)).add(centre.dot(vec3(7.1, 13.7, 19.3))).sin().mul(43758.5453).fract()
     const at: Node = uv.fract().sub(vec2(0.5)).sub(vec2(hash.sub(0.5).mul(0.55), hash.mul(7).fract().sub(0.5).mul(0.50)))
-    const dot: Node = at.div(vec2(0.16, 0.24)).length()
+    const footprint: Node = vec2(.16, .24).sub(vec2(.035, .025).mul(birchMask))
+      .add(vec2(-.07, .055).mul(willowMask)).add(vec2(.025, .01).mul(oakMask))
+    const dot: Node = at.div(footprint).length()
     return float(1).sub(smoothstep(0.85, float(0.85).add(fwidth(dot)), dot))
   }
   // Blend three local projections so the stipple never stretches into stripes at a lobe's side.
@@ -50,7 +58,17 @@ export function drawMaterial(material: any, kind: Kind, timeline: Timeline): voi
       const cut: Node = p.x.mul(93).add(p.z.mul(77)).add(p.y.mul(5).sin().mul(2.8)).sin()
         .mul(p.y.mul(49).add(p.x.mul(7)).sin()).greaterThan(0.64).select(float(1), float(0))
       const body: Node = mix(ink.mul(1.2), pigment.mul(0.7), float(0.5))
-      return mix(body, ink, edge.max(cut.mul(0.55))).mul(day)
+      const original: Node = mix(body, ink, edge.max(cut.mul(0.55)))
+      if (!treeCentre) return original.mul(day)
+      // Birch is pale bark with broken horizontal lenticels; beech is smoother slate.
+      // Both keep the same fine ink contour, local coordinates and paper tooth.
+      const dash: Node = p.y.mul(180).add(p.x.mul(3).sin().mul(.35)).sin().greaterThan(.93)
+        .and(p.x.mul(6).add(p.z.mul(8)).add(treeCentre.x.mul(.7)).sin().greaterThan(.1)).select(float(1), float(0))
+      const birch: Node = mix(pigment, ink, edge.mul(.8).max(dash.mul(.82)))
+      const beech: Node = mix(pigment.mul(.76), ink, edge.mul(.72).max(cut.mul(.12)))
+      const isBirch: Node = float(1).sub(style.sub(1).abs().min(1))
+      const isBeech: Node = float(1).sub(style.sub(4).abs().min(1))
+      return mix(mix(original, birch, isBirch), beech, isBeech).mul(day)
     }
     if (kind === 'ground' || kind === 'grass') {
       const lit: Node = light(builder)

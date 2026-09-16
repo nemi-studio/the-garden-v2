@@ -49,6 +49,8 @@ import { paintedDabGeometry, paintedEnvelope, paintedGrassGeometry, paintedMassG
 import { paintedTree, PAINTED_LOBE_SLOTS } from './paintedRecipe'
 import { HANG_DROP, HANG_REACH } from '../render/skyTreeStudy'
 import { paintedEntrance, paintedCandidate, paintedExists } from './paintedPlanting'
+import { WOODLAND, type WoodlandStyle } from './woodland'
+import { woodlandMarkColor } from './palette'
 import {
   CROWN_COVER_FLOOR,
   CROWN_DAB_COVER,
@@ -241,6 +243,7 @@ import {
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v)
 const TRUNK_ALBEDO: LinearRgb = linearOf(PAINTED_GARDEN ? PAINTED_TRUNK_HEX : TRUNK_HEX)
+const WOODLAND_BARK: readonly LinearRgb[] = [TRUNK_ALBEDO, linearOf('#b8bcb1'), linearOf('#625f51'), linearOf('#695646'), linearOf('#737975')]
 
 /**
  * The trunk primitive. Five radial segments, open-ended: a trunk seen at 1.6 m needs a
@@ -440,6 +443,7 @@ export interface Limb {
  *  budget is divided by — a stipple's read is coverage, so the lobe showing the most sky
  *  behind it gets the most dabs (the same rule the grand tree has used since Phase 2.6). */
 export interface Lobe {
+  style?: WoodlandStyle
   /** Entrance leaf coverage; retains every slot and draw, changes the printed footprint. */
   printScale?: number
   x: number
@@ -511,6 +515,7 @@ const paintNormal = new Vector3(), paintPosition = new Vector3(), paintUp = new 
 const paintRotation = new Quaternion(), paintTwist = new Quaternion(), paintEuler = new Euler()
 
 function paintedColour(lobe: Lobe, sat: number, light: number, from = false) {
+  if (lobe.style && !lobe.blossom) return woodlandMarkColor(lobe.style, lobe.hue ?? .23, sat, light, from)
   const floor = from ? bloomSeedFloorFrom() : bloomSeedFloor()
   const hue = lobe.blossom ? floor + (1 - floor) * 0.92 : floor * (lobe.hue ?? 0.23)
   const colour = lobe.blossom ? (from ? mutedBloomColorFrom : mutedBloomColor)
@@ -521,12 +526,13 @@ function paintedColour(lobe: Lobe, sat: number, light: number, from = false) {
 /** The study's surface leaves and six-leaf hanging sprays, in the existing dab budget.
  * The sprig stream is keyed per lobe/group; coarse and near fields share that identity. */
 function paintedTouch(l: Lobe, k: number, u: number, v: number, w: number, sizeU: number, rot: number) {
+  const profile = WOODLAND[l.style ?? 0]
   const fringe = k % 20 >= 14, phase = l.phase ?? 0, d = l.d ?? l.r
   let y = 2 * v - 1, theta = u * Math.PI * 2, drop = 0, side = 0, f = 0
   if (fringe) {
     const r = rngFor(`${world().seed}:painted:v2:fringe:${l.x}:${l.y}:${l.z}:${Math.floor(k / 20)}`)
     y = -0.08 - r() * 0.88; theta = r() * Math.PI * 2
-    drop = (0.45 + r() * 1.25) * (l.blossom ? 0.28 : 1) * HANG_DROP
+    drop = (0.45 + r() * 1.25) * (l.blossom ? 0.28 : profile.hang) * HANG_DROP
     f = (k % 20 - 13) / 6; side = k % 2 ? 1 : -1
   }
   const radial = Math.sqrt(1 - y * y), dx = Math.cos(theta) * radial, dz = Math.sin(theta) * radial
@@ -551,7 +557,7 @@ function paintedTouch(l: Lobe, k: number, u: number, v: number, w: number, sizeU
   const length = (0.10 + sizeU * 0.075) * (fringe ? 1 - f * 0.35 : 1) * (l.printScale ?? 1)
   return { x: paintPosition.x, y: paintPosition.y, z: paintPosition.z,
     rx: paintEuler.x, ry: paintEuler.y, rz: paintEuler.z,
-    sx: length * (fringe ? 0.54 : 0.66), sy: length * (fringe ? 0.24 : 0.35), sz: length * (fringe ? 1.6 : 1.3),
+    sx: length * (fringe ? 0.54 : 0.66) * profile.leafWidth, sy: length * (fringe ? 0.24 : 0.35), sz: length * (fringe ? 1.6 : 1.3) * profile.leafLength,
     light: Math.min(1, (l.light ?? 0.8) + 0.17 + y * 0.12) }
 }
 
@@ -608,6 +614,7 @@ function fillCrown(
         const cf = diffColour ? paintedColour(lobe, 0.25 + satU * 0.45, Math.min(1, p.light + lightU * 0.09), true) : cc
         cloud.set(s, p.x, p.y, p.z, p.sx, p.sy, p.sz, p.rx, p.ry, p.rz, cf.linear, 0)
         if (pairInfo) cloud.setPair(s, pairInfo.a0, pairInfo.a1, pairInfo.order, cc.linear)
+        cloud.setWoodland(s, lobe.style ?? 0)
         written++
         continue
       }
@@ -664,17 +671,17 @@ function fillCrown(
 
 function massCloud(name: string, capacity: number, fadeRadius: number, fadeBand: number): MarkCloud {
   const cloud = new MarkCloud({ name, capacity, fadeRadius, fadeBand,
-    geometry: paintedMassGeometry(), paintedKind: 'mass', pair: true })
+    geometry: paintedMassGeometry(), paintedKind: 'mass', woodland: true, pair: true })
   for (let i = 0; i < capacity; i++) cloud.hide(i)
   return cloud
 }
 
 /** Read the same measured lobe in both crown fields. Original rows keep their old layout. */
-function treeLobe(table: Float32Array, row: number, k: number, printScale = 1): Lobe {
+function treeLobe(table: Float32Array, row: number, k: number, printScale = 1, style: WoodlandStyle = 0): Lobe {
   const o = row + TREE_TABLE_HEAD + k * TREE_LOBE_STRIDE, r = table[o + 3]
   const h = PAINTED_GARDEN ? table[o + 4] : r * (table[row + T_CH] / Math.max(1e-4, table[row + T_CROWN_R]))
   return { x: table[o], y: table[o + 1], z: table[o + 2], r, h, w: r * h,
-    ...(PAINTED_GARDEN ? { d: table[o + 5], phase: table[o + 6], hue: table[o + 7], light: table[o + 8], blossom: !!table[o + 9], printScale } : {}) }
+    ...(PAINTED_GARDEN ? { d: table[o + 5], phase: table[o + 6], hue: table[o + 7], light: table[o + 8], blossom: !!table[o + 9], printScale, style } : {}) }
 }
 
 /** Body colours have their own stream; no draw is inserted into historical recipes. */
@@ -691,6 +698,7 @@ function writeMasses(cloud: MarkCloud, base: number, capacity: number, lobes: re
     cloud.set(slot, lobe.x, lobe.y, lobe.z, lobe.r * 0.95, lobe.h * 0.95, (lobe.d ?? lobe.r) * 0.95,
       0, lobe.phase ?? 0, 0, from.linear, 0, 0.8)
     cloud.setPair(slot, a0, a1, order, c.linear)
+    cloud.setWoodland(slot, lobe.style ?? 0)
   }
 }
 
@@ -701,6 +709,7 @@ export interface TreeSpec {
   height: number
   paintedIdentity?: string
   paintedHabit?: 'open' | 'pendant'
+  paintedStyle?: WoodlandStyle
   blossom?: boolean
   trunkH: number
   trunkR: number
@@ -731,7 +740,7 @@ export function treeArmature(arm: () => number, t: TreeSpec): Armature {
     // Discharge the historical tile stream before using the painted tree's own identity.
     for (let k = 0; k < ARM_DRAWS_PER_TREE; k++) arm()
     return paintedTree({ x: t.x, z: t.z, height: t.height, width: t.crownR,
-      seed: t.paintedIdentity ?? `${world().seed}:${t.x}:${t.z}`, blossom: t.blossom, habit: t.paintedHabit }, heightFor)
+      seed: t.paintedIdentity ?? `${world().seed}:${t.x}:${t.z}`, blossom: t.blossom, habit: t.paintedHabit, style: t.paintedStyle }, heightFor)
   }
   const forkU = arm()
   const jitter = 1 + (forkU - 0.5) * 2 * BRANCH_H_JITTER
@@ -1902,6 +1911,7 @@ export class GrandTree {
       name: 'flora:grand',
       geometry: PAINTED_GARDEN ? paintedLeafGeometry() : undefined,
       paintedKind: PAINTED_GARDEN ? 'crown' : undefined,
+      woodland: PAINTED_GARDEN,
       capacity: GRAND_CROWN_MARKS * 2,
       fadeRadius,
       fadeBand,
@@ -2536,6 +2546,7 @@ export class NearCrowns {
       capacity: NEAR_TILES * NEAR_TILES * NEAR_PER_TILE,
       geometry: PAINTED_GARDEN ? paintedLeafGeometry() : undefined,
       paintedKind: PAINTED_GARDEN ? 'crown' : undefined,
+      woodland: PAINTED_GARDEN,
       // The field edge is never reached: the handover has taken every mark to zero at 19.5 m
       // and the grid's own corners reach 27.6 m. So the fade radius is set past everything
       // and the handover is the only thing that ever shrinks a near dab.
@@ -2623,7 +2634,7 @@ export class NearCrowns {
 
       const nLobes = flora.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
-      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(flora.treeTable, row, k, flora.paintedPrintScale[row / TREE_ROW]))
+      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(flora.treeTable, row, k, flora.paintedPrintScale[row / TREE_ROW], flora.woodlandStyles[row / TREE_ROW] as WoodlandStyle))
       if (!lobes.length) continue
 
       const dabScale = flora.treeTable[row + T_DAB]
@@ -2774,6 +2785,7 @@ export class Flora {
   /** Per tree slot, what `buildTile` decided — see `TREE_ROW`. */
   /** One footprint per tree beside the existing presence data. Keeps the historical
    * tree-table layout intact; both near and far leaf writers consume this value. */
+  readonly woodlandStyles = new Uint8Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE)
   readonly paintedPrintScale = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE).fill(1)
   readonly treeTable = new Float32Array(FLORA_TILES * FLORA_TILES * TREE_MAX_PER_TILE * TREE_ROW)
   /** Bumped whenever a tile slot is rebuilt, so the near field can tell that the tree table
@@ -2886,6 +2898,7 @@ export class Flora {
       name: 'flora:crowns',
       geometry: PAINTED_GARDEN ? paintedLeafGeometry() : undefined,
       paintedKind: PAINTED_GARDEN ? 'crown' : undefined,
+      woodland: PAINTED_GARDEN,
       capacity: FLORA_TILES * FLORA_TILES * CROWN_MARKS_PER_TILE,
       fadeRadius,
       fadeBand: FLORA_FADE_BAND,
@@ -2915,6 +2928,7 @@ export class Flora {
       fadeRadius,
       fadeBand: FLORA_FADE_BAND,
       geometry: trunkGeometry(),
+      woodland: PAINTED_GARDEN,
       // A trunk is the one thing in this garden that is genuinely not a mark, so it opts
       // out of the dab treatment: no spherical normal (it is a cylinder and should shade
       // like one), no feather, no billboard. Softening a trunk would only blur the
@@ -3054,6 +3068,7 @@ export class Flora {
     lobeH: number[]
     lobeD: number[]
     printScale: number
+    style: string
     blossom: boolean
   }> {
     const out = []
@@ -3071,7 +3086,7 @@ export class Flora {
         const lobeY: number[] = []
         const lobeH: number[] = [], lobeD: number[] = []
         for (let k = 0; k < nLobes; k++) {
-          const l = treeLobe(this.treeTable, r, k, this.paintedPrintScale[r / TREE_ROW])
+          const l = treeLobe(this.treeTable, r, k, this.paintedPrintScale[r / TREE_ROW], this.woodlandStyles[r / TREE_ROW] as WoodlandStyle)
           lobeR.push(l.r); lobeY.push(l.y); lobeH.push(l.h); lobeD.push(l.d ?? l.r)
         }
         const meter = slot * TREE_MAX_PER_TILE + i
@@ -3099,6 +3114,7 @@ export class Flora {
           lobeY,
           lobeH, lobeD,
           printScale: this.paintedPrintScale[r / TREE_ROW],
+          style: WOODLAND[this.woodlandStyles[r / TREE_ROW]].name,
           blossom: Boolean(treeLobe(this.treeTable, r, 0).blossom),
         })
       }
@@ -3368,6 +3384,7 @@ export class Flora {
       const A = treeArmature(arm, {
         paintedIdentity: `${w.seed}:${tx}:${tz}:${i}`,
         paintedHabit: painted?.anchor?.habit,
+        paintedStyle: painted?.style,
         blossom,
         x,
         z,
@@ -3402,10 +3419,11 @@ export class Flora {
           limb.rotX,
           limb.rotY,
           limb.rotZ,
-          TRUNK_ALBEDO,
+          WOODLAND_BARK[painted?.style ?? 0],
           0,
         )
-        if (pair) this.trunks.setPair(s, existsA ? 1 : 0, existsB ? 1 : 0, order, TRUNK_ALBEDO)
+        if (pair) this.trunks.setPair(s, existsA ? 1 : 0, existsB ? 1 : 0, order, WOODLAND_BARK[painted?.style ?? 0])
+        this.trunks.setWoodland(s, painted?.style ?? 0)
         if (LOOKDEV.trunk === 'bowed') this.trunks.setBow(s, limb.bowX, limb.bowZ)
       }
 
@@ -3421,6 +3439,7 @@ export class Flora {
 
       // ── THE TREE TABLE ── what the near field re-renders from.
       this.treeTable[row + T_EXISTS] = 1
+      this.woodlandStyles[row / TREE_ROW] = painted?.style ?? 0
       this.paintedPrintScale[row / TREE_ROW] = A.lobes[0]?.printScale ?? 1
       this.paintedPresence?.set([existsA ? 1 : 0, existsB ? 1 : 0, order], (slot * TREE_MAX_PER_TILE + i) * 3)
       this.treeTable[row + T_X] = x
@@ -3543,7 +3562,7 @@ export class Flora {
       const row = this.rowAt(slot, i)
       const nLobes = this.treeTable[row + T_NLOBES]
       const lobes: Lobe[] = []
-      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(this.treeTable, row, k, this.paintedPrintScale[row / TREE_ROW]))
+      for (let k = 0; k < nLobes; k++) lobes.push(treeLobe(this.treeTable, row, k, this.paintedPrintScale[row / TREE_ROW], this.woodlandStyles[row / TREE_ROW] as WoodlandStyle))
       if (!lobes.length) continue
       const nCrown = shareOf(wantCrown, scale, living, CROWN_MARKS_PER_TILE)
       if (this.paintedMass) writeMasses(this.paintedMass, meter * LOBE_SLOTS_PER_TREE,

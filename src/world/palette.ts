@@ -18,6 +18,7 @@
 
 import { Color } from 'three/webgpu'
 import { onFromWorld, onWorld } from './garden'
+import type { WoodlandStyle } from './woodland'
 
 /** sRGB (0..1) → linear-sRGB. Byte-identical to three's ColorManagement.SRGBToLinear. */
 export function srgbToLinear(c: number): number {
@@ -308,6 +309,26 @@ export function anchoredMarkColor(hueSeed: number, satSeed: number, lightSeed: n
  */
 export function anchoredMarkColorFrom(hueSeed: number, satSeed: number, lightSeed: number): MarkColor {
   return markColorIn(FROM_HUES, FROM_WEIGHTS, FROM_BLOOM, hueSeed, satSeed, lightSeed)
+}
+
+/** Woodland pigment uses the existing foliage saturation/lightness clamp. Birch,
+ * willow and oak choose within the live register; copper beech has a named copper/
+ * plum anchor family whose warm/cool offset follows that register as it is tended.
+ * Bark is a separate authored surface, like the original trunk, never an emissive leaf. */
+export function woodlandMarkColor(style: WoodlandStyle, hueSeed: number, satSeed: number, lightSeed: number, from = false): MarkColor {
+  const hues = from ? FROM_HUES : ANCHOR_HUES
+  const weights = from ? FROM_WEIGHTS : ANCHOR_WEIGHTS, bloom = from ? FROM_BLOOM : BLOOM_FROM
+  const floor = bloom > 0 ? weights[bloom - 1] : 0
+  const anchor = style === 1 ? .46 + hueSeed * .12 : style === 2 ? .02 + hueSeed * .13 : .18 + hueSeed * .34
+  const light = lightSeed * (style === 1 ? .95 : style === 2 ? .65 : style === 4 ? .76 : .81)
+  const sat = satSeed * (style === 4 ? .46 : .27)
+  if (style !== 4) return markColorIn(hues, weights, bloom, floor * anchor, sat, light)
+  const registerShift = ((hues[0] - 148 + 540) % 360 - 180) * .18
+  const hue = (hueSeed < .58 ? 12 : 338) + registerShift
+  const s = clampN(SAT_FLOOR + (SAT_CEILING - SAT_FLOOR) * sat, SAT_FLOOR, SAT_CEILING)
+  const l = clampN(LIGHT_FLOOR + (LIGHT_CEILING - LIGHT_FLOOR) * light, LIGHT_FLOOR, LIGHT_CEILING)
+  const rgb = hslToSrgb(hue, s, l)
+  return { linear: rgb.map(srgbToLinear) as LinearRgb, bloom: false, hue }
 }
 
 function markColorIn(

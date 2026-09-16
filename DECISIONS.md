@@ -4000,3 +4000,49 @@ The first live attempt timed out while waiting for the welcome button to become 
 A real production **Walk** Film downloads **74,989,846 bytes**, VP9 at 3840×2400, **299 frames /10.063 seconds** (29.71 fps). It passes the existing functional/timing budget and restores camera, clocks, walking and display state. The UI reports **38/300 frames ran long**, so there is no claim of sustained perfect 30 fps. Movie, sample traces and compact frame sheet remain in `live-film/`.
 
 The release preserves all carried strict-redraw/corpus/entry/Still findings. No gate was widened or relabelled green. Epoch **drawn-night-prompt-reach-v3** records the approved picture and does not close those faults. Remove **27 duplicate release images /140,584,120 bytes** only after verifying the immutable epoch copies; retain both welcome-attempt reports, the live colour frames, export viewer, Film and the three epoch judgement sheets. The exact retention manifest is in the release lane.
+
+### 2026-09-15 — Woodland variety is stable tree identity
+
+Add silver birch, weeping willow, English oak and copper beech as visual profiles of the
+existing tree system. Shape, size, bark, leaf footprint and sway distinguish them. Keep the
+original tree and pink blossom. The new kinds use private seeded identity/structure
+streams, fixed 13-limb/12-lobe recipes and the existing tree/mark budgets. Profile selection
+must not consume a historical placement, acceptance, blossom or palette draw.
+
+The same recipe supplies rendered limbs, crown bounds and harvest queries. A side array
+carries profile identity without changing the tree table; tree centre attributes use a
+fourth component rather than spending another GPU vertex buffer. Ordinary clouds retain
+three-component centres. Browser checks cover slot reuse, paired colour and bow offsets.
+Birch and beech bark are flat authored pigments with ink texture; leaf colours retain the
+existing saturation/lightness clamp and respond to both sides of a palette tend.
+
+The entrance's original four anchors remain. An early oak crown was too wide for the
+existing entry unit gate; narrow/shorten that entrance specimen instead of changing the
+predicate. Field oaks keep their broader proportion. Baseline census first, paired census
+and new fresh visits after: all three 30-visit sets pass. Night grades remain 11/11 under the
+existing standard. No new schema field or gardener rail is introduced, so this is an
+automatic woodland mix, **not a claim that named-species chat commands now work**.
+
+Record **336/336 strict fixture checks** and **223/224 corpus checks** accurately. The
+remaining corpus mismatch is overgrown-ruin/kneel, seed the-garden-v2, t=0, one pixel
+(1385,766), maxΔ1, RGB 69/91/66 → 69/91/65, on Apple/Metal. It is unclassified and retained
+with its full pair, exact camera and hashes. Do not infer its cause from the harness's
+generic GPU wording, rerun it until green, or treat the fixture pass as a repair of older
+maximal-canopy faults. No gate was widened. Stocks 45/45 and Film 11/11 pass; Film reports
+some late frames at the largest size.
+
+Propose epoch **drawn-night-woodland-v3** after the visual comparison. Keep the approved
+index intact until Calvin sees and accepts the candidate. The review explicitly labels
+its four-profile development substitution; final gates and the ordinary garden are not
+substituted. Implementation and evidence are in [WOODLAND-STYLES.md](WOODLAND-STYLES.md).
+This is a local candidate, not a production release.
+
+### 2026-09-16 — Publish the approved woodland picture
+
+Calvin authorised deployment after the local review and explicit corpus exception. Seal
+**drawn-night-woodland-v3** from the already-reviewed, hash-verified frames and publish
+through the existing GitHub main/Vercel production route. The release build is identical
+to the tested candidate. Keep the corpus single-pixel failure and historical faults in the
+record; identity approval does not make those checks green. No implementation changes were
+made in the deployment turn. Verify the served build, fresh night entry, real tend, share
+round-trip, export viewer and Film on garden.nemi.studio.
