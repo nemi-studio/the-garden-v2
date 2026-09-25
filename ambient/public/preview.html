@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The Garden · ambient embed preview</title>
+<style>
+html,body{margin:0;height:100%;background:#1a1a1a}
+#hero{position:relative;width:100%;height:100%;overflow:hidden}
+img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+img{object-fit:cover;z-index:1}
+</style>
+<div id="hero"><img src="./poster.avif" alt="" fetchpriority="high"></div>
+<script type="module">import {mountGardenAmbient} from './embed.js';mountGardenAmbient(document.querySelector('#hero'),{src:'./'});</script>
+</html>

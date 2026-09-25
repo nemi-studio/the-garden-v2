@@ -1,0 +1,68 @@
+<div style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;isolation:isolate;background:#1a1a1a">
+  <img src="REPLACE_WITH_WEBFLOW_AVIF_URL" width="1920" height="1080" alt=""
+    fetchpriority="high" loading="eager" decoding="async"
+    style="position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1">
+</div>
+<script>
+(() => {
+  const AMBIENT_ORIGIN = 'https://ambient.nemi.studio';
+  const host = document.currentScript.previousElementSibling;
+  if (!host || !window.IntersectionObserver || !window.matchMedia) return;
+  const wide = matchMedia('(min-width: 768px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  const eligible = () => wide.matches && !reduced.matches && connection?.saveData !== true;
+  if (!eligible()) return;
+  let origin;
+  try { origin = new URL(AMBIENT_ORIGIN).origin; } catch { return; }
+  let frame, visible = false, ended = false, connected = false;
+  const events = new AbortController();
+  const signal = events.signal;
+  const stop = () => {
+    ended = true;
+    observer.disconnect();
+    events.abort();
+    frame?.remove();
+  };
+  const sync = () => {
+    if (ended) return;
+    if (!eligible()) { stop(); return; }
+    const active = visible && !document.hidden;
+    if (!frame && active) {
+      let supported = false;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const gl = canvas.getContext('webgl2', { powerPreference: 'low-power' });
+        supported = !!gl && !gl.isContextLost();
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch {}
+      if (!supported) { stop(); return; }
+      frame = document.createElement('iframe');
+      frame.title = 'Ambient garden';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.setAttribute('inert', '');
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;border:0;pointer-events:none;background:transparent;z-index:2';
+      frame.src = origin + '/';
+      host.append(frame);
+    }
+    if (connected) frame.contentWindow.postMessage({ type: 'garden-ambient:visibility', visible: active }, origin);
+  };
+  const observer = new IntersectionObserver(entries => {
+    visible = entries.some(entry => entry.isIntersecting && entry.intersectionRatio > 0);
+    sync();
+  });
+  window.addEventListener('message', event => {
+    if (frame && event.source === frame.contentWindow && event.origin === origin &&
+        event.data?.type === 'garden-ambient:request-visibility') { connected = true; sync(); }
+  }, { signal });
+  document.addEventListener('visibilitychange', sync, { signal });
+  window.addEventListener('pageshow', sync, { signal });
+  wide.addEventListener('change', sync, { signal });
+  reduced.addEventListener('change', sync, { signal });
+  connection?.addEventListener('change', sync, { signal });
+  observer.observe(host);
+})();
+</script>

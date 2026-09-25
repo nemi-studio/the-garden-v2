@@ -19,7 +19,10 @@
     "sharesize": "node --import ./tests/resolve-ts.mjs tools/sharesize.mjs",
     "record": "node tools/record.mjs",
     "smoke": "node tools/smoke.mjs",
-    "gate:stocks": "node --import ./tests/resolve-ts.mjs tools/stock-contrast.mjs"
+    "gate:stocks": "node --import ./tests/resolve-ts.mjs tools/stock-contrast.mjs",
+    "dev:ambient": "vite --config vite.ambient.config.ts",
+    "build:ambient": "tsc --noEmit -p tsconfig.ambient.json && vite build --config vite.ambient.config.ts && node tools/nokeys.mjs --dist dist-ambient",
+    "preview:ambient": "vite preview --config vite.ambient.config.ts --port 4175"
   },
   "dependencies": {
     "three": "^0.185.1"

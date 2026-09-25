@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Ambient · device measurement</title>
+<style>
+body{background:#f0eee5;color:#1a1a1a;font:16px system-ui;margin:24px}
+#target{margin:20px -24px}iframe{display:block;border:0;width:100%;aspect-ratio:16/9;background:transparent}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}button,input,select,textarea{font:inherit;max-width:100%;box-sizing:border-box}
+button{padding:10px}label{display:block;margin:12px 0}input,textarea{display:block;width:38rem;padding:8px}
+</style>
+<h1>Ambient device check</h1>
+<p>This diagnostic deliberately renders even below the hero's 768px gate. It reports whether the real embed would admit this device in this orientation. The hero itself never fetches this page.</p>
+<p>Use a physical device, close other graphics tabs, keep the shot visible and do not rotate during a run. A fresh private session is not proof of a cold cache: clear site data or disable the cache in attached developer tools, and record that below. Each run stops after 240 measured frames, after 30 warm-up frames.</p>
+<label>Device, OS and browser <input id="device" placeholder="Exact model, OS and browser version"></label>
+<label>Network <input id="network" placeholder="Wi-Fi / cellular, connection details"></label>
+<label>Cache preparation <select id="cache"><option value="unverified">Unverified</option><option value="cleared-site-data">Cleared site data before opening this page</option><option value="disabled-devtools">Cache disabled in attached developer tools</option><option value="warm-repeat">Warm repeat</option></select></label>
+<label>Power, temperature and observations <textarea id="notes" rows="2" placeholder="Battery %, charging/unplugged, low-power mode, cool/warm/hot; fill in after testing too"></textarea></label>
+<button id="start">Start a fresh run</button> <button id="save" disabled>Save measurement</button>
+<div id="target"></div><pre id="report" aria-live="polite">Ready.</pre>
+<script type="module">
+let frame, timer, result, running = false, interrupted = false, resized = false;
+const output = document.querySelector('#report'), save = document.querySelector('#save');
+const read = id => document.querySelector('#' + id).value;
+const metadata = () => ({ device: read('device'), network: read('network'), cachePreparation: read('cache'), observations: read('notes') });
+const policy = () => ({ viewportWidth: innerWidth, minimumWidth: 768,
+  reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  saveData: navigator.connection?.saveData ?? null });
+const display = () => { if (result) { result.operator = metadata(); output.textContent = JSON.stringify(result, null, 2); } };
+document.addEventListener('visibilitychange', () => { if (running && document.hidden) interrupted = true; });
+window.addEventListener('resize', () => { if (running) resized = true; });
+document.querySelector('#start').onclick = () => {
+  clearTimeout(timer); frame?.remove(); save.disabled = true; result = null;
+  interrupted = false; resized = false; running = true;
+  const gate = policy();
+  frame = document.createElement('iframe'); frame.src = './?measure=1'; frame.title = 'Measured ambient garden';
+  document.querySelector('#target').replaceChildren(frame);
+  frame.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const started = performance.now();
+  let cadenceStart;
+  const finish = (status, info) => {
+    clearTimeout(timer); running = false;
+    // Freeze the diagnostic using the same visibility protocol as the embed.
+    frame.contentWindow.postMessage({ type: 'garden-ambient:visibility', visible: false }, location.origin);
+    const perf = frame.contentWindow.performance;
+    const nav = perf.getEntriesByType('navigation')[0];
+    const resources = perf.getEntriesByType('resource').map(r => ({ url: r.name,
+      transferBytes: r.transferSize, encodedBytes: r.encodedBodySize, decodedBytes: r.decodedBodySize, durationMs: r.duration }));
+    const entries = [...(nav ? [{ transferBytes: nav.transferSize, encodedBytes: nav.encodedBodySize, decodedBytes: nav.decodedBodySize }] : []), ...resources];
+    const hasFrame = !!info?.firstFrameMs;
+    const webgl2 = hasFrame && !info.failed && info.backend === 'WebGL2';
+    const failures = [gate.viewportWidth < 768 && 'viewport below 768 CSS px', gate.reducedMotion && 'reduced motion', gate.saveData === true && 'saveData', !webgl2 && 'WebGL2 rendering not confirmed'].filter(Boolean);
+    result = {
+      version: 2, measuredAt: new Date().toISOString(), status, operator: metadata(),
+      userAgent: navigator.userAgent, hardwareConcurrency: navigator.hardwareConcurrency, deviceMemory: navigator.deviceMemory ?? null,
+      viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
+      firstFrameMs: hasFrame ? info.firstFrameMs : null,
+      meanFrameMs: status === 'complete' ? info.meanFrameMs : null,
+      observedFps: cadenceStart && info ? (info.frames - cadenceStart.frames) * 1000 / (performance.now() - cadenceStart.at) : null,
+      backend: info?.backend ?? null, drawCalls: hasFrame ? info.drawCalls : null,
+      transfer: { bytes: entries.reduce((n,r) => n + r.transferBytes, 0),
+        encodedBodyBytes: entries.reduce((n,r) => n + r.encodedBytes, 0),
+        decodedBodyBytes: entries.reduce((n,r) => n + r.decodedBytes, 0),
+        scope: 'Ambient iframe navigation and all its resources; excludes measurement page and host poster.',
+        zeroTransferResources: resources.filter(r => r.transferBytes === 0).length,
+        note: 'Resource Timing transferSize includes headers; zero can mean cached or unavailable. Cache preparation is operator-reported.' },
+      embedGate: { ...gate, webgl2, admitted: failures.length === 0,
+        reasons: failures, graphicsEvidence: 'Actual iframe WebGL2 first-frame success; no extra diagnostic context.' },
+      validity: { hiddenDuringRun: interrupted, resizedDuringRun: resized,
+        completeUninterrupted: status === 'complete' && !interrupted && !resized },
+      info: info ?? null, navigation: nav?.toJSON() ?? null, resources,
+      note: 'CPU + GPU completion via gl.finish, after 30 warm-up frames. First frame includes iframe navigation/startup, not display scanout. No battery-drain claim.'
+    };
+    display(); save.disabled = false;
+  };
+  const sample = () => {
+    const info = frame.contentWindow?.__ambient?.info();
+    if (info?.frames > 30 && !cadenceStart) cadenceStart = { frames: info.frames, at: performance.now() };
+    if (info?.failed) return finish('renderer-failed', info);
+    if (info?.measuredFrames >= 240) return finish('complete', info);
+    if (gate.reducedMotion && info?.firstFrameMs) return finish('single-frame-reduced-motion', info);
+    if (performance.now() - started > 60000) return finish('timeout', info);
+    output.textContent = info ? `Measuring ${info.measuredFrames}/240 frames…\nFirst frame ${info.firstFrameMs.toFixed(0)} ms` : 'Waiting for first frame…';
+    timer = setTimeout(sample, 250);
+  };
+  sample();
+};
+save.onclick = () => {
+  if (!result) return;
+  display();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url;
+  a.download = 'garden-ambient-' + result.measuredAt.replace(/[:.]/g, '-') + '.json';
+  a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+</script></html>

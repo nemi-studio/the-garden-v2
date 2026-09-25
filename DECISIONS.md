@@ -4076,6 +4076,106 @@ faults. No gate was widened or relabelled green. Remove **27 redundant release
 images / 140,092,536 bytes** after checking the immutable epoch copies; retain all
 live records, the movie, compact sheets and every earlier failed pair.
 
+## 2026-09-24 — a separate ambient build, same world (local)
+
+The marketing hero gets `vite.ambient.config.ts` and `dist-ambient/`, with its own
+bootstrap and no imports of the interactive Engine/Rig/UI entry. The existing production
+build, routes and WebGPU gate stay intact. This target deliberately selects Three's WebGL2
+backend for broader embedding support; it does not add fallback behavior to the Garden.
+
+The static camera makes a stable draw subset possible: retain every potentially visible
+mark in original order, discard empty/off-camera records, and retain off-camera shadow
+casters. Original stream arity, schema and generated positions are unchanged. The fixed
+shadow map can be cached; its texture is 1024² here. Three decorative dust layers are
+omitted, while stars, motes, petals and plant sway remain. `buildOutput` gains optional
+grain/dither flags with unchanged defaults. Its ordinary output passes the full 26-frame
+identity check against `drawn-night-woodland-v3` at zero tolerance.
+
+The decision ledger, measurements and limits are in `AMBIENT.md`. In particular, peak CPU
+generation is not reduced by draw compaction, a phone-shaped viewport is not a phone,
+and the first observed 1.611s startup is not erased by faster subsequent samples. The
+actual live Vimeo clip was located, but its seed/camera differ from the retained authored
+master. Exact-source matching and physical mid-range acceptance remain open. No production
+deployment or full-Garden identity-epoch change is made in this lane.
+
+## 2026-09-24 — ambient fidelity takes priority over conservative pixel caps
+
+The ambient shot now uses native device DPR with a minimum of 2 and no fixed backing
+dimension or total-area cap. Output grain and dither belong in the renderer, so the host
+preview and integration guidance no longer add a grain overlay. Ground dust and both
+canopy-dust layers return: all measured means stay below the requested 8 ms limit
+(4K at DPR 2: 2.33 ms, 17 draws on this M5 Pro). Cached 1024² shadows, stable compaction,
+WebGL2, locked framing, 30 fps ceiling and visibility/reduced-motion behavior stay as before.
+
+A larger canvas alone is insufficient: Three's point material sizes its marks using
+renderer DPR. The first paired comparison exposed undersized stars/dust; ambient now
+sets real renderer DPR as well as matching the full Garden's grain scale. The final
+contact sheet asserts identical world, pose, time and dimensions and includes 1:1 crops.
+It intentionally excludes the unrelated Vimeo frame from the earlier sheet. Evidence:
+`shots/lanes/ambient-fidelity-v1/matched-comparison/` and `final-check/`; earlier diagnostic
+frames are retained, not overwritten.
+
+The measurement does not prove mid-range/mobile battery or Internet cold-load budgets.
+Native DPR increases render-target memory; this is an explicit fidelity tradeoff. The
+interactive build/source/routes remain byte-for-byte unchanged in this correction; no
+production deployment or world identity epoch is introduced. See `AMBIENT.md`.
+
+## 2026-09-24 — ambient star fidelity requires first-draw GPU state, not CPU DPR
+
+Three-way isolation puts the pronounced star delta between full/WebGL2 and ambient/WebGL2,
+not between full renderer backends. Actual star arrays, shaders and blend state are equal.
+The initial ambient shader uniform is DPR 1 while the CPU renderer reports DPR 2; a redraw
+at the same time corrects it. A reduced-motion visitor would otherwise keep the wrong frame.
+
+Use an ambient-local Three r185 setup workaround: initialize screenDPR's new uniform with
+its renderer's ratio, leaving normal subsequent updates intact. No added warm-up render or
+star multiplier. It is imported only by ambient; no installed-library/shared-material edit.
+Upgrade regression: compare the uploaded uniform and actual first-frame sky against full
+WebGL2. The corrected 230,400-pixel crop is byte-identical, and 4K mean is 2.20ms (<8ms).
+`AMBIENT-STARS.md` records evidence, limitations and the retained diagnostic attempts.
+
+Separate open issue **FULL-RENDERER-FALLBACK-01**: the product gate rejects unavailable
+WebGPU, but Three's default fallback still admits WebGL2 if renderer initialization fails
+after that preflight. A forced device-creation failure proves the path on the unmodified
+full build; the production public bundle carries the same configuration. This conflicts
+with the gate's no-fallback wording. Decide and test the policy in a full-build lane.
+Existing analytics cannot measure its session share: no renderer/backend or failure-stage
+event exists. No percentage is inferred from browser mix and no telemetry is added here.
+
+## 2026-09-24 — ambient deployment preparation without deployment
+
+**Decision:** prepare a self-contained Webflow block and physical-device diagnostic;
+do not deploy, push, link a project, alter DNS or modify the interactive Garden.
+The new Vercel project's intended Root Directory is `ambient`, with outside-root source
+access enabled and dashboard-only build/install/output overrides. A locally tested build
+command copies the existing `dist-ambient` artifact into `ambient/dist` for static hosting.
+This avoids inheriting the Garden's explicit root `vercel.json` build/API/route settings.
+No hosting configuration file is added or changed.
+
+The production embed admits only initial viewport >=768 CSS px, normal motion, no explicit
+saveData, and successful WebGL2. It waits for visibility before allocating the throwaway
+probe or requesting the iframe, then releases that probe. Failed admission requests only
+the high-priority Webflow AVIF. The fixed 16:9 poster remains as the base layer. Visibility
+uses the existing child's source/origin-checked handshake, avoiding premature messages to
+about:blank. A later disallowed policy removes the frame; a refused visit remains poster-only
+until reload, so rotating a refused portrait phone does not start a download unexpectedly.
+
+The independent measurement page intentionally bypasses the production width gate to
+measure otherwise excluded phones. It saves operator/model/network/cache provenance,
+first frame, CPU+GPU mean, transfer totals, actual backend, frame rate and admission
+assessment; reduced-motion results have no mean. It records interruptions/failures and stops
+after sampling. It does not infer battery use from short render timings.
+
+**Evidence:** 53/53 checks and local M5 Pro 481.2ms / 2.1607ms / 17 draws in
+`shots/lanes/ambient-embed-v1/check-2/`; 142 protected files unchanged in `verification/`.
+The earlier check was blocked by the browser's local-network policy, not counted as a
+passing run. No renderer settings, picture identity, gate thresholds or fallback changes.
+
+**Still open:** hostname not live, actual Webflow AVIF URL, physical Android/iPhone runs,
+hosted framing headers and thermal observations. Retain 768px provisionally, without
+claiming an evidence-based phone threshold. Width is not device class: landscape phones
+may be admitted. Protocol and final copy-paste block are linked from `AMBIENT-EMBED.md`.
+
 ## 2026-09-25 — give garden-ambient its own deployment root
 
 **Decision:** `ambient/` is the Vercel Root Directory for garden-ambient, with its own

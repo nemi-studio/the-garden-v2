@@ -109,6 +109,7 @@ export function buildOutput(
   renderer: WebGPURenderer,
   scene: Scene,
   camera: PerspectiveCamera,
+  options: { grain?: boolean; dither?: boolean } = {},
 ): RenderPipeline {
   // The renderer must not tone map. There is one transform and it is right here.
   renderer.toneMapping = NoToneMapping
@@ -184,10 +185,12 @@ export function buildOutput(
   //
   //     Scaled by c^(1/3) rather than by c: grain that scales linearly with luminance
   //     disappears exactly where film grain is most visible (the mid-shadows).
-  const cell: TSL = screenCoordinate.div(grainPixel).floor()
-  const grainSeed: TSL = cell.x.mul(311.7).add(cell.y.mul(1471.3)).add(DRAWN_GARDEN ? 0 : grainPhase.mul(97.13))
-  const g: TSL = grainSeed.sin().mul(43758.5453).fract().sub(0.5)
-  c = c.add(g.mul(c.max(1e-5).pow(1 / 3)).mul(grainAmount).mul(DRAWN_GARDEN ? 1.65 : 1)).max(0.0)
+  if (options.grain !== false) {
+    const cell: TSL = screenCoordinate.div(grainPixel).floor()
+    const grainSeed: TSL = cell.x.mul(311.7).add(cell.y.mul(1471.3)).add(DRAWN_GARDEN ? 0 : grainPhase.mul(97.13))
+    const g: TSL = grainSeed.sin().mul(43758.5453).fract().sub(0.5)
+    c = c.add(g.mul(c.max(1e-5).pow(1 / 3)).mul(grainAmount).mul(DRAWN_GARDEN ? 1.65 : 1)).max(0.0)
+  }
 
   // 6 — the black lift.
   c = c.mul(1.0 - BLACK_LIFT).add(BLACK_LIFT)
@@ -201,9 +204,11 @@ export function buildOutput(
   //     range instead of vanishing in the shadows and shouting in the highlights. And
   //     it is a pure function of SCREEN POSITION — no clock, no frame counter — so it
   //     costs nothing in determinism: the same pixel gets the same nudge forever.
-  const seed: TSL = screenCoordinate.x.mul(1973.0).add(screenCoordinate.y.mul(9277.0))
-  const n: TSL = seed.mul(12.9898).sin().mul(43758.5453).fract().sub(0.5)
-  c = c.add(n.mul(c.max(1e-5).pow(1.4 / 2.4)).mul(DITHER)).max(0.0)
+  if (options.dither !== false) {
+    const seed: TSL = screenCoordinate.x.mul(1973.0).add(screenCoordinate.y.mul(9277.0))
+    const n: TSL = seed.mul(12.9898).sin().mul(43758.5453).fract().sub(0.5)
+    c = c.add(n.mul(c.max(1e-5).pow(1.4 / 2.4)).mul(DITHER)).max(0.0)
+  }
 
   const pipeline = new RenderPipeline(renderer)
   pipeline.outputNode = vec4(c, 1.0)

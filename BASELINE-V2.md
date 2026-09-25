@@ -4818,6 +4818,122 @@ faults. No gate was widened or relabelled green. Remove **27 redundant release
 images / 140,092,536 bytes** after checking the immutable epoch copies; retain all
 live records, the movie, compact sheets and every earlier failed pair.
 
+## 2026-09-24 — isolated ambient target (local, acceptance pending)
+
+`AMBIENT.md` is the lane boundary and decision ledger. Evidence is under
+`shots/lanes/ambient-v1/`. This is a separately built locked shot using the same World,
+with a WebGL2 backend, no UI/input, no output grain, visibility/reduced-motion scheduling,
+and stable draw compaction. The full Garden build configuration and routes are untouched.
+
+Final browser contract **21/21**, unit **296/296**, types/build/stock contrast/key-leak pass.
+The full authored identity suite is **26/26 byte-identical** at tolerance zero against
+`drawn-night-woodland-v3`, in `shots/lanes/ambient-v1-full-identity/`. Earlier unrelated
+repeatability faults remain open. No epoch of the interactive Garden was redeclared.
+
+Actual local hardware: Apple M5 Pro / ANGLE Metal, headless Chromium. Final cold-HTTP-cache
+loopback sample: first completed frame **475ms**, steady CPU+GPU-completion mean **2.12ms**,
+**14 draws**, 1920×1080 backing buffer. JavaScript: **272,399 bytes gzip**, 963,461 raw.
+Static draw instances (including shadow proxies) **1,121,057 → 108,804**. This does not
+reduce the original world's CPU generation or peak allocations by the same proportion.
+
+The first early probe was **1,611ms**. Later samples do not certify a cold driver cache,
+and this machine is not a mid-range laptop. Physical-phone and mid-range-laptop numbers
+are **not measured**; a phone viewport on this Mac is explicitly just a layout check.
+The 1.5s cold-start target remains unaccepted, not widened. `measure.html` prepares the
+actual-device collection, with device label, resource transfer sizes and GPU identity.
+
+The actual Vimeo hero (`1227535308`, “tg-web-walk-03”) was identified in the host page and
+its t=0 frame retained. It uses a different garden/pose from the saved authored master.
+`comparison/contact-sheet.png` makes that distinction visible while separately comparing
+the equivalent full and ambient frames. Its exact share/take is still needed to match it.
+No host-page edit, production deploy, schema, codec, gardener or export data-path change.
+
+## 2026-09-24 — ambient fidelity correction (local)
+
+The fixed 1920×1080 backing-area limit and DPR 1.5 cap are removed. Native DPR now has
+a floor of 2. Output grain/dither and all three dust draws are restored. Grain and sprite
+size use the renderer's actual DPR; no host grain overlay remains. Other ambient choices
+are retained. No interactive source, build artifact or route changed (132 file hashes).
+
+Final evidence: `shots/lanes/ambient-fidelity-v1/final-check/`, browser **41/41**; embed
+**3/3**; unit **296/296**; ambient types/build/key-leak pass. On Apple M5 Pro / ANGLE Metal,
+1920×1080 CSS at DPR 2 (3840×2160 backing): first completed frame **465 ms**, CPU+GPU mean
+**2.33 ms**, **17 steady draws**. The DPR-2 ultrawide case (5120×2880 backing) is **1.99 ms**.
+Both sit below 8 ms; the 30 fps ceiling holds. All measurements are headless, cold HTTP
+cache over loopback, not cold-driver, physical-phone or mid-range-laptop certification.
+
+`matched-comparison/` asserts the same schema, seed, camera, time, DPR and 4K dimensions on
+both panels, with native-pixel foliage/ground crops. The earlier `comparison/` exposed a
+DPR-1 renderer behind an enlarged canvas (stars/dust too small); that diagnostic and the
+preliminary measurements remain retained. The final correction sets actual renderer DPR.
+
+`AMBIENT.md` records the current ledger, measurements, integration and limits. Earlier
+1.611 s and 1.005 s first-frame observations remain evidence. No gate widening, full-Garden
+epoch or deployment. Physical-device/Internet budgets and eye approval remain open.
+
+## 2026-09-24 — ambient star isolation and first-frame correction (local)
+
+`AMBIENT-STARS.md` is this lane's boundary. Before/after three-way sheets in
+`shots/lanes/ambient-stars-v1/sky-only-comparison/` hold the same schema, seed, camera, time and
+3840×2160/DPR-2 dimensions. The loss falls between full/WebGL2 and ambient/WebGL2.
+It was not star removal: all three submit the same 26,000 quads and position/size arrays.
+GPU readback found ambient's first star DPR uniform at 1 despite renderer DPR 2; the
+unchanged-time redraw supplied 2. Native point clamp ([1,511]) does not apply to these
+triangle sprites; blending and tone mapping match.
+
+The ambient-only `preparePixelRatio.ts` seeds new Three screenDPR uniforms from the actual
+renderer. No extra warm-up draw, count/size multiplier, shared shader edit or interactive
+change. The 960×240 sky crop goes from 1,082 differing pixels / maxΔ191 to **0 / 0** against
+full/WebGL2, on ambient's first and only reduced-motion frame. That supersedes the earlier
+fidelity lane's CPU-only DPR assurance. Browser **41/41**, unit **296/296**, ambient
+types/build/key-leak pass. 4K/DPR 2: **480ms first frame, 2.20ms mean, 17 draws**, M5 Pro
+headless local measurement. The 8ms gate and 30fps ceiling are unchanged.
+
+Actual full-build fallback was tested: absent WebGPU or failed initial adapter blocks,
+but device creation failing after preflight silently starts WebGL2. Live public JS has
+the same configuration. Analytics has no backend/failure event; session incidence is
+unknown. FULL-RENDERER-FALLBACK-01 is handed over separately, not fixed here.
+Diagnostic failures/attempts remain in this lane; corrected-three-way and final-check
+are acceptance. No production deploy or full-Garden epoch change.
+
+## 2026-09-24 — ambient hosting/embed preparation (not deployed)
+
+Scope: `ambient/webflow-embed.html`, the separate `ambient/public/measure.html`,
+`tools/ambient-embed-check.mjs`, and ambient integration documentation. No renderer,
+interactive UI, Garden build/route, schema, gardener or fallback changes; no identity epoch.
+`FULL-RENDERER-FALLBACK-01` remains outside this lane.
+
+- `npm run build:ambient`: types, production build and key-leak pass. Relative asset
+  URLs remain `./assets/…`. `measure.html` and `preview.html` ship but are not requested
+  by the ambient root. `embed.js` and the poster also stay outside that root request graph.
+- Separate-project settings documented in `AMBIENT-EMBED.md`: root `ambient`, outside-root
+  source enabled, dashboard install/build/output overrides. Local rehearsal of that build
+  command produced `ambient/dist` byte-identical to `dist-ambient`; no Vercel settings changed.
+- `shots/lanes/ambient-embed-v1/check-2/report.json`: **53/53** browser/build-contract
+  checks. All refused gates request only the poster; no iframe, second asset or application
+  console output. Cross-origin lazy start, stable 16:9 layout, offscreen pause/resume,
+  changed reduced-motion policy, measurement export and diagnostic stop all verified.
+- Local physical host: Apple M5 Pro, headless Chromium/ANGLE Metal, WebGL2, a 1280×720 CSS
+  shot at DPR 2 (2560×1440 backing), cache disabled, loopback HTTP. First completed frame
+  **481.2 ms**, mean CPU+GPU cost **2.1607 ms**, **17** steady draws, **26.14fps** observed.
+  Transfer **274,090 bytes**, including headers and ambient document/scripts; excludes
+  diagnostic HTML and host poster. This is not Internet/CDN or physical phone evidence.
+- JavaScript: 963,710 B raw / 272,524 B gzip / 219,559 B Brotli. Poster: 283,513 B AVIF.
+  A separate 390px/reduced-motion diagnostic on the SAME Mac correctly reports one frame,
+  null mean, and refused host admission. It is not a phone sample.
+- `shots/lanes/ambient-embed-v1/verification/report.json`: **142 protected files unchanged**,
+  including all `src/`, interactive `dist/`, `api/`, package files, root HTML and both Vite
+  configurations, plus `vercel.json`. No full-world gates rerun for this non-rendering lane.
+- The first `check/` attempt stopped at Chromium's loopback local-network block; retained
+  as incomplete harness evidence. `check-2/` serves real built bytes under two intercepted
+  HTTPS origins; it does not imply hosted or physical-device acceptance.
+
+Pending: `ambient.nemi.studio` DNS returned ENOTFOUND; no deployment was authorized here.
+No physical Android/iPhone or thermal/battery measurements available. The actual Webflow
+AVIF URL is still required in the 3,108-character inline snippet. Keep 768px provisionally;
+portrait phones get the poster, but a fresh landscape-phone visit can pass. No empirical
+mobile recommendation until the documented physical-device procedure is completed.
+
 ## 2026-09-25 — isolated ambient deployment wiring, live
 
 `ambient.nemi.studio` now serves the existing ambient application at `/` from Vercel
