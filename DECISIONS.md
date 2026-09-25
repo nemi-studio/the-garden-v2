@@ -4075,3 +4075,28 @@ result and its one-pixel/maxDelta1 exception remain unchanged, alongside prior o
 faults. No gate was widened or relabelled green. Remove **27 redundant release
 images / 140,092,536 bytes** after checking the immutable epoch copies; retain all
 live records, the movie, compact sheets and every earlier failed pair.
+
+## 2026-09-25 — give garden-ambient its own deployment root
+
+**Decision:** `ambient/` is the Vercel Root Directory for garden-ambient, with its own
+private package entry and `vercel.json`. The existing shared `src/` remains in place;
+Vercel outside-root source access stays enabled. A small `ambient/build.mjs` calls the
+unchanged root `build:ambient`, checks ambient entry and visibility protocol, and stages
+`dist-ambient` byte-for-byte into `ambient/dist`. The root Garden config/build/output is
+untouched. A nested deployment configuration is specifically authorized by this wiring lane.
+
+**Cause confirmed:** the new ambient project had an empty Root Directory, Vite/`dist`,
+a production `npm run build` override and old `main` commit `b7b9ff2`, so it built the
+interactive Garden. Merely changing the domain could not select local ambient code.
+
+**Release:** source upload explicitly targeted garden-ambient from temporary isolated
+staging, without re-linking the existing Garden or triggering Git-linked deployments.
+Vercel built the wrapper successfully and aliased `dpl_GBypLEppuEbwk8eBziESkGZbLDZC`
+to ambient.nemi.studio. Production identity and actual cross-origin checks pass (21/21);
+local runtime 41/41, embed 53/53, ambient unit 5/5, types/build/key-leak pass. Protected-file
+hashes cover 290 files across both repositories. The interactive deployment ID, public
+bundle, configuration and embed code did not change. No rendering/epoch/fallback work.
+
+These additions remain local; future Git-based ambient releases must include this source.
+The existing interactive project was not pushed or redeployed. Full recipe and evidence
+are in `ambient/DEPLOYMENT.md` and `shots/lanes/ambient-wiring-v1/`.

@@ -4817,3 +4817,30 @@ result and its one-pixel/maxDelta1 exception remain unchanged, alongside prior o
 faults. No gate was widened or relabelled green. Remove **27 redundant release
 images / 140,092,536 bytes** after checking the immutable epoch copies; retain all
 live records, the movie, compact sheets and every earlier failed pair.
+
+## 2026-09-25 — isolated ambient deployment wiring, live
+
+`ambient.nemi.studio` now serves the existing ambient application at `/` from Vercel
+project **garden-ambient**, deployment `dpl_GBypLEppuEbwk8eBziESkGZbLDZC`.
+The old project root was empty with Vite/`dist`, and the production override selected
+`npm run build` from `main`/`b7b9ff2`. Ambient source was still local. Thus both domains
+served the interactive `index-BRaNPx6P.js` before this lane.
+
+Added only deployment entry/config/wrapper in `ambient/`, deployment notes, a live smoke
+check and documentation records. Project Root Directory is now `ambient`, outside-root
+source enabled, framework Other, install `npm --prefix .. ci --include=dev`, build
+`npm run build` inside ambient, output `dist` inside ambient. The wrapper invokes the
+existing root `build:ambient`, verifies ambient identity/protocol and copies its existing
+`dist-ambient` output. No shared-source refactor or embed/runtime modification.
+
+Evidence: `shots/lanes/ambient-wiring-v1/`. Ambient production build/types/key-leak pass;
+5/5 unit, 41/41 runtime, 53/53 embed/build and 21/21 live checks. Live root/JavaScript and
+separate helper/diagnostic documents match local bytes. Actual production cross-origin
+iframe handshake, offscreen/hidden pause and resume pass, no UI/onboarding or console errors.
+All 290 protected files across V2/V3 unchanged. The interactive project's production remains
+`dpl_6PeXRvEXE5xrCVXzxGq8E6AzKQVo`, its public bundle and project settings unchanged.
+
+Deployed by explicit project name from isolated source-upload staging. No Git commit/push,
+root Vercel link change or interactive deployment triggered. The initial network-failed
+upload created no deployment; retry succeeded. No picture epoch or gate changes.
+`ambient/DEPLOYMENT.md` records settings and the future Git-source requirement.
